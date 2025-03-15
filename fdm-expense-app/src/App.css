@@ -1,38 +1,65 @@
-.App {
-  text-align: center;
+/* universal ============================================================================================================================================================== */
+.lightMode {
+    background-color: #8a8a8a;
+    color: white;
 }
 
-.App-logo {
-  height: 40vmin;
-  pointer-events: none;
+.darkMode {
+    background-color: #000;
+    color: white;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .App-logo {
-    animation: App-logo-spin infinite 20s linear;
-  }
+header {
+    display: flex;
+    width: 100%;
+
 }
 
-.App-header {
-  background-color: #282c34;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-size: calc(10px + 2vmin);
-  color: white;
+.nav {
+    display: flex;
 }
 
-.App-link {
-  color: #61dafb;
+ul, ol {
+    list-style: none;
+    padding: 0;
+    margin: 0;
 }
 
-@keyframes App-logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+/* 1024px or more ============================================================================================================================================================== */
+.logo {
+    height: 15vh;
 }
+
+.modeImg {
+    height: 5vh;
+}
+
+.modeButton {
+    margin: 0;
+    padding: 0;
+    border: none;
+    all: unset;
+    cursor: pointer;
+}
+
+/* Login.js */
+
+
+
+/* 768px - 1024px ============================================================================================================================================================== */
+@media (max-width: 1024px) {
+    .logo {
+        height: 15vh;
+    }
+}
+
+/* Login.js */
+
+/* 767px or below ============================================================================================================================================================== */
+@media (max-width: 767px) {
+    .logo {
+        height: 15vh;
+    }
+}
+
+/* Login.js */
