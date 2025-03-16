@@ -3,7 +3,7 @@ import axios from "axios";
 import {useEffect, useState} from "react";
 
 
-function Login({page,setPage,userData,setUserData}) {
+function Login({setPage,userData,setUserData,colourMode}) {
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
 
@@ -33,13 +33,13 @@ function Login({page,setPage,userData,setUserData}) {
     }
 
     return (
-        <div>
+        <>
             <form onSubmit={login} onKeyDown={handleKeyPress}>
                 <input type={"text"} onChange={(e) => setUsername(e.target.value)} value={username} placeholder="Username" />
                 <input type={"password"} onChange={(e) => setPassword(e.target.value)} value={password} placeholder="Password" />
                 <button type={"submit"}>Login</button>
             </form>
-        </div>
+        </>
     );
 }
 

@@ -10,9 +10,18 @@ import Employee from "./Employee";
 function App() {
 
     const [page, setPage] = useState(0);
+    const [navPage, setNavPage] = useState(0);
     const [colourMode, setColourMode] = useState("lightMode");
     const [userData, setUserData] = useState({});
-    userData.role = "manager";
+
+    // Test -----------------
+    useEffect(() => {
+        setPage( 3);
+        userData.role = "manager";
+        setNavPage(1);
+    }, [])
+
+    // Test end ------------------
 
     const changeColorMode = () => {
         if (colourMode === "lightMode") {
@@ -22,29 +31,36 @@ function App() {
         }
     }
 
+    const Logout = () => {
+        // add a pop-up #'##################################################
+        setPage(0);
+        setNavPage(0);
+        setUserData({});
+    }
+
   return (
     <div className={colourMode}>
       <header className="header">
         <img src={logo} className="logo" alt="logo" />
-
-        {userData.role === "employee" ? (
-            <nav>
-                <ul className={`nav`}>
-                    <li><button>Submitted Claims</button></li>
-                    <li><button>Unsubmitted Claims</button></li>
-                </ul>
-            </nav>
-        ) : userData.role === "manager" ? (
-            <nav >
-                <ul className={`nav`}>
-                    <li><button>Submitted Claims</button></li>
-                    <li><button>Unsubmitted Claims</button></li>
-                    <li><button>approved Claims</button></li>
-                </ul>
-            </nav>
-        ) : (
-            <></>
-        )}
+        <nav>
+            <ul className={`nav`}>
+                {userData.role === "manager" || userData.role === "employee" ? (
+                    <>
+                        <li><button>Submitted Claims</button></li>
+                        <li><button>Unsubmitted Claims</button></li>
+                        {userData.role === "manager" ? (
+                            <li><button>approved Claims</button></li>
+                        ) : (<></>)}
+                    </>
+                ) : userData.role === "admin" ? (
+                    <>
+                        <li><button>Submitted Claims</button></li>
+                        <li><button>Unsubmitted Claims</button></li>
+                    </>
+                ) : (<></>)}
+                <li><button onClick={Logout}>Logout</button></li>
+            </ul>
+        </nav>
         <select>
             <option>EN-UK</option>
             <option>EN-US</option>
@@ -55,13 +71,13 @@ function App() {
       <main className={colourMode}>
           {
             page === 0 ? (
-                <Login page={page} setPage={setPage} userData={userData} setUserData={setUserData} colourMode={colourMode} setColourMode={setColourMode} />
+                <Login setPage={setPage} userData={userData} setUserData={setUserData} colourMode={colourMode} />
             ) : page === 1 ? (
-                <Admin page={page} setPage={setPage} userData={userData} setUserData={setUserData} colourMode={colourMode} setColourMode={setColourMode} />
+                <Admin userData={userData} colourMode={colourMode} navPage={navPage} setNavPage={setNavPage} />
             ) : page === 2 ? (
-                <Finance page={page} setPage={setPage} userData={userData} setUserData={setUserData} colourMode={colourMode} setColourMode={setColourMode} />
+                <Finance userData={userData} colourMode={colourMode} />
             ) : page === 3 ? (
-                <Employee page={page} setPage={setPage} userData={userData} setUserData={setUserData} colourMode={colourMode} setColourMode={setColourMode} />
+                <Employee userData={userData} colourMode={colourMode} navPage={navPage} setNavPage={setNavPage} />
             ) : (
                 <div>
                     An Error has Occurred!

@@ -3,11 +3,74 @@ import axios from "axios";
 import {useEffect, useState} from "react";
 
 
-function SubmittedClaims({page,setPage,userData,setUserData}) {
-    return (
-        <div>
+function SubmittedClaims({ids,colourMode}) {
 
-        </div>
+    const [claims, setClaims] = useState([]);
+
+    const getSubmittedClaims = () => {
+        axios.post("http://localhost:8000/api/submittedClaims", {
+            id: ids
+        }).then((response) => {
+            setClaims(response.data);
+        }).catch((error) => {console.log(error)});
+    }
+
+    useEffect(() => {
+        getSubmittedClaims();
+    })
+
+    const getSortedClaims = (e) => {
+        axios.post("http://localhost:8000/api/sortClaims", {
+            id: ids,
+            sort: e.target.value,
+        }).then((response) => {
+            setClaims(response.data);
+        }).catch((error) => {console.log(error)});
+    }
+
+    // Test data  ------------------------
+
+    claims[0] = {
+        id: "",
+        title: "Title",
+        description: "desc",
+        amount: "0.00",
+        reimbursed: "0.00",
+        status: "pending",
+    };
+
+    // Test data end -------------------
+
+    return (
+        <>
+            <div className="split">
+                <h2>Submitted Claims:</h2>
+                <div>
+                    <p>Sort by:</p>
+                    <select onChange={getSortedClaims}>
+                        <option value="0">Recent</option>
+                        <option value="1">Name</option>
+                        <option value="2">Type</option>
+                    </select>
+                </div>
+            </div>
+
+            {claims.map((claim,index) => {
+                return (
+                    <div className="split">
+                        <div>
+                            <h3>{claim.title}</h3>
+                            <p>{claim.description}</p>
+                        </div>
+                        <div>
+                            <p>{claim.amount}</p>
+                            <p>{claim.reimbursed}</p>
+                            <p>{claim.status}</p>
+                        </div>
+                    </div>
+                )
+            })}
+        </>
     );
 }
 

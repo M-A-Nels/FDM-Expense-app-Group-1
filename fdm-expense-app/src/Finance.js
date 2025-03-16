@@ -2,18 +2,14 @@ import './App.css';
 import axios from "axios";
 import {useEffect, useState} from "react";
 import logo from "./images/logo1.png";
+import SubmittedClaims from "./SubmittedClaims";
 
 
-function Finance({page,setPage,userData,setUserData}) {
+function Finance({userData,colourMode}) {
     return (
-        <div>
-            <header>
-                <img src={logo} className="logo" alt="logo" />
-                <nav>
-
-                </nav>
-            </header>
-        </div>
+        <>
+            <SubmittedClaims ids={userData.employees} colourMode={colourMode} userData={userData}/>
+        </>
     );
 }
 
