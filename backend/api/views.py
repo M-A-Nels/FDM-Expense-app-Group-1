@@ -31,3 +31,5 @@ def get_template(request):
     db.close() # DO NOT FORGET THIS
     return JsonResponse(modified_data,safe=False)   # Safe = false is a must otherwise you cant send arrays (by default it accepts dictonary only)
 
+def add_claim_data(request):
+    return None

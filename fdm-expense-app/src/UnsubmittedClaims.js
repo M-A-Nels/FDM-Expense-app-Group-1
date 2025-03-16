@@ -6,7 +6,7 @@ import {useEffect, useState} from "react";
 function UnsubmittedClaims({userData,colourMode}) {
     const [unsubmittedClaims, setUnsubmittedClaims] = useState([]);
 
-    const getSubmittedClaims = () => {
+    const getUnsubmittedClaims = () => {
         axios.post("http://localhost:8000/api/unsubmittedClaims", {
             id: userData.id
         }).then((response) => {
@@ -15,7 +15,7 @@ function UnsubmittedClaims({userData,colourMode}) {
     }
 
     useEffect(() => {
-        getSubmittedClaims();
+        getUnsubmittedClaims();
     })
 
     const getSortedClaims = (e) => {
@@ -25,6 +25,31 @@ function UnsubmittedClaims({userData,colourMode}) {
         }).then((response) => {
             setUnsubmittedClaims(response.data);
         }).catch((error) => {console.log(error)});
+    }
+
+    const submitClaim = (e) => {
+        axios.post("http://localhost:8000/api/submitClaim", {
+            id: e.target.value,
+        }).then(() => {
+            getUnsubmittedClaims();
+        }).catch((error) => {console.log(error)});
+    }
+
+    const deleteClaim = (e) => {
+        axios.post("http://localhost:8000/api/deleteClaim", {
+            id: e.target.value,
+        }).then(() => {
+            getUnsubmittedClaims();
+        }).catch((error) => {console.log(error)});
+    }
+
+    const submitAllClaims = () => {
+        for (let i = 0; i < unsubmittedClaims.length; i++) {
+            axios.post("http://localhost:8000/api/submitClaim", {
+                id: unsubmittedClaims[i].id,
+            }).catch((error) => {console.log(error)});
+        }
+        getUnsubmittedClaims();
     }
 
     return (
@@ -39,7 +64,7 @@ function UnsubmittedClaims({userData,colourMode}) {
                         <option value="Type">Type</option>
                     </select>
                 </div>
-                <button>Submit All</button>
+                <button onClick={submitAllClaims}>Submit All</button>
             </div>
 
             {unsubmittedClaims.map((claim,index) => {
@@ -53,9 +78,9 @@ function UnsubmittedClaims({userData,colourMode}) {
                             <p>{claim.amount}</p>
                         </div>
                         <div>
-                            <button>Submit</button>
-                            <button>Edit</button>
-                            <button>Delete</button>
+                            <button value={claim.id} onClick={submitClaim}>Submit</button>
+                            <button value={claim.id}>Edit</button>
+                            <button value={claim.id} onClick={deleteClaim}>Delete</button>
                         </div>
                     </div>
                 )

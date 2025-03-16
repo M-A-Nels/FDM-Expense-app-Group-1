@@ -25,7 +25,7 @@ function AddClaim({userData,colourMode,navPage,setNavPage}) {
     // Here I am assuming the backend will send array of ids of the cliams submitted so send list of claims -> recieve claims id in order-> then send corresponding images
     const submitClaims = (e) => {
         e.preventDefault();
-        axios.post("http://localhost:8000/api/submitClaimData", claims)
+        axios.post("http://localhost:8000/api/addClaimData", claims)
             .then(response => {
                 const claimIds = response.data;
                 return Promise.all(
@@ -35,7 +35,7 @@ function AddClaim({userData,colourMode,navPage,setNavPage}) {
                             formData.append("image", images[index]);
                             formData.append("id", id);
 
-                            return axios.post("http://localhost:8000/api/submitClaimImages", formData, {
+                            return axios.post("http://localhost:8000/api/addClaimImages", formData, {
                                 headers: { "Content-Type": "multipart/form-data" }
                             });
                         }
@@ -77,7 +77,9 @@ function AddClaim({userData,colourMode,navPage,setNavPage}) {
                     ))}
 
                     <button type="button" onClick={addNewClaim}>Add Another Claim</button>
-                    <button type="submit">Submit Claims</button>
+                    <button type="button" onClick={submitClaims}>cancel</button>
+                    <button type="button" onClick={submitClaims}>Save</button>
+                    <button type="submit">Submit</button>
                 </form>
             ) : (
                 <p>Error</p>

@@ -11,6 +11,7 @@ function Admin({userData,setUserData,colourMode,navPage,setNavPage}) {
         dob: "",
         country: "",
         role: "",
+        manager: "",
         username: "",
         password: "",
     });
@@ -44,7 +45,7 @@ function Admin({userData,setUserData,colourMode,navPage,setNavPage}) {
 
     const editRole = (e) => {
         e.preventDefault();
-        axios.post("http://localhost:8000/api/addUser", editFormData)
+        axios.post("http://localhost:8000/api/editUser", editFormData)
             .then(response => console.log(response.data))
             .catch(error => console.error(error));
     }
@@ -68,6 +69,9 @@ function Admin({userData,setUserData,colourMode,navPage,setNavPage}) {
 
                         <label>Role</label>
                         <input type="text" name="role" value={addFormData.role} onChange={handleAddChange} />
+
+                        <label>Manager</label>
+                        <input type="text" name="manager" value={addFormData.role} onChange={handleAddChange} />
 
                         <label>Username</label>
                         <input type="text" name="username" value={addFormData.username} onChange={handleAddChange} />

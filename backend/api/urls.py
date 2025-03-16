@@ -3,4 +3,5 @@ from .views import get_template     # Import the method from api/views.py
 
 urlpatterns = [
     path('temp/', get_template), # now frontend can use Http://LocalHost/8000/temp to use the method
+    path('addClaimData/',add_claim_data)
 ]
