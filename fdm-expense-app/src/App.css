@@ -5,34 +5,44 @@ body {
 }
 
 .lightMode, .darkMode {
-    min-height: calc(100vh - 10.8rem);
+    display: grid;
+    grid-template-areas: 
+        "head"
+        "main"
+        "footer";
+    grid-template-rows: 4.5rem auto 3rem;
+    height: 100vh;
+}
+
+.main-content footer {
+    padding: 0.5rem 1rem;
+    height: 3rem;
 }
 
 .lightMode footer {
-    padding: 0.5rem 1rem;
     background-color: rgb(26, 22, 37);
-    color: white;
+    color: rgb(249, 249, 248);
 }
 
-.lightMode {
+.lightMode .main-content {
     background-color: rgb(249, 249, 248);
-    color: black;
+    color: rgb(26, 22, 37);
 }
 
 .darkMode {
     background-color: rgb(11, 9, 17);
-    color: white;
+    color: rgb(249, 249, 248);
 }
 
 /* header ============================================================================================================================================================== */
 
 /* colours */
 
-header {
+.main-header {
     background-color: rgb(26, 22, 37);
 }
 
-header, .lang-dropdown button, .lang-dropdown-menu li {
+.lang-dropdown button, .lang-dropdown-menu li, footer {
     color: rgb(253, 254, 253);
 }
 
@@ -54,18 +64,20 @@ header, .lang-dropdown button, .lang-dropdown-menu li {
     border: .1rem solid rgba(0, 0, 0, 0.818);
 }
 
-/* the rest */
+/* general */
 
-header {
+.main-header {
     display: grid;
     grid-template-areas: 
         "logo nav lang mode";
-    align-items: center;
-    gap: 1rem;
-    width: auto;
     justify-content: space-between;
     align-items: center;
     padding: .5rem 1rem;
+}
+
+.main-content {
+    grid-area: main;
+    padding: 0 1rem;
 }
 
 .nav-box button, .lang-dropdown button {
@@ -79,6 +91,13 @@ ul {
     padding: 0;
 }
 
+button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    outline: none;
+}
+
 /* nav bar */
 
 .nav-box {
@@ -90,12 +109,6 @@ ul {
     gap: 1rem;
 }
 
-.nav-box button {
-    background: none;
-    border: none;
-    cursor: pointer;
-}
-
 .nav-box ul {
     border-radius: 2rem;
     padding: 1rem 1.9rem;
@@ -103,20 +116,18 @@ ul {
     gap: 3.8rem;
 }
 
-/* language */
+/* language dropdown selection */
 
 .lang-dropdown {
     grid-area: lang;
+    justify-self: end;
 }
 
 .lang-dropdown button {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: .5rem;
     padding: .5rem;
-    background: none;
-    border: none;
-    outline: none;
     margin: .3rem 0;
 }
 
@@ -128,10 +139,6 @@ ul {
     transform: rotate(180deg);
 }
 
-.lang-dropdown button, .lang-dropdown-menu li {
-    cursor: pointer;
-}
-
 .lang-dropdown-menu {
     position: absolute;
     z-index: 1;
@@ -141,6 +148,7 @@ ul {
 .lang-dropdown-menu li {
     padding: .5rem 1.5rem .5rem .5rem;
     text-align: left;
+    cursor: pointer;
 }
 
 /* images */
@@ -149,21 +157,18 @@ ul {
     grid-area: logo;
     width: 4.5rem;
     height: auto;
-    object-fit: contain;
-    padding-top: .8rem;
 }
 
 .modeImg {
     width: 35px;
+    cursor: pointer;
 }
 
 .modeButton {
     grid-area: mode;
     margin: 0;
     padding: .5rem 1rem 1rem 1rem;
-    border: none;
     all: unset;
-    cursor: pointer;
 }
 
 /* split ============================================================================================================================================================== */ 
@@ -185,36 +190,65 @@ ul {
 footer {
     text-align: center;
     padding: 1rem;
-    background-color: rgb(26, 22, 37);
-    color: white;
 }
 
 
 /* 768px - 1024px ============================================================================================================================================================== */
 
 @media (max-width: 1024px) {
-    header {
+    .modeButton {
+        position: absolute;
+        right: 1rem;
+        top: 1rem;
+    }
+
+    .darkMode, .lightMode {
         display: grid;
         grid-template-areas: 
-            "logo lang mode"
-            "nav . .";
-        grid-template-columns: 6fr 1fr auto;
-        grid-template-rows: auto auto;
+            "head main"
+            "footer main";
+        grid-template-columns: 21rem auto;
+        grid-template-rows: auto 3rem;
+    }
+
+    .main-content {
+        padding-top: 3.4rem;
+    }
+
+    footer {
+        grid-area: footer;
+        padding: 0 .8rem;
+    }
+
+    .main-header {
+        grid-template-areas: 
+            "logo lang"
+            "nav nav";
+        grid-template-rows: 3.4rem auto;
     }
 
     .lang-dropdown {
-        justify-self: end;
         padding: .5rem 0;
     }
 
     .nav-box {
-        padding: .5rem 0;
-        margin: 0 auto;
+        align-self: start;
+        margin-top: .8rem;
     }
 
     .nav-box ul {
-        gap: 1.1rem;
-        padding: 1rem 1.1rem;
+        flex-direction: column;
+        gap: 1.5rem;
+        padding: 0;
+        background: none;
+        border: none;
+    }
+
+    .nav-box ul li {
+        background-color: rgb(249, 249, 248);
+        border: .1rem solid rgba(0, 0, 0, 0.818);
+        border-radius: 2rem;
+        padding: 1rem;
     }
 }
 
@@ -223,27 +257,10 @@ footer {
 /* 767px or below ============================================================================================================================================================== */
 
 @media (max-width: 768px) {
-    header {
-        grid-template-areas: 
-            "logo lang mode"
-            "nav nav nav";
-        grid-template-columns: 2fr 1fr auto;
-        grid-template-rows: auto auto;
-        justify-items: start;
-    }
-
-    .nav-box {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        flex-grow: 1;
-        margin: 0;
-    }
-
-    .nav-box ul {
-        flex-direction: column;
-        gap: 1rem;
-        padding: 1rem;
+    .darkMode, .lightMode {
+        grid-template-columns: 14rem auto;
+        grid-template-rows: auto 4rem;
+        height: 100vh;
     }
 }
 

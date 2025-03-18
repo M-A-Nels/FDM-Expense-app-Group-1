@@ -19,7 +19,7 @@ function App() {
 
     // Test -----------------
     useEffect(() => {
-        setPage( 3);
+        setPage( 2);
         userData.role = "manager";
         setNavPage(1);
     }, [])
@@ -63,7 +63,7 @@ function App() {
 
   return (
     <div className={colourMode}>
-      <header className="header">
+      <header className="main-header">
             <img src={logo} className="logo" alt="logo" />
             <nav className="nav-box">
                 <ul>
@@ -101,7 +101,7 @@ function App() {
             </button>
         </header>
 
-      <main className={colourMode}>
+      <main className='main-content'>
           {
             page === 0 ? (
                 <Login setPage={setPage} userData={userData} setUserData={setUserData} colourMode={colourMode} />
