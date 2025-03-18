@@ -1,7 +1,17 @@
+/* colours ============================================================================================================================================================== */
+
+:root {
+    --dark-purple: rgb(26, 22, 37);
+    --white: rgb(249, 249, 248);
+    --border-purple: rgba(101, 87, 119, 0.81);
+    --dropdown-purple: rgba(28, 22, 34, 0.97);
+    --dropdown-hover: rgba(51, 45, 68, 0.97);
+}
+
 /* universal ============================================================================================================================================================== */
 
 body {
-    background-color: rgb(26, 22, 37);
+    background-color: var(--dark-purple);
 }
 
 .lightMode, .darkMode {
@@ -20,18 +30,18 @@ body {
 }
 
 .lightMode footer {
-    background-color: rgb(26, 22, 37);
-    color: rgb(249, 249, 248);
+    background-color: var(--dark-purple);
+    color: var(--white);
 }
 
 .lightMode .main-content {
-    background-color: rgb(249, 249, 248);
-    color: rgb(26, 22, 37);
+    background-color: var(--white);
+    color: var(--dark-purple);
 }
 
 .darkMode {
-    background-color: rgb(11, 9, 17);
-    color: rgb(249, 249, 248);
+    background-color: var(--dark-purple);
+    color: var(--white);
 }
 
 /* header ============================================================================================================================================================== */
@@ -39,29 +49,28 @@ body {
 /* colours */
 
 .main-header {
-    background-color: rgb(26, 22, 37);
+    background-color: var(--dark-purple);
 }
 
 .lang-dropdown button, .lang-dropdown-menu li, footer {
-    color: rgb(253, 254, 253);
+    color: var(--white);
 }
 
 .lang-dropdown-menu li {
-    border-top: rgba(101, 87, 119, 0.81) 1px solid;
-    background-color: rgba(28, 22, 34, 0.97);
+    border-top: var(--border-purple) 1px solid;
+    background-color: var(--dropdown-purple);
 }
 
 .lang-dropdown-menu {
-    border-bottom: rgba(101, 87, 119, 0.81) 1px solid;
+    border-bottom: var(--border-purple) 1px solid;
 }
 
 .lang-dropdown-menu li:hover {
-    background-color: rgba(51, 45, 68, 0.97);
+    background-color: var(--dropdown-hover);
 }
 
 .nav-box ul {
-    background-color: rgb(249, 249, 248);
-    border: .1rem solid rgba(0, 0, 0, 0.818);
+    background-color: var(--white);
 }
 
 /* general */
@@ -245,8 +254,7 @@ footer {
     }
 
     .nav-box ul li {
-        background-color: rgb(249, 249, 248);
-        border: .1rem solid rgba(0, 0, 0, 0.818);
+        background-color: var(--white);
         border-radius: 2rem;
         padding: 1rem;
     }
