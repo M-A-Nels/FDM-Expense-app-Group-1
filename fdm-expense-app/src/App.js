@@ -1,7 +1,7 @@
 import logo from './images/logo1.png';
 import mode from './images/mode.png';
 import './App.css';
-import {useState, useEffect} from 'react';
+import { useState, useEffect, useRef } from "react";
 import Login from "./Login";
 import Admin from "./Admin";
 import Finance from "./Finance";
@@ -13,6 +13,9 @@ function App() {
     const [navPage, setNavPage] = useState(0);
     const [colourMode, setColourMode] = useState("lightMode");
     const [userData, setUserData] = useState({});
+    const [dropdownOpen, setDropdownOpen] = useState(false);
+
+    const dropdownRef = useRef(null);
 
     // Test -----------------
     useEffect(() => {
@@ -38,35 +41,65 @@ function App() {
         setUserData({});
     }
 
+    // Handle Dropdown Click
+    const toggleDropdown = (event) => {
+        event.stopPropagation();
+        setDropdownOpen(!dropdownOpen);
+    };
+
+    // Close dropdown when clicking outside
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+                setDropdownOpen(false);
+            }
+        };
+        document.addEventListener("click", handleClickOutside);
+        return () => {
+            document.removeEventListener("click", handleClickOutside);
+        };
+    }, []);
+
+
   return (
     <div className={colourMode}>
       <header className="header">
-        <img src={logo} className="logo" alt="logo" />
-        <nav>
-            <ul className={`nav`}>
-                {userData.role === "manager" || userData.role === "employee" ? (
-                    <>
-                        <li><button>Submitted Claims</button></li>
-                        <li><button>Unsubmitted Claims</button></li>
-                        {userData.role === "manager" ? (
-                            <li><button>approved Claims</button></li>
-                        ) : (<></>)}
-                    </>
-                ) : userData.role === "admin" ? (
-                    <>
-                        <li><button>Add User</button></li>
-                        <li><button>Edit Role</button></li>
-                    </>
-                ) : (<></>)}
-                <li><button onClick={Logout}>Logout</button></li>
-            </ul>
-        </nav>
-        <select>
-            <option>EN-UK</option>
-            <option>EN-US</option>
-        </select>
-        <button className={`modeButton`} onClick={changeColorMode}><img src={mode} className="modeImg" alt="DarkMode image" /></button>
-      </header>
+            <img src={logo} className="logo" alt="logo" />
+            <nav className="nav-box">
+                <ul>
+                    {userData.role === "manager" || userData.role === "employee" ? (
+                        <>
+                            <li><button>Submitted Claims</button></li>
+                            <li><button>Unsubmitted Claims</button></li>
+                            {userData.role === "manager" && <li><button>Approved Claims</button></li>}
+                        </>
+                    ) : userData.role === "admin" ? (
+                        <>
+                            <li><button>Submitted Claims</button></li>
+                            <li><button>Unsubmitted Claims</button></li>
+                        </>
+                    ) : null}
+                    <li><button onClick={Logout}>Logout</button></li>
+                </ul>
+            </nav>
+            <div className={`lang-dropdown ${dropdownOpen ? "open" : ""}`} ref={dropdownRef}>
+                <button onClick={toggleDropdown}>
+                    EN-UK
+                    <svg className={`arrow ${dropdownOpen ? "rotated" : ""}`} width="14" height="14" viewBox="0 0 24 24">
+                        <path d="M7 10l5 5 5-5z" fill="currentColor" />
+                    </svg>
+                </button>
+                {dropdownOpen && (
+                    <ul className="lang-dropdown-menu">
+                        <li data-value="EN-UK">EN-UK</li>
+                        <li data-value="EN-US">EN-US</li>
+                    </ul>
+                )}
+            </div>
+            <button className="modeButton" onClick={changeColorMode}>
+                <img src={mode} className="modeImg" alt="DarkMode image" />
+            </button>
+        </header>
 
       <main className={colourMode}>
           {
@@ -86,7 +119,7 @@ function App() {
           }
       </main>
 
-      <footer className={colourMode}>
+      <footer>
           <small>&copy; {(new Date).getFullYear()} J. Alam, V. Malkova, M. Nelson, K. Kumar, I. Hussain, O. Kanisirin. All rights reserved.</small>
       </footer>
 
