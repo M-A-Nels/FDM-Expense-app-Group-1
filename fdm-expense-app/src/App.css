@@ -1,21 +1,20 @@
 /* colours ============================================================================================================================================================== */
 
 :root {
-    --dark-purple: rgb(26, 22, 37);
     --white: rgb(249, 249, 248);
+    --dark-purple: rgb(26, 22, 37);
     --border-purple: rgba(101, 87, 119, 0.81);
     --dropdown-purple: rgba(28, 22, 34, 0.97);
     --dropdown-hover: rgba(51, 45, 68, 0.97);
     --sort: rgba(249, 248, 250, 0.97);
     --sort-hover: rgba(235, 232, 238, 0.97);
     /* dark mode */
-    --side-bar-dark-mode: rgb(43, 40, 52);
+    --dark-white: rgb(183, 182, 192);
     --black: rgb(18, 16, 19);
-    --header-dark-mode: rgb(199, 205, 187);
+    --side-bar-dark-mode: rgb(43, 40, 52);
     --border-dark-mode: rgba(136, 126, 151, 0.81);
     --dropdown-dark-mode: rgb(43, 40, 52, 0.97);
     --dropdown-hover-dark-mode: rgba(61, 56, 73, 0.97);
-    --dark-white: rgb(183, 182, 192);
     --sort-dark-mode: rgba(29, 24, 31, 0.97);
     --sort-hover-dark-mode: rgba(49, 42, 54, 0.97);
     --sort-border-dark-mode: rgba(125, 116, 137, 0.81);
@@ -30,14 +29,9 @@
     color: var(--white);
 }
 
-.lightMode .main-content {
-    background-color: var(--white);
-    color: var(--dark-purple);
-}
-
 .darkMode .main-content {
     background-color: var(--black);
-    color: var(--white);
+    color: var(--dark-white);
 }
 
 /* general */
@@ -74,7 +68,7 @@ footer {
 
 /* colours */
 
-.lang-dropdown button, .lang-dropdown-menu li, footer {
+footer {
     color: var(--white);
 }
 
@@ -89,6 +83,10 @@ footer {
 
 .lightMode .lang-dropdown-menu li:hover {
     background-color: var(--dropdown-hover);
+}
+
+.lightMode .lang-dropdown button, .lightMode .lang-dropdown {
+    color: var(--white);
 }
 
 .lightMode .nav-box ul {
@@ -113,13 +111,13 @@ footer {
     background-color: var(--dropdown-hover-dark-mode);
 }
 
+.darkMode .lang-dropdown li, .darkMode button {
+    color: var(--dark-white);
+}
+
 .darkMode .nav-box ul {
     background-color: var(--side-bar-dark-mode);
     border: var(--dark-white) .1rem solid;
-}
-
-.darkMode button {
-    color: var(--dark-white);
 }
 
 /* general */
@@ -171,6 +169,10 @@ button {
     gap: 3.8rem;
 }
 
+.nav-box ul li {
+    cursor: pointer;
+}
+
 /*  dropdown ============================================================================================================================================================== */
 
 .lang-dropdown {
@@ -185,10 +187,10 @@ button {
 
 .lang-dropdown button, .sort-dropdown button {
     display: flex;
-    align-items: center;
+    align-items: end;
     gap: .5rem;
     padding: .5rem;
-    margin: .3rem 0;
+    height: 100%;
 }
 
 .arrow {
@@ -208,6 +210,7 @@ button {
 .lang-dropdown-menu li, .sort-dropdown-menu li {
     padding: .5rem 1.5rem .5rem .5rem;
     text-align: left;
+    font-weight: bold;
     cursor: pointer;
 }
 
@@ -266,11 +269,6 @@ button {
 
 .lightMode .col-two {
     border-left: var(--border-purple) .1rem solid;
-}
-
-.darkMode .main-content {
-    background-color: var(--black);
-    color: var(--white);
 }
 
 .darkMode .sort-dropdown-menu li {
@@ -375,7 +373,7 @@ button {
     }
 
     .main-content {
-        padding-top: 3.4rem;
+        padding-top: 4.4rem;
     }
 
     footer {
@@ -414,6 +412,10 @@ button {
         border: var(--dark-purple) .2rem solid;
         border-radius: 2rem;
         padding: 1rem;
+    }
+
+    .lightMode .nav-box ul li:hover {
+        background-color: var(--sort-hover);
     }
 
     .darkMode .nav-box ul li {
