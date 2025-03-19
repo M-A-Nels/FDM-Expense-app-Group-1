@@ -1,11 +1,14 @@
 import './App.css';
 import axios from "axios";
-import {useEffect, useState} from "react";
+import {useEffect, useRef, useState} from "react";
 
 
 function SubmittedClaims({ids,colourMode}) {
 
     const [claims, setClaims] = useState([]);
+    const [sortOption, setSortOption] = useState("Recent");
+    const [isOpen, setIsOpen] = useState(false);
+    const dropdownRef = useRef(null);
 
     const getSubmittedClaims = () => {
         axios.post("http://localhost:8000/api/submittedClaims", {
@@ -25,51 +28,86 @@ function SubmittedClaims({ids,colourMode}) {
             sort: e.target.value,
         }).then((response) => {
             setClaims(response.data);
+            setSortOption(e.target.innerText);
+            setIsOpen(false);
         }).catch((error) => {console.log(error)});
     }
+
+    useEffect(() => {
+        function handleClickOutside(event) {
+            setTimeout(() => {
+                if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+                    setIsOpen(false);
+                }
+            }, 10);
+        }
+    
+        if (isOpen) {
+            document.addEventListener("mousedown", handleClickOutside);
+        }
+    
+        return () => {
+            document.removeEventListener("mousedown", handleClickOutside);
+        };
+    }, [isOpen]);
 
     // Test data  ------------------------
 
     claims[0] = {
         id: "",
         title: "Title",
-        description: "desc",
+        description: "I used this money to buy this and that. This is work-related because I had to do this for work. This is my description.",
         amount: "0.00",
         reimbursed: "0.00",
-        status: "pending",
+        status: "Manager Approved",
     };
 
     // Test data end -------------------
 
     return (
         <>
-            <div className="split">
-                <h2>Submitted Claims:</h2>
-                <div>
-                    <p>Sort by:</p>
-                    <select onChange={getSortedClaims}>
-                        <option value="0">Recent</option>
-                        <option value="1">Name</option>
-                        <option value="2">Type</option>
-                    </select>
-                </div>
+            <h2>Submitted Claims</h2>
+            <div className={`sort-dropdown ${isOpen ? "open" : ""}` } ref={dropdownRef}>
+                <button onClick={() => setIsOpen(!isOpen)}>
+                    {sortOption}
+                    <svg className={`arrow ${isOpen ? "rotated" : ""}`} width="14" height="14" viewBox="0 0 24 24">
+                        <path d="M7 10l5 5 5-5z" fill="currentColor" />
+                    </svg>
+                </button>
+                {isOpen && (
+                    <ul className="sort-dropdown-menu">
+                        <li value="0" onClick={getSortedClaims}>Recent</li>
+                        <li value="1" onClick={getSortedClaims}>Name</li>
+                        <li value="2" onClick={getSortedClaims}>Type</li>
+                    </ul>
+                )}
             </div>
-
-            {claims.map((claim,index) => {
-                return (
-                    <div className="split">
-                        <div>
-                            <h3>{claim.title}</h3>
-                            <p>{claim.description}</p>
+            <div className="claim-list">
+                {claims.map((claim,index) => {
+                    return (
+                        <div className="claim-box" key={index}>
+                            <div className="col-one">
+                                <h3>{claim.title}</h3>
+                                <p>{claim.description}</p>
+                            </div>
+                            <div className="col-two">
+                                <div>
+                                    <h3>Total</h3>
+                                    <p>£{claim.amount}</p>
+                                </div>
+                                <div>
+                                    <h3>Reimbursed</h3>
+                                    <p>£{claim.reimbursed}</p>
+                                </div>
+                                <div>
+                                    <h3>Status</h3>
+                                    <p>{claim.status}</p>
+                                </div>
+                            </div>
                         </div>
-                        <div>
-                            <p>{claim.amount}</p>
-                            <p>{claim.reimbursed}</p>
-                            <p>{claim.status}</p>
-                        </div>
-                    </div>
-                )
-            })}
+                    )
+                })}
+            </div>
         </>
     );
 }
