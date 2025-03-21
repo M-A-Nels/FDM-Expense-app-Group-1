@@ -3,7 +3,7 @@ import axios from "axios";
 import {useEffect, useState} from "react";
 
 
-function UnsubmittedClaims({userData,colourMode}) {
+function UnsubmittedClaims({userData,colourMode,setNavPage,setClaimIdForEdit}) {
     const [unsubmittedClaims, setUnsubmittedClaims] = useState([]);
 
     const getUnsubmittedClaims = () => {
@@ -52,6 +52,12 @@ function UnsubmittedClaims({userData,colourMode}) {
         getUnsubmittedClaims();
     }
 
+    const editClaim = (e) => {
+        setClaimIdForEdit(e.target.value);
+        setUnsubmittedClaims([{}]);
+        setNavPage(2);
+    }
+
     return (
         <>
             <div className="splitUnsubmitted">
@@ -72,14 +78,16 @@ function UnsubmittedClaims({userData,colourMode}) {
                     <div className="splitUnsubmitted">
                         <div>
                             <h3>{claim.title}</h3>
+                            <p>{claim.company}</p>
                             <p>{claim.description}</p>
                         </div>
                         <div>
                             <p>{claim.amount}</p>
+                            <p>{claim.date}</p>
                         </div>
                         <div>
                             <button value={claim.id} onClick={submitClaim}>Submit</button>
-                            <button value={claim.id}>Edit</button>
+                            <button value={claim.id} onClick={editClaim}>Edit</button>
                             <button value={claim.id} onClick={deleteClaim}>Delete</button>
                         </div>
                     </div>

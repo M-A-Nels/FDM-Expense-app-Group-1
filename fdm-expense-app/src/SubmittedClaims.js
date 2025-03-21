@@ -3,24 +3,32 @@ import axios from "axios";
 import {useEffect, useRef, useState} from "react";
 
 
-function SubmittedClaims({ids,colourMode}) {
+function SubmittedClaims({ids,colourMode, role}) {
 
     const [claims, setClaims] = useState([]);
     const [sortOption, setSortOption] = useState("Recent");
     const [isOpen, setIsOpen] = useState(false);
     const dropdownRef = useRef(null);
+    const [boxOpen, setBoxOpen] = useState([]);
+    const [clickedApproved, setClickedApproved] = useState([]);
 
-    const getSubmittedClaims = () => {
-        axios.post("http://localhost:8000/api/submittedClaims", {
+    const getSubmittedClaims = (link) => {
+        axios.post(link, {
             id: ids
         }).then((response) => {
             setClaims(response.data);
+            setBoxOpen(new Array(claims.length).fill(false));
+            setClickedApproved(new Array(claims.length).fill(false));
         }).catch((error) => {console.log(error)});
     }
 
     useEffect(() => {
-        getSubmittedClaims();
-    })
+        if (role === 'finance') {
+            getSubmittedClaims("http://localhost:8000/api/financeClaims"); // we assume that ids, is a string of the finance team's id
+        } else {
+            getSubmittedClaims("http://localhost:8000/api/submittedClaims"); // ids is an array, so employee would have an array of size 1 where for managers its an array of many string ids
+        }
+    },[])
 
     const getSortedClaims = (e) => {
         axios.post("http://localhost:8000/api/sortClaims", {
@@ -65,6 +73,34 @@ function SubmittedClaims({ids,colourMode}) {
 
     // Test data end -------------------
 
+    const changeBox = (index) => {
+        const temp = [...boxOpen];
+        temp[index] = !temp[index];
+        setBoxOpen(temp);
+    }
+
+    const approveButtonHandler = (index,e) => {
+        const temp1 = [...clickedApproved];
+        temp1[index] = true;
+        setClickedApproved(temp1);
+        changeBox(index);
+    }
+
+    const rejectButtonHandler = (index) => {
+        const temp1 = [...clickedApproved];
+        temp1[index] = false;
+        setClickedApproved(temp1);
+        changeBox(index);
+    }
+
+    const managerApproved = (claimId) => {
+        axios.post("http://localhost:8000/api/managerApproved", {
+            id: claimId
+        }).then(() => {
+            getSubmittedClaims("http://localhost:8000/api/submittedClaims");
+        }).catch((error) => {console.log(error)});
+    }
+
     return (
         <>
             <h2>Submitted Claims</h2>
@@ -105,6 +141,36 @@ function SubmittedClaims({ids,colourMode}) {
                                     <p>{claim.status}</p>
                                 </div>
                             </div>
+                            {role === "manager" || role === "finance" ? (
+                                <div>
+                                    <button value={claim.id} onClick={(e) => {approveButtonHandler(index,e)}}>Approve</button>
+                                    <button value={claim.id} onClick={(e) => {rejectButtonHandler(index,e)}}>Reject</button>
+                                    <div className={boxOpen[index] ? "show" : "hide"}>
+                                        <from>
+                                            {clickedApproved[index] ? (
+                                                <>
+                                                    {role === "finance" ? (<>
+                                                        <label>Amount to be reimbursed:</label>
+                                                        <select>
+                                                            <option value="full">Full</option>
+                                                            <option value="custom">Custom:</option>
+                                                        </select>
+                                                        <input type={"number"}/>
+                                                    </>) : (
+                                                        managerApproved(claim.id)
+                                                    )}
+
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <label>Reason for Rejection:</label>
+                                                    <textarea></textarea>
+                                                </>
+                                            )}
+                                        </from>
+                                    </div>
+                                </div>
+                            ) : (<p>error</p>)}
                         </div>
                     )
                 })}

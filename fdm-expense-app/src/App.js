@@ -35,7 +35,7 @@ function App() {
     }
 
     const Logout = () => {
-        // add a pop-up #'##################################################
+        window.confirm("Are you sure you want to logout?")
         setPage(0);
         setNavPage(0);
         setUserData({});

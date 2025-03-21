@@ -3,9 +3,19 @@ import axios from "axios";
 import {useEffect, useState} from "react";
 
 
-function AddClaim({userData,colourMode,navPage,setNavPage}) {
-    const [claims, setClaims] = useState([]);
+function AddClaim({userData,colourMode,navPage,setNavPage,claimId}) {
+    const [claims, setClaims] = useState([{}]);
     const [images, setImages] = useState({});
+
+    useEffect(() => {
+        if (claimId !== null) {
+            axios.post("http://localhost:8000/api/getUnsubmittedClaim", {
+                id: claimId
+            }).then((response) => {
+                setClaims(response.data);
+            }).catch((error) => {console.log(error)});
+        }
+    }, []);
 
     const handleClaimChange = (index, e) => {
         const updatedClaims = [...claims];
@@ -13,8 +23,8 @@ function AddClaim({userData,colourMode,navPage,setNavPage}) {
         setClaims(updatedClaims);
     };
 
-    const addNewClaim = () => {
-        setClaims([...claims, { title: "", type: "", description: "", amount: "" }]);
+    const addButtonHandler = () => {
+        setClaims([...claims, { title: "", type: "", description: "", amount: "" }]); // TEMP
     };
 
     const handleFileChange = (index, e) => {
@@ -23,8 +33,7 @@ function AddClaim({userData,colourMode,navPage,setNavPage}) {
     };
 
     // Here I am assuming the backend will send array of ids of the cliams submitted so send list of claims -> recieve claims id in order-> then send corresponding images
-    const submitClaims = (e) => {
-        e.preventDefault();
+    const saveClaims = () => {
         axios.post("http://localhost:8000/api/addClaimData", claims)
             .then(response => {
                 const claimIds = response.data;
@@ -47,44 +56,64 @@ function AddClaim({userData,colourMode,navPage,setNavPage}) {
             });
     };
 
+    const saveButtonHandler = (e) => {
+        e.preventDefault();
+        saveClaims();
+        switchPages();
+    }
+
+    const submitButtonHandler = (e) => {
+        e.preventDefault();
+        saveClaims();
+        axios.post("http://localhost:8000/api/submitClaim", {
+            id: userData.id,
+        }).catch((error) => {console.log(error)});
+        switchPages();
+    }
+
+    const cancelButtonHandler = (e) => {
+        e.preventDefault();
+        switchPages();
+    }
+
+    const switchPages = () => {
+        setClaims([{}]);
+        setImages({});
+        setNavPage(1);
+    }
+
     return (
-        <>
-            {navPage === 2 ? (
-                <form onSubmit={submitClaims}>
-                    {claims.map((claim, index) => (
-                        <div key={index}>
-                            <label>Title:</label>
-                            <input type="text" name="title" value={claim.title} onChange={(e) => handleClaimChange(index, e)} required={true} />
+        <form>
+            {claims.map((claim, index) => (
+                <div key={index}>
+                    <label>Title:</label>
+                    <input type="text" name="title" value={claim.title} onChange={(e) => handleClaimChange(index, e)} required={true} />
 
-                            <label>Type:</label>
-                            <select name="type" value={claim.type} onChange={(e) => handleClaimChange(index, e)} required={true}>
-                                <option value="">Select Type</option>
-                                <option value="Travel">Travel</option>
-                                <option value="Food">Food</option>
-                                <option value="Lodging">Lodging</option>
-                                <option value="Other">Other</option>
-                            </select>
+                    <label>Type:</label>
+                    <select name="type" value={claim.type} onChange={(e) => handleClaimChange(index, e)} required={true}>
+                        <option value="">Select Type</option>
+                        <option value="Travel">Travel</option>
+                        <option value="Food">Food</option>
+                        <option value="Lodging">Lodging</option>
+                        <option value="Other">Other</option>
+                    </select>
 
-                            <label>Description:</label>
-                            <textarea name="description" value={claim.description} onChange={(e) => handleClaimChange(index, e)} required={true}></textarea>
+                    <label>Description:</label>
+                    <textarea name="description" value={claim.description} onChange={(e) => handleClaimChange(index, e)} required={true}></textarea>
 
-                            <label>Amount:</label>
-                            <input type="number" name="amount" value={claim.amount} onChange={(e) => handleClaimChange(index, e)} required={true}/>
+                    <label>Amount:</label>
+                    <input type="number" name="amount" value={claim.amount} onChange={(e) => handleClaimChange(index, e)} required={true}/>
 
-                            <label>Proof (Image):</label>
-                            <input type="file" name="image" onChange={(e) => handleFileChange(index, e)} required={false}/>
-                        </div>
-                    ))}
+                    <label>Proof (Image):</label>
+                    <input type="file" name="image" onChange={(e) => handleFileChange(index, e)} required={true}/>
+                </div>
+            ))}
 
-                    <button type="button" onClick={addNewClaim}>Add Another Claim</button>
-                    <button type="button" onClick={submitClaims}>cancel</button>
-                    <button type="button" onClick={submitClaims}>Save</button>
-                    <button type="submit">Submit</button>
-                </form>
-            ) : (
-                <p>Error</p>
-            )}
-        </>
+            <button type="button" onClick={addButtonHandler}>Add Another Claim</button>
+            <button type="button" onClick={cancelButtonHandler}>cancel</button>
+            <button type="button" onClick={saveButtonHandler}>Save</button>
+            <button type="submit" onClick={submitButtonHandler}>Submit</button>
+        </form>
     );
 }
 

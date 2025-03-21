@@ -8,7 +8,7 @@ import SubmittedClaims from "./SubmittedClaims";
 function Finance({userData,colourMode}) {
     return (
         <>
-            <SubmittedClaims ids={userData.employees} colourMode={colourMode} userData={userData}/>
+            <SubmittedClaims ids={userData.id} colourMode={colourMode} userData={userData} role={userData.role}/>
         </>
     );
 }
