@@ -37,7 +37,14 @@ function SubmittedClaims({ids,colourMode, role}) {
     },[])
 
     const getSortedClaims = (e) => {
-        axios.post("http://localhost:8000/api/sortClaims", {
+        let link = ""
+        if (role === 'finance') {
+            link = "http://localhost:8000/api/sortClaimsFinance";
+        }
+        else {
+            link = "http://localhost:8000/api/sortClaims";
+        }
+        axios.post(link, {
             id: ids,
             sort: e.target.value,
         }).then((response) => {
@@ -147,7 +154,7 @@ function SubmittedClaims({ids,colourMode, role}) {
     }
 
     const rejectClaim = (claimId) => {
-        axios.post("http://localhost:8000/api/financeApproved", {
+        axios.post("http://localhost:8000/api/rejectClaim", {
             id: claimId,
             reason: rejectionReason
         }).then(() => {
@@ -173,9 +180,9 @@ function SubmittedClaims({ids,colourMode, role}) {
                 </button>
                 {isOpen && (
                     <ul className="sort-dropdown-menu">
-                        <li value="0" onClick={getSortedClaims}>Recent</li>
-                        <li value="1" onClick={getSortedClaims}>Name</li>
-                        <li value="2" onClick={getSortedClaims}>Type</li>
+                        <li value="recent" onClick={getSortedClaims}>Recent</li>
+                        <li value="name" onClick={getSortedClaims}>Name</li>
+                        <li value="type" onClick={getSortedClaims}>Type</li>
                     </ul>
                 )}
             </div>

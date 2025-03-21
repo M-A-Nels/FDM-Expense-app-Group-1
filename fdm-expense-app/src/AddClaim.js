@@ -6,6 +6,7 @@ import {useEffect, useState} from "react";
 function AddClaim({userData,colourMode,navPage,setNavPage,claimId}) {
     const [claims, setClaims] = useState([{}]);
     const [images, setImages] = useState({});
+    const [savedClaimIds, setSavedClaimIds] = useState({});
 
     useEffect(() => {
         if (claimId !== null) {
@@ -37,10 +38,12 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId}) {
         axios.post("http://localhost:8000/api/addClaimData", claims)
             .then(response => {
                 const claimIds = response.data;
+                setSavedClaimIds(claimIds);
                 return Promise.all(
                     claimIds.map((id, index) => {
                         if (images[index]) {
                             const formData = new FormData();
+
                             formData.append("image", images[index]);
                             formData.append("id", id);
 
@@ -65,9 +68,12 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId}) {
     const submitButtonHandler = (e) => {
         e.preventDefault();
         saveClaims();
-        axios.post("http://localhost:8000/api/submitClaim", {
-            id: userData.id,
-        }).catch((error) => {console.log(error)});
+        savedClaimIds.map((claim) => {
+            axios.post("http://localhost:8000/api/submitClaim", {
+                id: claim.id,
+            }).catch((error) => {console.log(error)});
+        })
+
         switchPages();
     }
 
@@ -79,6 +85,7 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId}) {
     const switchPages = () => {
         setClaims([{}]);
         setImages({});
+        setSavedClaimIds({});
         setNavPage(1);
     }
 
