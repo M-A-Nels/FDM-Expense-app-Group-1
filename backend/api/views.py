@@ -171,7 +171,11 @@ def addFormData(request):
         # get the manager_id from the user table based on the manager name -since database inserts ID into user
         if user['manager'] != 'None':
             cursor.execute("SELECT user_id FROM user WHERE f_name = %s AND l_name = %s", (user['manager'].split()[0], user['manager'].split()[1]))
-            manager_id = cursor.fetchone()[0]
+            manager = cursor.fetchone()
+            if manager is None:
+                return JsonResponse({'error': 'Manager not found'}, status=400)
+            manager_id = manager[0]
+            
         else:
             manager_id = None        
 
@@ -186,15 +190,26 @@ def addFormData(request):
         cursor.execute("SELECT id FROM role WHERE role_name = %s", (user['role'],))
         role_id = cursor.fetchone()[0]
         
-        # inserts into user_role table
+          # inserts into user_role table
         cursor.execute("INSERT INTO user_role (user_id, role_id) VALUES (%s, %s)", (user_id, role_id))
         
         # inserts into account table
         # no dob or country in database tables so left out for now but in form
         cursor.execute("INSERT INTO account (user_id, email, user_password) VALUES (%s, %s, %s)", (user_id, user['username'], user['password']))
         #Would I need validation on username?
-
         
+        # if role is finance, create employee account as wel;
+        if user['role'] == 'finance':
+            cursor.execute("SELECT id FROM role WHERE role_name = 'employee's")
+            employee_role_id = cursor.fetchone()[0]
+            #create new account
+            #temp values for now #would this be same as finance account?
+            username = 'temporary'
+            password = 'password'
+            cursor.execute("INSERT INTO account (user_id, email, user_password) VALUES (%s, %s, %s)", (user_id, username, password))
+            #inserts new role
+            cursor.execute("INSERT INTO user_role (user_id, role id) VALUES (%s, %s)", (user_id, employee_role_id))
+    
         # Creating return message
         message = 'User ' + user['firstName'] + ' ' + user['lastName'] + ' has been added to the system. as a ' + user['role']
         if user['manager'] != 'None':
@@ -240,7 +255,7 @@ def getUsers(request):
         db.close() # DO NOT FORGET THIS
         return JsonResponse(users_list, safe=False)   # Safe = false is a must otherwise you cant send arrays (by default it accepts dictonary only)
         
-        
+@csrf_exempt #for debugging purposes        
 def editFormData(request):
     try:
         body_unicode = request.body.decode('utf-8')
