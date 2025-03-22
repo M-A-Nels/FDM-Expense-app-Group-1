@@ -6,14 +6,16 @@ USE `FDMDB`;
 
 -- Table: user
 -- Used to stored user information
--- Attributes: id, f_name (first name), l_name (last name), manager id
+-- Attributes: id, f_name (first name), l_name (last name), country, dob, manager id
 CREATE TABLE user (
     id INT PRIMARY KEY AUTO_INCREMENT,
     f_name VARCHAR(50) NOT NULL,
     l_name VARCHAR(50) NOT NULL,
+    country VARCHAR(100),
+    dob DATE,
     manager_id INT DEFAULT NULL,
     -- manager id references id of another user on the database 
-    FOREIGN KEY (manager_id) REFERENCES user(id)
+    FOREIGN KEY (manager_id) REFERENCES user(id) ON DELETE CASCADE
 );
 
 -- Table: role
@@ -31,8 +33,8 @@ CREATE TABLE user_role (
     user_id INT,
     role_id INT,
     PRIMARY KEY (user_id, role_id),
-    FOREIGN KEY (user_id) REFERENCES user(id),
-    FOREIGN KEY (role_id) REFERENCES role(id)
+    FOREIGN KEY (user_id) REFERENCES user(id) ON DELETE CASCADE,
+    FOREIGN KEY (role_id) REFERENCES role(id) ON DELETE CASCADE
 );
 
 -- Table: account
