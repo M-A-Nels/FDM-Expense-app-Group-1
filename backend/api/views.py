@@ -240,3 +240,57 @@ def getUsers(request):
         db.close() # DO NOT FORGET THIS
         return JsonResponse(users_list, safe=False)   # Safe = false is a must otherwise you cant send arrays (by default it accepts dictonary only)
         
+        
+def editFormData(request):
+    try:
+        body_unicode = request.body.decode('utf-8')
+        user = json.loads(body_unicode)
+        #should have id, chosen role
+        
+        
+         # Connecting to MySQL
+        db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
+
+        # the middle man that runs mysql commands
+        cursor = db.cursor()
+        
+        #know user exists as retreived from database, know role exists
+        
+        # get the role_id from the role table based on the role_name
+        cursor.execute("SELECT id FROM role WHERE role_name = %s", (user['role'],))
+        role_id = cursor.fetchone()[0]
+        
+        #if role is updated to finance should this create new finance account as they have different logins
+        if user['role'] == 'finance':
+            #create new account
+            #temp values for now
+            username = 'temporary'
+            password = 'password'
+            cursor.execute("INSERT INTO account (user_id, email, user_password) VALUES (%s, %s, %s)", (user['id'], username, password))
+            #inserts new role
+            cursor.execute("INSERT INTO user_role (user_id, role id) VALUES (%s, %s)", (user['id'], role_id))
+        else:
+            #get current role
+            cursor.execute("Select role_id user_role where user_id = %s",(user['id']))
+            current_role = cursor.fetchall()
+            if len(current_role) > 1:
+                #finance 
+                #should delete finance account or remove password? not sure
+                #How to tell difference between accounts??
+                #nothing safe for now
+                print()
+            else:
+                # update user_role table
+                cursor.execute("UPDATE user_role SET role_id = %s WHERE user_id = %s", (role_id, user['id']))
+        
+        
+        
+        
+        # Creating return message
+        message = 'User ' + user['id'] + ' has been updated to the system as a ' + user['role']
+        
+        db.commit()
+        db.close() # DO NOT FORGET THIS
+        return JsonResponse(message,safe=False)   # Safe = false is a must otherwise you cant send arrays (by default it accepts dictonary only)
+    except Exception as e:
+        return JsonResponse({'error': str(e)}, status=400)
