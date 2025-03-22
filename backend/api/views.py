@@ -345,8 +345,8 @@ def addFormData(request):
             manager_id = None        
 
         # inserts into table user 
-        # no dob or country in database tables so left out for now but in form
-        cursor.execute("INSERT INTO user (f_name, l_name, manager_id) VALUES (%s, %s, %s)", (user['firstName'], user['lastName']), manager_id)
+        # #country should be separate table like role to match design
+        cursor.execute("INSERT INTO user (f_name, l_name, country, dob, manager_id) VALUES (%s, %s, %s, %s, %s)", (user['firstName'], user['lastName']), user['country'], user['dob'], manager_id)
         
         # get the last row id from the user table to preserve created user_id
         user_id = cursor.lastrowid
@@ -475,3 +475,76 @@ def editFormData(request):
         return JsonResponse(message,safe=False)   # Safe = false is a must otherwise you cant send arrays (by default it accepts dictonary only)
     except Exception as e:
         return JsonResponse({'error': str(e)}, status=400)
+    
+    
+def login(request):
+    body_unicode = request.body.decode('utf-8')
+    login_data = json.loads(body_unicode)
+            
+    # Connecting to MySQL
+    db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
+    cursor = db.cursor()
+    
+    #check if user exists
+    cursor.execute("SELECT user_id FROM account WHERE email = %s AND user_password = %s", (login_data['username'], login_data['password']))
+    user_id = cursor.fetchone()
+    if user_id is None:
+        return JsonResponse({'error': 'User not found Incorrect username or password'}, status=400)
+    
+    #get user information
+    cursor.execute("SELECT f_name, l_name FROM user WHERE user_id = %s", (user_id[0]))
+    user = cursor.fetchone()
+    
+    #get user role
+    cursor.execute("SELECT role_name FROM role WHERE id = (SELECT role_id FROM user_role WHERE user_id = %s)", (user_id[0]))
+    role = cursor.fetchone()
+    
+    # Creating return message JSON
+    message = {
+        'id': user_id[0],
+        'firstName': user[0],
+        'lastName': user[1],
+        'role': role[0]
+    }
+    
+    db.close() # DO NOT FORGET THIS
+    return JsonResponse(message,safe=False)   # Safe = false is a must otherwise you cant send arrays (by default it accepts dictonary only)
+    
+def deleteUser(request):
+    #request should hold user id
+     # Connecting to MySQL
+    db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
+    cursor = db.cursor()
+    
+    #delete user from user table
+    try:
+        cursor.execute("DELETE FROM user WHERE user_id = %s", (request['id']))
+        #will test where it deletes from other tables for now just from user
+        #but should delete from account and user_role
+        db.commit()
+    except Exception as e:
+        db.close()
+        return JsonResponse({'error': str(e)}, status=400)
+    
+    db.close() # DO NOT FORGET THIS
+    return JsonResponse('User has been deleted',safe=False)   # Safe = false is a must otherwise you cant send arrays (by default it accepts dictonary only)
+    
+    
+def deleteAccount(request):
+    #request should hold user id , when table updated should also hold some reference to specific account
+     # Connecting to MySQL
+    db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
+    cursor = db.cursor()
+    
+    #delete account from account table
+    try:
+        cursor.execute("DELETE FROM account WHERE user_id = %s", (request['id']))
+        #will test where it deletes from other tables for now just from account
+        #should not remove user from user table/ if removing finance account should remove role but not user
+        db.commit()
+    except Exception as e:
+        db.close()
+        return JsonResponse({'error': str(e)}, status=400)
+    
+    db.close() # DO NOT FORGET THIS
+    return JsonResponse('Account has been deleted',safe=False)   # Safe = false is a must otherwise you cant send arrays (by default it accepts dictonary only)
