@@ -279,6 +279,7 @@ def editFormData(request):
                 #How to tell difference between accounts??
                 #nothing safe for now
                 print()
+                cursor.execute("UPDATE user_role SET role_id = %s WHERE user_id = %s", (role_id, user['id']))
             else:
                 # update user_role table
                 cursor.execute("UPDATE user_role SET role_id = %s WHERE user_id = %s", (role_id, user['id']))
