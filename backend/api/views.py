@@ -207,4 +207,36 @@ def addFormData(request):
         return JsonResponse({'error': str(e)}, status=400)
     
     
+def getUsers(request):
+    # Connecting to MySQL
+        db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
+        cursor = db.cursor()
 
+        # command that we want to execute
+        cursor.execute("SELECT id, f_name, l_name FROM user")
+
+        # data from the table. it should be like a 2D array: data[rows][cols]
+        data = cursor.fetchall()
+        
+        if not data:
+            db.close()
+            #return list with message if no users found
+            #should I set up like this to match map
+            # empty_users = []
+            # empty_users.append(id: 0, f_name: 'No users found', l_name: '')
+            # return JsonResponse(empty_users, safe=False)
+            return JsonResponse(['No users found'], safe=False)
+
+        # create users list in JSON format
+        users_list = []
+        for row in data:
+            user_data = {
+                'id': row[0],
+                'firstName': row[1],
+                'lastName': row[2]
+            }
+            users_list.append(user_data)
+        
+        db.close() # DO NOT FORGET THIS
+        return JsonResponse(users_list, safe=False)   # Safe = false is a must otherwise you cant send arrays (by default it accepts dictonary only)
+        
