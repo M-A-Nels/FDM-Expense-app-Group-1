@@ -54,7 +54,7 @@ def addclaimData(request):
             amount = claim.get('amount', '')
 
             # Claim'id, claim_status, currency are auto-generated/default in database sql so we don't need to add them here
-            cursor.execute("INSERT INTO claim (user_id, title, claim_type, claim_desc, amount) VALUES (%s, %s, %s, %s, %s)", (title, claim_type, description, amount))
+            cursor.execute("INSERT INTO claim (user_id, title, claim_type, claim_desc, amount) VALUES (%s, %s, %s, %s, %s)", (user_id, title, claim_type, description, amount))
             claim_ids.append(cursor.lastrowid)
 
         db.commit()
@@ -64,9 +64,8 @@ def addclaimData(request):
     else:  
         return JsonResponse({'error': 'Invalid request method'}, status=400)
     
-#def addClaimImages(request)
 
-def unSubmittedClaims(request):
+def getUnsubmittedClaims(request):
     if request.method == 'POST':
         try:
             # Step 1: Parse user ID from request
@@ -78,8 +77,10 @@ def unSubmittedClaims(request):
             db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="mydatabase")
             cursor = db.cursor()
 
+            # Fetch all unsubmitted claims for this user that are not already submitted (i.e. not in SubmittedClaim table)
             cursor.execute(
-                "SELECT id, title, claim_type, claim_desc, amount, currency FROM claim WHERE user_id = %s AND claim_status = 'unsubmitted'",
+                "SELECT c.id, c.title, c.claim_type, c.claim_desc, c.amount FROM claim c WHERE c.user_id = %s"
+                "AND c.claim_status = 'unsubmitted AND NOT EXISTS (SELECT 1 FROM SubmittedClaim s WHERE s.claim_id = c.id );",
                 (user_id,)
             )
             claims = cursor.fetchall()
@@ -93,7 +94,6 @@ def unSubmittedClaims(request):
                     'claim_type': row[2],
                     'claim_desc': row[3],
                     'amount': row[4],
-                    'currency': row[5]
                 }
                 claims_list.append(claim_data)
 
@@ -105,54 +105,219 @@ def unSubmittedClaims(request):
     else:
         return JsonResponse({'message': 'Only POST allowed'}, status=405)
 
-def getSortedClaims(request):
+def SortedClaims(request):
     if request.method == 'POST':
         try:
-            # Step 1: Parse user ID from request
+            # Step 1: Parse user IDs and sort criteria from request
             body_unicode = request.body.decode('utf-8')
             body_data = json.loads(body_unicode)
-            user_id = body_data.get('id')
+            user_ids = body_data.get('id')  # expecting string or list
             sort = body_data.get('sort')
 
-            # Step 2: Determine sort criteria
-            # Added date_created as a sort criteria although it is not an attribute of unsubmitted claim in DB SQ for now, can be changed later
-            sort_criteria = 'date_created' if sort == 'Recent' else 'title' if sort == 'name' else 'claim_type' if sort == 'type' else None
+            # Ensure user_ids is always a list
+            if isinstance(user_ids, str):
+                user_ids = [user_ids]
 
-            # Step 2: Connect to DB and fetch sorted claims
-            db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="mydatabase")
-            cursor = db.cursor()
-            
+            # Step 2: Determine sort criteria
+            # For recent claims, sort by ID (auto-incrementing primary key) since higher ID means more recent claim
+            # For name, sort by title (alphabetical order)
+            # For type, sort by claim_type (alphabetical order)
+            sort_criteria = 'id' if sort == 'Recent' else 'title' if sort == 'name' else 'claim_type' if sort == 'type' else None
             if sort_criteria is None:
                 return JsonResponse({'error': 'Invalid sort criteria'}, status=400)
-            
-            cursor.execute(
-                "SELECT id, title, claim_type, claim_desc, amount, currency FROM claim WHERE user_id = %s claim_status = 'unsubmitted' ORDER BY %s",
-                (user_id, sort_criteria)
-            )
 
-            claims = cursor.fetchall()
+            # Step 3: Connect to DB and fetch sorted claims for all user IDs
+            db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="mydatabase")
+            cursor = db.cursor()
 
-            # Step 3: Format data as JSON
             claims_list = []
-            for row in claims:
-                claim_data = {
-                    'id': row[0],
-                    'title': row[1],
-                    'claim_type': row[2],
-                    'claim_desc': row[3],
-                    'amount': row[4],
-                    'currency': row[5]
-                }
-                claims_list.append(claim_data)
+            for user_id in user_ids:
+                cursor.execute(
+                    """
+                    SELECT c.id, c.title, c.claim_type, c.claim_desc, c.amount 
+                    FROM claim c 
+                    WHERE c.user_id = %s 
+                    AND c.claim_status = 'unsubmitted' 
+                    AND NOT EXISTS (SELECT 1 FROM SubmittedClaim s WHERE s.claim_id = c.id) 
+                    ORDER BY %s;
+                    """,
+                    (user_id, sort_criteria)
+                )
+                claims = cursor.fetchall()
+
+                # Step 4: Format data as JSON
+                for row in claims:
+                    claim_data = {
+                        'id': row[0],
+                        'title': row[1],
+                        'claim_type': row[2],
+                        'claim_desc': row[3],
+                        'amount': row[4],
+                    }
+                    claims_list.append(claim_data)
 
             db.close()
             return JsonResponse(claims_list, safe=False)
-        
+
         except Exception as e:
             return JsonResponse({'error': str(e)}, status=400)
     else:
         return JsonResponse({'message': 'Only POST allowed'}, status=405)
     
+
+
+def deleteClaim(request):
+    if request.method == 'POST':
+        try:
+            # Step 1: Parse claim ID
+            body_unicode = request.body.decode('utf-8')
+            body_data = json.loads(body_unicode)
+            claim_id = body_data.get('id')
+
+            # Step 2: Delete claim from DB
+            db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
+            cursor = db.cursor()
+
+            cursor.execute("DELETE FROM claim WHERE id = %s", (claim_id,))
+            db.commit()  # Make sure to commit changes!
+            db.close()
+
+            return JsonResponse({'message': 'Claim deleted successfully'}, status=200)
+        except Exception as e:
+            return JsonResponse({'error': str(e)}, status=400)
+
+def submitClaim(request):
+    if request.method == 'POST':
+        try:
+            # Step 1: Parse claim ID
+            body_unicode = request.body.decode('utf-8')
+            body_data = json.loads(body_unicode)
+            claim_id = body_data.get('id')
+
+            # Step 2: Update claim status in DB
+            db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
+            cursor = db.cursor()
+
+            cursor.execute("INSERT INTO SubmittedClaim (claim_id) VALUES (%s)", (claim_id,))
+            cursor.execute("UPDATE claim SET claim_status = 'submitted' WHERE id = %s", (claim_id,))
+
+            db.commit()  # Make sure to commit changes!
+            db.close()
+
+            return JsonResponse({'message': 'Claim submitted successfully'}, status=200)
+        except Exception as e:
+            return JsonResponse({'error': str(e)}, status=400)
+    else:
+        return JsonResponse({'message': 'Only POST allowed'}, status=405)
+    
+
+def getSubmittedClaims(request):
+    if request.method == 'POST':
+        try:
+            # Step 1: Parse user IDs from request
+            body_unicode = request.body.decode('utf-8')
+            body_data = json.loads(body_unicode)
+            user_ids = body_data.get('id')  # expecting string or list
+
+            # Ensure user_ids is always a list
+            if isinstance(user_ids, str):
+                user_ids = [user_ids]
+
+            # Step 2: Connect to DB
+            db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
+            cursor = db.cursor()
+
+            claims_list = []
+
+            for user_id in user_ids:
+                cursor.execute(
+                    """
+                    SELECT c.id, c.title, c.claim_type, c.claim_desc, c.amount, 
+                           s.reimbursement_amount, c.claim_status, s.rejection_reason
+                    FROM claim c
+                    JOIN SubmittedClaim s ON s.claim_id = c.id
+                    WHERE c.user_id = %s AND c.claim_status = 'submitted';
+                    """,
+                    (user_id,)
+                )
+                claims = cursor.fetchall()
+
+                # Step 3: Add all claims for this user
+                for row in claims:
+                    claim_data = {
+                        'id': row[0],
+                        'title': row[1],
+                        'claim_type': row[2],
+                        'claim_desc': row[3],
+                        'amount': row[4],
+                        'reimbursement_amount': row[5],
+                        'claim_status': row[6],
+                        'rejection_reason': row[7]
+                    }
+                    claims_list.append(claim_data)
+
+            db.close()
+
+            return JsonResponse(claims_list, safe=False)
+
+        except Exception as e:
+            return JsonResponse({'error': str(e)}, status=400)
+    else:
+        return JsonResponse({'message': 'Only POST allowed'}, status=405)
+
+
+def approveClaim(request):
+    if request.method == 'POST':
+        try:
+            # Step 1: Parse claim ID
+            body_unicode = request.body.decode('utf-8')
+            body_data = json.loads(body_unicode)
+            claim_id = body_data.get('id')
+
+            # Step 2: Update claim status in DB
+            db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
+            cursor = db.cursor()  
+
+            cursor.execute("UPDATE claim SET claim_status = 'approved' WHERE id = %s", (claim_id,))
+
+            db.commit()  # Make sure to commit changes!
+            db.close()
+
+            return JsonResponse({'message': 'Claim approved successfully'}, status=200)
+        except Exception as e:
+            return JsonResponse({'error': str(e)}, status=400)
+    else:
+        return JsonResponse({'message': 'Only POST allowed'}, status=405)
+    
+
+def rejectClaim(request):
+    if request.method == 'POST':
+        try:
+            # Step 1: Parse claim ID
+            body_unicode = request.body.decode('utf-8')
+            body_data = json.loads(body_unicode)
+            claim_id = body_data.get('id')
+            rejection_reason = body_data.get('rejection_reason')
+
+            # Step 2: Update claim status in DB
+            db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
+            cursor = db.cursor()
+
+            cursor.execute("UPDATE claim SET claim_status = 'rejected' WHERE id = %s", (claim_id,))
+            cursor.execute("UPDATE SubmittedClaim SET rejection_reason = %s WHERE claim_id = %s", (rejection_reason, claim_id))
+
+            db.commit()  # Make sure to commit changes!
+            db.close()
+
+            return JsonResponse({'message': 'Claim rejected successfully'}, status=200)
+        except Exception as e:
+            return JsonResponse({'error': str(e)}, status=400)
+    else:
+        return JsonResponse({'message': 'Only POST allowed'}, status=405)
+    
+
+
+            
 
 
 # System Admins views
