@@ -71,7 +71,7 @@ function Admin({userData,setUserData,colourMode,navPage,setNavPage}) {
                         <input type="text" name="role" value={addFormData.role} onChange={handleAddChange} />
 
                         <label>Manager</label>
-                        <input type="text" name="manager" value={addFormData.role} onChange={handleAddChange} />
+                        <input type="text" name="manager" value={addFormData.manager} onChange={handleAddChange} />
 
                         <label>Username</label>
                         <input type="text" name="username" value={addFormData.username} onChange={handleAddChange} />

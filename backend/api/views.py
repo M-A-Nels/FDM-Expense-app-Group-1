@@ -3,6 +3,7 @@ from django.http import JsonResponse
 import MySQLdb   # Pycharm shows that this is an error but it works fine.
 import json
 
+from django.views.decorators.csrf import csrf_exempt
 
 # Create your views here.
 
@@ -153,4 +154,57 @@ def getSortedClaims(request):
         return JsonResponse({'message': 'Only POST allowed'}, status=405)
     
 
+
+# System Admins views
+@csrf_exempt #for debugging purposes
+def addFormData(request):
+    try:
+        body_unicode = request.body.decode('utf-8')
+        user = json.loads(body_unicode)
+        
+         # Connecting to MySQL
+        db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
+
+        # the middle man that runs mysql commands
+        cursor = db.cursor()
+        
+        # get the manager_id from the user table based on the manager name -since database inserts ID into user
+        if user['manager'] != 'None':
+            cursor.execute("SELECT user_id FROM user WHERE f_name = %s AND l_name = %s", (user['manager'].split()[0], user['manager'].split()[1]))
+            manager_id = cursor.fetchone()[0]
+        else:
+            manager_id = None        
+
+        # inserts into table user 
+        # no dob or country in database tables so left out for now but in form
+        cursor.execute("INSERT INTO user (f_name, l_name, manager_id) VALUES (%s, %s, %s)", (user['firstName'], user['lastName']), manager_id)
+        
+        # get the last row id from the user table to preserve created user_id
+        user_id = cursor.lastrowid
+        
+        # get the role_id from the role table based on the role_name
+        cursor.execute("SELECT id FROM role WHERE role_name = %s", (user['role'],))
+        role_id = cursor.fetchone()[0]
+        
+        # inserts into user_role table
+        cursor.execute("INSERT INTO user_role (user_id, role_id) VALUES (%s, %s)", (user_id, role_id))
+        
+        # inserts into account table
+        # no dob or country in database tables so left out for now but in form
+        cursor.execute("INSERT INTO account (user_id, email, user_password) VALUES (%s, %s, %s)", (user_id, user['username'], user['password']))
+        #Would I need validation on username?
+
+        
+        # Creating return message
+        message = 'User ' + user['firstName'] + ' ' + user['lastName'] + ' has been added to the system. as a ' + user['role']
+        if user['manager'] != 'None':
+            message = message + ' under ' + user['manager']
+        
+        db.commit()
+        db.close() # DO NOT FORGET THIS
+        return JsonResponse(message,safe=False)   # Safe = false is a must otherwise you cant send arrays (by default it accepts dictonary only)
+    except Exception as e:
+        return JsonResponse({'error': str(e)}, status=400)
+    
+    
 
