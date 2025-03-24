@@ -197,7 +197,7 @@ def sortSubmittedClaims(request):
                     SELECT c.id, c.title, c.claim_type, c.claim_desc, c.amount, s.reimbursement_amount, c.claim_status, s.rejection_reason 
                     FROM claim c, SubmittedClaim s
                     WHERE c.user_id = %s 
-                    AND c.claim_status = 'unsubmitted' 
+                    AND c.claim_status = 'submitted' 
                     AND c.id = s.claim_id
                     ORDER BY %s;
                     """,
