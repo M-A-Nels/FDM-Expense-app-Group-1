@@ -105,7 +105,7 @@ def getUnsubmittedClaims(request):
     else:
         return JsonResponse({'message': 'Only POST allowed'}, status=405)
 
-def SortedUnsubmittedClaims(request):
+def sortUnsubmittedClaims(request):
     if request.method == 'POST':
         try:
             # Step 1: Parse user IDs and sort criteria from request
@@ -165,7 +165,7 @@ def SortedUnsubmittedClaims(request):
         return JsonResponse({'message': 'Only POST allowed'}, status=405)
     
 
-def sortedSubmittedClaims(request): 
+def sortSubmittedClaims(request): 
     if request.method == 'POST':
         try:
             # Step 1: Parse user IDs and sort criteria from request
