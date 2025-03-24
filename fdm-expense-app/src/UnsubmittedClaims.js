@@ -136,27 +136,27 @@ function UnsubmittedClaims({userData,colourMode,setNavPage,setClaimIdForEdit}) {
             <div className="claim-list">
                 {unsubmittedClaims.map((claim,index) => {
                     return (
-                        <div key={claim.id}>
-                            <div className="claim-box" onClick={() => displayEvidence(index, claim.id)} key={index}>
-                                <div className="col-one">
-                                    <h3>{claim.title}</h3>
-                                    <p>{claim.type}</p>
-                                    <p>{claim.description}</p>
+                        <div className="claim-box" onClick={() => displayEvidence(index, claim.id)} key={index}>
+                            <div className="col-one">
+                                <h3>{claim.title}</h3>
+                                <p>{claim.vendor}</p>
+                                <p>{claim.type}</p>
+                                <p>{claim.description}</p>
+                            </div>
+                            <div className="col-two">
+                                <div>
+                                    <h3>Total</h3>
+                                    <p>£{claim.amount}</p>
                                 </div>
-                                <div className="col-two">
-                                    <div>
-                                        <h3>Vendor</h3>
-                                        <p>{claim.vendor}</p>
-                                    </div>
-                                    <div>
-                                        <h3>Total</h3>
-                                        <p>£{claim.amount}</p>
-                                    </div>
-                                    <div>
-                                        <h3>Date</h3>
-                                        <p>{claim.date}</p>
-                                    </div>
+                                <div>
+                                    <h3>Date</h3>
+                                    <p>{claim.date}</p>
                                 </div>
+                            </div>
+                            <div className="actionButtons">
+                                <button className="edit">
+                                    Edit
+                                </button>
                             </div>
                             {showEvidence === index && (
                                 <div>

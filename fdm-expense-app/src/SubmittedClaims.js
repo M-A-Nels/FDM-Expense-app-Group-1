@@ -76,7 +76,7 @@ function SubmittedClaims({ids,colourMode, role}) {
         vendor: "British Airways",
         title: "Business Trip to London",
         type: "Travel",
-        date: "2024-03-01",
+        date: "01/03/2025",
         description: "Flight and accommodation expenses for a client meeting in London.",
         amount: "450.00",
         reimbursed: "0.00",
@@ -88,7 +88,7 @@ function SubmittedClaims({ids,colourMode, role}) {
         vendor: "Office Depot",
         title: "Office Supplies",
         type: "Office Expense",
-        date: "2024-03-05",
+        date: "05/03/2025",
         description: "Purchased office stationery including pens, notebooks, and printer ink.",
         amount: "75.50",
         reimbursed: "0.00",
@@ -100,7 +100,7 @@ function SubmittedClaims({ids,colourMode, role}) {
         vendor: "Tech Conference Inc.",
         title: "Conference Ticket",
         type: "Professional Development",
-        date: "2024-02-25",
+        date: "25/02/2025",
         description: "Attended a tech conference to enhance skills and network with professionals.",
         amount: "300.00",
         reimbursed: "150.00",
@@ -213,46 +213,44 @@ function SubmittedClaims({ids,colourMode, role}) {
             </div>
             <div className="claim-list">
                 {claims.map((claim,index) => (
-                    <div key={claim.id}>
-                        <div className="claim-box" onClick={() => displayEvidence(index, claim.id)} key={index}>
-                            <div className="col-one">
-                                <h3>{claim.title}</h3>
-                                <p>{claim.description}</p>
-                            </div>
-                            <div className="col-two">
-                                <div>
-                                    <h3>Total</h3>
-                                    <p>£{claim.amount}</p>
-                                </div>
-                                <div>
-                                    <h3>Reimbursed</h3>
-                                    <p>£{claim.reimbursed}</p>
-                                </div>
-                                <div>
-                                    <h3>Status</h3>
-                                    <p>{claim.status}</p>
-                                </div>
-                            </div>
-                            {(role === "manager" || role === "finance") && (
-                                <div>
-                                    {(!selectedAction || selectedAction.index !== index || selectedAction.action != "approve" || role === "manager") && (
-                                        <button className="approve" onClick={(e) => approveButtonHandler(index, e)}>
-                                            Approve
-                                        </button>
-                                    )}
-
-                                    {(!selectedAction || selectedAction.index !== index || selectedAction.action != "reject") && (
-                                        <button onClick={() => rejectButtonHandler(index)}>Reject</button>
-                                    )}
-                                </div>
-                            )}
+                    <div className="claim-box" onClick={() => displayEvidence(index, claim.id)} key={index}>
+                        <div className="col-one">
+                            <h3>{claim.title}</h3>
+                            <p>{claim.vendor}</p>
+                            <h3>{claim.type}</h3>
+                            <p>{claim.description}</p>
                         </div>
-                        {showEvidence === index && (
+                        <div className="col-two">
                             <div>
-                                <p>Evidence:</p>
-                                <img src={img} alt={`Evidence ${claim.id}`} />
+                                <h3>Total</h3>
+                                <p>£{claim.amount}</p>
                             </div>
-                        )}
+                            <div>
+                                <h3>Reimbursed</h3>
+                                <p>£{claim.reimbursed}</p>
+                            </div>
+                            <div>
+                                <h3>Date</h3>
+                                <p>{claim.date}</p>
+                            </div>
+                            <div>
+                                <h3>Status</h3>
+                                <p>{claim.status}</p>
+                            </div>
+                        </div>
+                        {(role === "manager" || role === "finance") && (
+                            <div className="actionButtons">
+                                {(!selectedAction || selectedAction.index !== index || selectedAction.action != "approve" || role === "manager") && (
+                                    <button className="approve" onClick={(e) => approveButtonHandler(index, e)}>
+                                        Approve
+                                    </button>
+                                )}
+
+                                {(!selectedAction || selectedAction.index !== index || selectedAction.action != "reject") && (
+                                    <button onClick={() => rejectButtonHandler(index)}>Reject</button>
+                                )}
+                            </div>
+                            )}
                         {selectedAction?.index === index && (
                             <div className="form-box">
                                 {selectedAction.action === "approve" ? (
@@ -285,6 +283,12 @@ function SubmittedClaims({ids,colourMode, role}) {
                                         <button onClick={() => rejectClaim(claim.id, index)}>Send</button>
                                     </>
                                 )}
+                            </div>
+                        )}
+                        {showEvidence === index && (
+                            <div>
+                                <p>Evidence:</p>
+                                <img src={img} alt={`Evidence ${claim.id}`} />
                             </div>
                         )}
                     </div>
