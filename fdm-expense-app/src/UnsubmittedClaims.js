@@ -1,4 +1,5 @@
-import './App.css';
+import './styles/App.css';
+import './styles/Claims.css';
 import axios from "axios";
 import {useEffect, useState} from "react";
 
@@ -19,7 +20,7 @@ function UnsubmittedClaims({userData,colourMode,setNavPage,setClaimIdForEdit}) {
 
     useEffect(() => {
         getUnsubmittedClaims();
-    })
+    }, []);
 
     const getSortedClaims = (e) => {
         axios.post("http://localhost:8000/api/sortClaims", {

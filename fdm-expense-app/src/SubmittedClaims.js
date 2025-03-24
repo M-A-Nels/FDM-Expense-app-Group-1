@@ -1,4 +1,5 @@
-import './App.css';
+import './styles/App.css';
+import './styles/Claims.css';
 import axios from "axios";
 import {useEffect, useRef, useState} from "react";
 
@@ -9,22 +10,21 @@ function SubmittedClaims({ids,colourMode, role}) {
     const [sortOption, setSortOption] = useState("Recent");
     const [isOpen, setIsOpen] = useState(false);
     const dropdownRef = useRef(null);
-    const [boxOpen, setBoxOpen] = useState([]);
-    const [clickedApproved, setClickedApproved] = useState([]);
-    const [showEvidence, setShowEvidence] = useState([]);
+    const [formOpen, setformOpen] = useState(null);
+    const [clickedApproved, setClickedApproved] = useState(null);
+    const [showEvidence, setShowEvidence] = useState(null);
     const [img, setImg] = useState(null);
     const [amountType, setAmountType] = useState("full");
     const [customAmount, setCustomAmount] = useState("");
     const [rejectionReason, setRejectionReason] = useState("");
+    const [hiddenApproveIndex, setHiddenApproveIndex] = useState(null);
+    const [hiddenRejectIndex, setHiddenRejectIndex] = useState(null);
 
     const getSubmittedClaims = (link) => {
         axios.post(link, {
             id: ids
         }).then((response) => {
             setClaims(response.data);
-            setBoxOpen(new Array(claims.length).fill(false));
-            setClickedApproved(new Array(claims.length).fill(false));
-            setShowEvidence(new Array(claims.length).fill(false));
         }).catch((error) => {console.log(error)});
     }
 
@@ -56,11 +56,9 @@ function SubmittedClaims({ids,colourMode, role}) {
 
     useEffect(() => {
         function handleClickOutside(event) {
-            setTimeout(() => {
-                if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-                    setIsOpen(false);
-                }
-            }, 10);
+            if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+                setIsOpen(false);
+            }
         }
     
         if (isOpen) {
@@ -75,38 +73,45 @@ function SubmittedClaims({ids,colourMode, role}) {
     // Test data  ------------------------
 
     claims[0] = {
-        id: "",
-        employee_name: "",
-        title: "Title",
-        description: "I used this money to buy this and that. This is work-related because I had to do this for work. This is my description.",
-        amount: "0.00",
+        id: "1",
+        employee_name: "John Doe",
+        title: "Business Trip to London",
+        type: "Travel",
+        date: "2024-03-01",
+        description: "Flight and accommodation expenses for a client meeting in London.",
+        amount: "450.00",
         reimbursed: "0.00",
-        status: "Manager Approved",
+        status: "Manager Approved"
+    };
+    
+    claims[1] = {
+        id: "2",
+        employee_name: "Jane Smith",
+        title: "Office Supplies",
+        type: "Office Expense",
+        date: "2024-03-05",
+        description: "Purchased office stationery including pens, notebooks, and printer ink.",
+        amount: "75.50",
+        reimbursed: "0.00",
+        status: "Pending"
+    };
+    
+    claims[2] = {
+        id: "3",
+        employee_name: "Mike Johnson",
+        title: "Conference Ticket",
+        type: "Professional Development",
+        date: "2024-02-25",
+        description: "Attended a tech conference to enhance skills and network with professionals.",
+        amount: "300.00",
+        reimbursed: "150.00",
+        status: "Finance Approved"
     };
 
     // Test data end -------------------
 
-    const changeBox = (index) => {
-        const temp = new Array(boxOpen.length).fill(false);
-        temp[index] = !temp[index];
-        setBoxOpen(temp);
-    }
-
-    const approveButtonHandler = (index,e) => {
-        const temp1 = [...clickedApproved];
-        temp1[index] = true;
-        setClickedApproved(temp1);
-        changeBox(index);
-    }
-
-    const rejectButtonHandler = (index) => {
-        const temp1 = [...clickedApproved];
-        temp1[index] = false;
-        setClickedApproved(temp1);
-        changeBox(index);
-    }
-
     const managerApproved = (claimId) => {
+        console.log(`approve claim ${claimId}`);
         axios.post("http://localhost:8000/api/managerApproved", {
             id: claimId
         }).then(() => {
@@ -115,19 +120,25 @@ function SubmittedClaims({ids,colourMode, role}) {
     }
 
     const displayEvidence = async (index, claimId) => {
-        try {
-            const imageUrl = await getImage(claimId);
+        setHiddenApproveIndex(prevIndex => (prevIndex === index ? prevIndex : null));
+        setHiddenRejectIndex(prevIndex => (prevIndex === index ? prevIndex : null));
+        setformOpen(prevIndex => (prevIndex === index ? index: null));
+        setClickedApproved(prevIndex => (prevIndex === index ? index : null));
+        if (showEvidence !== index) {
+            console.log(`display evidence for claim ${claimId}`);
+            let imageUrl = `images/temp/evidence${index}.jpg`;
+            try {
+                imageUrl = await getImage(claimId);
+            } catch (error) {
+                console.error("Error fetching image:", error);
+            }
             setImg(imageUrl);
-        } catch (error) {
-            console.error("Error fetching image:", error);
+            setShowEvidence(index);
         }
-
-        const temp = new Array(showEvidence.length).fill(false);
-        temp[index] = !temp[index];
-        setShowEvidence(temp);
     };
 
     const getImage = async (claimId) => {
+        console.log(`fetching image for claim ${claimId}`);
         try {
             const response = await axios.get("http://localhost:8000/api/getImage", {
                 responseType: "blob",
@@ -140,7 +151,8 @@ function SubmittedClaims({ids,colourMode, role}) {
         }
     };
 
-    const financeApproved = (claimId) => {
+    const financeApproved = (claimId, index) => {
+        console.log(`approve claim ${claimId}`);
         let am = 'full';
         if (amountType === 'custom') {
             am = customAmount;
@@ -151,9 +163,14 @@ function SubmittedClaims({ids,colourMode, role}) {
         }).then(() => {
             getSubmittedClaims("http://localhost:8000/api/financeClaims");
         }).catch((error) => {console.log(error)});
+
+        console.log(`approve claim ${claimId} with amount: ${am}`);
+        setformOpen(null);
+        setCustomAmount("");
+        setAmountType("full");
     }
 
-    const rejectClaim = (claimId) => {
+    const rejectClaim = (claimId, index) => {
         axios.post("http://localhost:8000/api/rejectClaim", {
             id: claimId,
             reason: rejectionReason
@@ -164,9 +181,33 @@ function SubmittedClaims({ids,colourMode, role}) {
             else {
                 getSubmittedClaims("http://localhost:8000/api/submittedClaims");
             }
-
         }).catch((error) => {console.log(error)});
+
+        console.log(`reject claim ${claimId} with reason: ${rejectionReason[claimId]}`);
+        setformOpen(null);
+        setHiddenRejectIndex(null);
+        setRejectionReason("");
     }
+
+    const approveButtonHandler = (index, e) => {
+        console.log(`approve claim ${claims[index].id}`);
+        setHiddenApproveIndex(null);
+        setClickedApproved(index);
+        setHiddenRejectIndex(null);
+
+        if (role === "finance") {
+            setformOpen(index);
+        } else {
+            managerApproved(claims[index].id);
+        }
+    };
+
+    const rejectButtonHandler = (index) => {
+        console.log(`reject claim ${claims[index].id}`);
+        setformOpen(index);
+        setHiddenApproveIndex(null);
+        setHiddenRejectIndex(index);
+    };
 
     return (
         <>
@@ -180,88 +221,94 @@ function SubmittedClaims({ids,colourMode, role}) {
                 </button>
                 {isOpen && (
                     <ul className="sort-dropdown-menu">
-                        <li value="recent" onClick={getSortedClaims}>Recent</li>
-                        <li value="name" onClick={getSortedClaims}>Name</li>
-                        <li value="type" onClick={getSortedClaims}>Type</li>
+                        <li onClick={(e) => getSortedClaims(e, "recent")}>Recent</li>
+                        <li onClick={(e) => getSortedClaims(e, "name")}>Name</li>
+                        <li onClick={(e) => getSortedClaims(e, "type")}>Type</li>
                     </ul>
                 )}
             </div>
             <div className="claim-list">
-                {claims.map((claim,index) => {
-                    return (
-                        <>
-                            <button onClick={displayEvidence} className="claim-box" key={index}>
-                                <div className="col-one">
-                                    <h3>{claim.title}</h3>
-                                    <p>{claim.description}</p>
-                                </div>
-                                <div className="col-two">
-                                    <div>
-                                        <h3>Total</h3>
-                                        <p>£{claim.amount}</p>
-                                    </div>
-                                    <div>
-                                        <h3>Reimbursed</h3>
-                                        <p>£{claim.reimbursed}</p>
-                                    </div>
-                                    <div>
-                                        <h3>Status</h3>
-                                        <p>{claim.status}</p>
-                                    </div>
-                                </div>
-                                {role === "manager" || role === "finance" ? (
-                                    <div>
-                                        <button value={claim.id} onClick={(e) => {approveButtonHandler(index,e)}}>Approve</button>
-                                        <button value={claim.id} onClick={(e) => {rejectButtonHandler(index,e)}}>Reject</button>
-                                    </div>
-                                ) : (<p>error</p>)}
-                            </button>
-                            {showEvidence[index] ? (<>
+                {claims.map((claim,index) => (
+                    <div key={claim.id}>
+                        <div className="claim-box" onClick={() => displayEvidence(index, claim.id)} key={index}>
+                            <div className="col-one">
+                                <h3>{claim.title}</h3>
+                                <p>{claim.description}</p>
+                            </div>
+                            <div className="col-two">
                                 <div>
-                                    <p>Evidence:</p>
-                                    <img src={img} alt={`Evidence ${claim.id}`} />
+                                    <h3>Total</h3>
+                                    <p>£{claim.amount}</p>
                                 </div>
-                            </>) : (<></>)}
-                            {boxOpen[index] ? (
-                                <from>
-                                    {clickedApproved[index] ? (
-                                        <>
-                                            {role === "finance" ? (<>
+                                <div>
+                                    <h3>Reimbursed</h3>
+                                    <p>£{claim.reimbursed}</p>
+                                </div>
+                                <div>
+                                    <h3>Status</h3>
+                                    <p>{claim.status}</p>
+                                </div>
+                            </div>
+                            {(role === "manager" || role === "finance") && (
+                                <div>
+                                    {(hiddenApproveIndex !== index) && (
+                                        <button className="approve" onClick={(e) => approveButtonHandler(index, e)}>
+                                            Approve
+                                        </button>
+                                    )}
+
+                                    {(hiddenRejectIndex !== index) && (
+                                        <button onClick={() => rejectButtonHandler(index)}>Reject</button>
+                                    )}
+                                </div>
+                            )}
+                        </div>
+                        {showEvidence === index && (
+                            <div>
+                                <p>Evidence:</p>
+                                <img src={img} alt={`Evidence ${claim.id}`} />
+                            </div>
+                        )}
+                        {formOpen === index && showEvidence == index && (
+                            <div className="form-box">
+                                {clickedApproved === index ? (
+                                    <>
+                                        {formOpen === index && clickedApproved === index && role === "finance" && (
+                                            <>
                                                 <label>Amount to be reimbursed:</label>
                                                 <select onChange={(e) => setAmountType(e.target.value)} value={amountType}>
                                                     <option value="full">Full</option>
                                                     <option value="custom">Custom:</option>
                                                 </select>
-                                                {amountType === "custom" ? (
+                                                {amountType === "custom" && (
                                                     <input
                                                         type="number"
                                                         value={customAmount}
                                                         onChange={(e) => setCustomAmount(e.target.value)}
                                                         placeholder="Enter amount"
                                                     />
-                                                ) : (<></>)}
-                                                <button onClick={() => {financeApproved(claim.id)}}>Send</button>
-                                            </>) : (
-                                                managerApproved(claim.id)
-                                            )}
-
-                                        </>
-                                    ) : (
-                                        <form onSubmit={() => {rejectClaim(claim.id)}}>
-                                            <label>Reason for Rejection:</label>
-                                            <textarea
-                                                value={rejectionReason}
-                                                onChange={(e) => setRejectionReason(e.target.value)}
-                                                placeholder="Enter reason..."
-                                            />
-                                            <button type={"submit"}>Send</button>
-                                        </form>
-                                    )}
-                                </from>
-                            ) : (<></>)}
-                        </>
-                    )
-                })}
+                                                )}
+                                                <button onClick={() => {financeApproved(claims[index].id, index)}}>Send</button>
+                                            </>
+                                        )}
+                                    </>
+                                ) : (
+                                    <>
+                                        <label>Reason for Rejection:</label>
+                                        <textarea
+                                            value={rejectionReason[claim.id] || ""}
+                                            onChange={(e) =>
+                                                setRejectionReason(prevState => ({ ...prevState, [claim.id]: e.target.value }))
+                                            }
+                                            placeholder="Enter reason..."
+                                        />
+                                        <button onClick={() => rejectClaim(claim.id, index)}>Send</button>
+                                    </>
+                                )}
+                            </div>
+                        )}
+                    </div>
+                ))}
             </div>
         </>
     );

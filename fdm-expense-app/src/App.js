@@ -1,6 +1,6 @@
 import logo from './images/logo1.png';
 import mode from './images/mode.png';
-import './App.css';
+import './styles/App.css';
 import { useState, useEffect, useRef } from "react";
 import Login from "./Login";
 import Admin from "./Admin";
