@@ -24,11 +24,7 @@ function App() {
         setUserData(prev => ({ ...prev, role: "manager" }));
         setNavPage(1);
     }, [])
-
-    useEffect(() => {
-        console.log("Updated state:", { page, navPage, userData});
-    }, [page, navPage, userData]);
-
+    
     // Test end ------------------
 
     const changeColorMode = () => {

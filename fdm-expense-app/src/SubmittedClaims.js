@@ -8,7 +8,7 @@ function SubmittedClaims({ids,colourMode, role}) {
 
     const [claims, setClaims] = useState([]);
     const [sortOption, setSortOption] = useState("Recent");
-    const [isOpen, setIsOpen] = useState(false);
+    const [dropdownOpen, setDropdownOpen] = useState(false);
     const dropdownRef = useRef(null);
     const [showEvidence, setShowEvidence] = useState(null);
     const [img, setImg] = useState(null);
@@ -49,31 +49,31 @@ function SubmittedClaims({ids,colourMode, role}) {
         }).then((response) => {
             setClaims(response.data);
             setSortOption(e.target.innerText);
-            setIsOpen(false);
+            setDropdownOpen(false);
         }).catch((error) => {console.log(error)});
     }
 
     useEffect(() => {
         function handleClickOutside(event) {
             if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-                setIsOpen(false);
+                setDropdownOpen(false);
             }
         }
     
-        if (isOpen) {
+        if (dropdownOpen) {
             document.addEventListener("mousedown", handleClickOutside);
         }
     
         return () => {
             document.removeEventListener("mousedown", handleClickOutside);
         };
-    }, [isOpen]);
+    }, [dropdownOpen]);
 
     // Test data  ------------------------
 
     claims[0] = {
         id: "1",
-        employee_name: "John Doe",
+        vendor: "British Airways",
         title: "Business Trip to London",
         type: "Travel",
         date: "2024-03-01",
@@ -85,7 +85,7 @@ function SubmittedClaims({ids,colourMode, role}) {
     
     claims[1] = {
         id: "2",
-        employee_name: "Jane Smith",
+        vendor: "Office Depot",
         title: "Office Supplies",
         type: "Office Expense",
         date: "2024-03-05",
@@ -97,7 +97,7 @@ function SubmittedClaims({ids,colourMode, role}) {
     
     claims[2] = {
         id: "3",
-        employee_name: "Mike Johnson",
+        vendor: "Tech Conference Inc.",
         title: "Conference Ticket",
         type: "Professional Development",
         date: "2024-02-25",
@@ -119,12 +119,10 @@ function SubmittedClaims({ids,colourMode, role}) {
     }
 
     const displayEvidence = async (index, claimId) => {
-        // if selected action index is new
         if (selectedAction && selectedAction.index !== index){
             setSelectedAction(null);
         }
         if (showEvidence !== index) {
-            console.log(`display evidence for claim ${claimId}`);
             let imageUrl = `images/temp/evidence${index}.jpg`;
             try {
                 imageUrl = await getImage(claimId);
@@ -137,7 +135,6 @@ function SubmittedClaims({ids,colourMode, role}) {
     };
 
     const getImage = async (claimId) => {
-        console.log(`fetching image for claim ${claimId}`);
         try {
             const response = await axios.get("http://localhost:8000/api/getImage", {
                 responseType: "blob",
@@ -199,14 +196,14 @@ function SubmittedClaims({ids,colourMode, role}) {
     return (
         <>
             <h2>Submitted Claims</h2>
-            <div className={`sort-dropdown ${isOpen ? "open" : ""}` } ref={dropdownRef}>
-                <button onClick={() => setIsOpen(!isOpen)}>
+            <div className={`sort-dropdown ${dropdownOpen ? "open" : ""}` } ref={dropdownRef}>
+                <button onClick={() => setDropdownOpen(!dropdownOpen)}>
                     {sortOption}
-                    <svg className={`arrow ${isOpen ? "rotated" : ""}`} width="14" height="14" viewBox="0 0 24 24">
+                    <svg className={`arrow ${dropdownOpen ? "rotated" : ""}`} width="14" height="14" viewBox="0 0 24 24">
                         <path d="M7 10l5 5 5-5z" fill="currentColor" />
                     </svg>
                 </button>
-                {isOpen && (
+                {dropdownOpen && (
                     <ul className="sort-dropdown-menu">
                         <li onClick={(e) => getSortedClaims(e, "recent")}>Recent</li>
                         <li onClick={(e) => getSortedClaims(e, "name")}>Name</li>
