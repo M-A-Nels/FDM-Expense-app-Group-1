@@ -1,5 +1,3 @@
-import './styles/App.css';
-import axios from "axios";
 import {useEffect, useState} from "react";
 import SubmittedClaims from "./SubmittedClaims";
 import UnsubmittedClaims from "./UnsubmittedClaims";

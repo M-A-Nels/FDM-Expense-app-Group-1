@@ -5,6 +5,7 @@ import { useState, useEffect, useRef } from "react";
 import Login from "./Login";
 import Admin from "./Admin";
 import Finance from "./Finance";
+import Manager from './Manager';
 import Employee from "./Employee";
 
 function App() {
@@ -19,10 +20,14 @@ function App() {
 
     // Test -----------------
     useEffect(() => {
-        setPage( 2);
-        userData.role = "manager";
+        setPage(4);
+        setUserData(prev => ({ ...prev, role: "manager" }));
         setNavPage(1);
     }, [])
+
+    useEffect(() => {
+        console.log("Updated state:", { page, navPage, userData});
+    }, [page, navPage, userData]);
 
     // Test end ------------------
 
@@ -60,7 +65,6 @@ function App() {
         };
     }, []);
 
-
   return (
     <div className={colourMode}>
       <header className="main-header">
@@ -69,9 +73,11 @@ function App() {
                 <ul>
                     {userData.role === "manager" || userData.role === "employee" ? (
                         <>
-                            <li><button>Submitted Claims</button></li>
-                            <li><button>Unsubmitted Claims</button></li>
-                            {userData.role === "manager" && <li><button>Approved Claims</button></li>}
+                            <li><button onClick={() => setNavPage(0)}>Submitted Claims</button></li>
+                            <li><button onClick={() => setNavPage(1)}>Unsubmitted Claims</button></li>
+                            {userData.role === "manager" && (
+                                <li><button onClick={() => setNavPage(3)}>Approved Claims</button></li>
+                            )}
                         </>
                     ) : userData.role === "admin" ? (
                         <>
@@ -111,6 +117,8 @@ function App() {
                 <Finance userData={userData} colourMode={colourMode} />
             ) : page === 3 ? (
                 <Employee userData={userData} colourMode={colourMode} navPage={navPage} setNavPage={setNavPage} />
+            ) : page == 4 ? (
+                <Manager userData={userData} colourMode={colourMode} navPage={navPage} setNavPage={setNavPage} />
             ) : (
                 <div>
                     An Error has Occurred!
