@@ -34,15 +34,7 @@
     color: var(--dark-white);
 }
 
-/* general */
-
-body {
-    background-color: var(--dark-purple);
-}
-
-h3, p {
-    margin: .5rem 0;
-}
+/* layout */
 
 .lightMode, .darkMode {
     display: grid;
@@ -54,17 +46,67 @@ h3, p {
     height: 100vh;
 }
 
+footer {
+    grid-area: footer;
+    text-align: center;
+    padding: .7rem 1rem 0.5rem 1rem;
+    height: 3rem;
+}
+
+.main-content {
+    grid-area: main;
+    padding: 1rem 1rem 1rem 1.5rem;
+}
+
+.main-header {
+    grid-area: head;
+    display: grid;
+    grid-template-areas: 
+        "logo nav lang mode";
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+}
+
+.logo {
+    grid-area: logo;
+    width: 4.5rem;
+    height: auto;
+}
+
+.nav-box {
+    grid-area: nav;
+    display: flex;
+    height: auto;
+    width: fit-content;
+    max-width: 100%;
+    gap: 1rem;
+}
+
+.lang-dropdown {
+    grid-area: lang;
+    justify-self: end;
+}
+
+.modeButton {
+    grid-area: mode;
+    all: unset;
+}
+
+/* general */
+
+body {
+    background-color: var(--dark-purple);
+}
+
+h3, p {
+    margin: .5rem 0;
+}
+
 .main-content footer {
     padding: 0.5rem 1rem;
     height: 3rem;
 }
-
-footer {
-    text-align: center;
-    padding: 1rem;
-}
-
-/*  ============================================================================================================================================================== */
 
 .show {
     display: block;
@@ -130,16 +172,7 @@ footer {
     border: var(--dark-white) .1rem solid;
 }
 
-/* general */
-
-.main-header {
-    display: grid;
-    grid-template-areas: 
-        "logo nav lang mode";
-    justify-content: space-between;
-    align-items: center;
-    padding: 1rem;
-}
+/* header general */
 
 .nav-box button, .lang-dropdown button {
     font-family: sans-serif;
@@ -163,15 +196,6 @@ button {
 
 /* nav bar */
 
-.nav-box {
-    grid-area: nav;
-    display: flex;
-    height: auto;
-    width: fit-content;
-    max-width: 100%;
-    gap: 1rem;
-}
-
 .nav-box ul {
     border-radius: 2rem;
     padding: 1rem 1.9rem;
@@ -183,12 +207,7 @@ button {
     cursor: pointer;
 }
 
-/*  dropdown ============================================================================================================================================================== */
-
-.lang-dropdown {
-    grid-area: lang;
-    justify-self: end;
-}
+/*  dropdown */
 
 .sort-dropdown {
     grid-area: sort;
@@ -226,12 +245,6 @@ button {
 
 /* images */
 
-.logo {
-    grid-area: logo;
-    width: 4.5rem;
-    height: auto;
-}
-
 .modeImg {
     width: 35px;
     cursor: pointer;
@@ -245,12 +258,7 @@ button {
     filter: invert(.85);
 }
 
-.modeButton {
-    grid-area: mode;
-    all: unset;
-}
-
-/* main content ============================================================================================================================================================== */ 
+/* main ============================================================================================================================================================== */
 
 /* colours */
 
@@ -259,110 +267,10 @@ button {
     color: var(--dark-purple);
 }
 
-.lightMode .sort-dropdown-menu li {
-    border-top: var(--border-purple) 1px solid;
-    background-color: var(--sort);
-}
-
-.lightMode .sort-dropdown-menu {
-    border-bottom: var(--border-purple) 1px solid;
-}
-
-.lightMode .sort-dropdown-menu li:hover {
-    background-color: var(--sort-hover);
-}
-
-.lightMode .claim-box {
-    background-color: rgba(183, 183, 183, 0.05);
-    border: var(--border-purple) .1rem solid;
-}
-
-.lightMode .col-two {
-    border-left: var(--border-purple) .1rem solid;
-}
-
 .darkMode .sort-dropdown-menu li {
     border-top: var(--sort-border-dark-mode) 1px solid;
     background-color: var(--sort-dark-mode);
 }
-
-.darkMode .sort-dropdown-menu {
-    border-bottom: var(--sort-border-dark-mode) 1px solid;
-}
-
-.darkMode .sort-dropdown-menu li:hover {
-    background-color: var(--sort-hover-dark-mode);
-}
-
-.darkMode .claim-box {
-    color: var(--dark-white);
-    background-color: rgba(0, 0, 0, 0.5);
-    border: var(--border-dark-mode) .1rem solid;
-}
-
-.darkMode .col-two {
-    border-left: var(--border-dark-mode) .1rem solid;
-}
-
-/* general */
-
-.main-content {
-    grid-area: main;
-    padding: 1rem 1rem 1rem 1.5rem;
-}
-
-/* header */
-
-.main-content {
-    display: grid;
-    grid-template-areas: 
-        "title sort"
-        "claims .";
-    grid-template-columns: auto 8rem;
-    grid-template-rows: 3rem auto;
-    gap: 1rem;
-}
-
-.main-content h2 {
-    grid-area: title;
-    font-size: 1.5rem;
-    padding-left: 1rem;
-    align-self: center;
-}
-
-.main-content .sort-dropdown {
-    grid-area: sort;
-    justify-self: end;
-}
-
-/* claims */
-
-.claim-list {
-    grid-area: claims;
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-}
-
-.claim-box {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    border-radius: 2rem;
-    gap: 1rem;
-    padding: 1rem;
-    width: 100%;
-    margin: 0 auto;
-}
-
-.col-two {
-    display: grid;
-    grid-template-columns: auto auto auto;
-    gap: 1rem;
-    padding-left: 1.4rem;
-}
-
-/* Login.js */
-
 
 /* 768px - 1024px ============================================================================================================================================================== */
 
@@ -438,9 +346,11 @@ button {
     .darkMode .nav-box ul li:hover {
         background-color: var(--dropdown-hover-dark-mode);
     }
+}
 
-    /* main */
+/* 768px - 1024px ============================================================================================================================================================== */
 
+@media (max-width: 1024px) {
     .col-two {
         display: grid;
         grid-template-columns: auto;
@@ -448,8 +358,6 @@ button {
         gap: 0;
     }
 }
-
-/* Login.js */
 
 /* 767px or below ============================================================================================================================================================== */
 
@@ -463,33 +371,4 @@ button {
     .darkMode .nav-box ul li, .lightMode .nav-box ul li {
         padding: 1rem .6rem;
     }
-
-    .main-content {
-        display: grid;
-        grid-template-areas: 
-            "title sort"
-            "claims claims";
-        grid-template-columns: auto 8rem;
-        grid-template-rows: 3rem auto;
-        gap: 1rem;
-        padding-left: .4rem;
-    }
-
-    .claim-box {
-        grid-template-columns: 1fr auto;
-        width: calc(100% - 4rem);
-        margin: 0 auto;
-    }
-
-    h3 {
-        font-size: 1rem;
-    }
-
-    .col-two {
-        padding-left: 1rem;
-    }
-
-
 }
-
-/* Login.js */
