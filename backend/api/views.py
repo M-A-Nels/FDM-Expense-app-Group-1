@@ -105,7 +105,7 @@ def getUnsubmittedClaims(request):
     else:
         return JsonResponse({'message': 'Only POST allowed'}, status=405)
 
-def SortedClaims(request):
+def SortedUnsubmittedClaims(request):
     if request.method == 'POST':
         try:
             # Step 1: Parse user IDs and sort criteria from request
@@ -139,6 +139,66 @@ def SortedClaims(request):
                     WHERE c.user_id = %s 
                     AND c.claim_status = 'unsubmitted' 
                     AND NOT EXISTS (SELECT 1 FROM SubmittedClaim s WHERE s.claim_id = c.id) 
+                    ORDER BY %s;
+                    """,
+                    (user_id, sort_criteria)
+                )
+                claims = cursor.fetchall()
+
+                # Step 4: Format data as JSON
+                for row in claims:
+                    claim_data = {
+                        'id': row[0],
+                        'title': row[1],
+                        'claim_type': row[2],
+                        'claim_desc': row[3],
+                        'amount': row[4],
+                    }
+                    claims_list.append(claim_data)
+
+            db.close()
+            return JsonResponse(claims_list, safe=False)
+
+        except Exception as e:
+            return JsonResponse({'error': str(e)}, status=400)
+    else:
+        return JsonResponse({'message': 'Only POST allowed'}, status=405)
+    
+
+def sortedSubmittedClaims(request): 
+    if request.method == 'POST':
+        try:
+            # Step 1: Parse user IDs and sort criteria from request
+            body_unicode = request.body.decode('utf-8')
+            body_data = json.loads(body_unicode)
+            user_ids = body_data.get('id')  # expecting string or list
+            sort = body_data.get('sort')
+
+            # Ensure user_ids is always a list
+            if isinstance(user_ids, str):
+                user_ids = [user_ids]
+
+            # Step 2: Determine sort criteria
+            # For recent claims, sort by ID (auto-incrementing primary key) since higher ID means more recent claim
+            # For name, sort by title (alphabetical order)
+            # For type, sort by claim_type (alphabetical order)
+            sort_criteria = 'id' if sort == 'Recent' else 'title' if sort == 'name' else 'claim_type' if sort == 'type' else None
+            if sort_criteria is None:
+                return JsonResponse({'error': 'Invalid sort criteria'}, status=400)
+
+            # Step 3: Connect to DB and fetch sorted claims for all user IDs
+            db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="mydatabase")
+            cursor = db.cursor()
+
+            claims_list = []
+            for user_id in user_ids:
+                cursor.execute(
+                    """
+                    SELECT c.id, c.title, c.claim_type, c.claim_desc, c.amount, s.reimbursement_amount, c.claim_status, s.rejection_reason 
+                    FROM claim c, SubmittedClaim s
+                    WHERE c.user_id = %s 
+                    AND c.claim_status = 'unsubmitted' 
+                    AND c.id = s.claim_id
                     ORDER BY %s;
                     """,
                     (user_id, sort_criteria)
@@ -265,30 +325,6 @@ def getSubmittedClaims(request):
     else:
         return JsonResponse({'message': 'Only POST allowed'}, status=405)
 
-
-def approveClaim(request):
-    if request.method == 'POST':
-        try:
-            # Step 1: Parse claim ID
-            body_unicode = request.body.decode('utf-8')
-            body_data = json.loads(body_unicode)
-            claim_id = body_data.get('id')
-
-            # Step 2: Update claim status in DB
-            db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
-            cursor = db.cursor()  
-
-            cursor.execute("UPDATE claim SET claim_status = 'approved' WHERE id = %s", (claim_id,))
-
-            db.commit()  # Make sure to commit changes!
-            db.close()
-
-            return JsonResponse({'message': 'Claim approved successfully'}, status=200)
-        except Exception as e:
-            return JsonResponse({'error': str(e)}, status=400)
-    else:
-        return JsonResponse({'message': 'Only POST allowed'}, status=405)
-    
 
 def rejectClaim(request):
     if request.method == 'POST':
