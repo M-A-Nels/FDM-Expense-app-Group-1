@@ -4,7 +4,7 @@ import axios from "axios";
 import {useEffect, useRef, useState} from "react";
 
 
-function SubmittedClaims({ids,colourMode, role}) {
+function SubmittedClaims({ids,colourMode, role, approvable}) {
 
     const [claims, setClaims] = useState([]);
     const [sortOption, setSortOption] = useState("Recent");
@@ -132,6 +132,9 @@ function SubmittedClaims({ids,colourMode, role}) {
             setImg(imageUrl);
             setShowEvidence(index);
         }
+        else {
+            setShowEvidence(null)
+        }
     };
 
     const getImage = async (claimId) => {
@@ -238,9 +241,9 @@ function SubmittedClaims({ids,colourMode, role}) {
                                 <p>{claim.status}</p>
                             </div>
                         </div>
-                        {(role === "manager" || role === "finance") && (
+                        {(approvable) && (
                             <div className="actionButtons">
-                                {(!selectedAction || selectedAction.index !== index || selectedAction.action != "approve" || role === "manager") && (
+                                {(!selectedAction || selectedAction.index !== index || selectedAction.action != "approve") && (
                                     <button className="approve" onClick={(e) => approveButtonHandler(index, e)}>
                                         Approve
                                     </button>

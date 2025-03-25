@@ -10,7 +10,7 @@ from django.views.decorators.csrf import csrf_exempt
 #  everytime you make a new method please add the path to api/urls.py (this gives the frontend a path to use the method)
 def get_template(request):
     # Connecting to MySQL
-    db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="mydatabase")
+    db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="fdmdb")
 
     # the middle man that runs mysql commands
     cursor = db.cursor()
@@ -40,7 +40,7 @@ def addclaimData(request):
         body_unicode = request.body.decode('utf-8')
         claims = json.loads(body_unicode)  # List of claim dictionaries
 
-        db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="mydatabase")
+        db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="fdmdb")
         cursor = db.cursor()
 
         claim_ids = []
@@ -74,7 +74,7 @@ def getUnsubmittedClaims(request):
             user_id = body_data.get('id')
 
             # Step 2: Connect to DB and fetch unsubmitted claims
-            db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="mydatabase")
+            db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="fdmdb")
             cursor = db.cursor()
 
             # Fetch all unsubmitted claims for this user that are not already submitted (i.e. not in SubmittedClaim table)
@@ -127,7 +127,7 @@ def sortUnsubmittedClaims(request):
                 return JsonResponse({'error': 'Invalid sort criteria'}, status=400)
 
             # Step 3: Connect to DB and fetch sorted claims for all user IDs
-            db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="mydatabase")
+            db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="fdmdb")
             cursor = db.cursor()
 
             claims_list = []
@@ -187,7 +187,7 @@ def sortSubmittedClaims(request):
                 return JsonResponse({'error': 'Invalid sort criteria'}, status=400)
 
             # Step 3: Connect to DB and fetch sorted claims for all user IDs
-            db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="mydatabase")
+            db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="fdmdb")
             cursor = db.cursor()
 
             claims_list = []

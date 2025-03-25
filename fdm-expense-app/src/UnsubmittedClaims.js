@@ -89,6 +89,9 @@ function UnsubmittedClaims({userData,colourMode,setNavPage,setClaimIdForEdit}) {
             setImg(imageUrl);
             setShowEvidence(index);
         }
+        else {
+            setShowEvidence(null);
+        }
     };
 
     const getSortedClaims = (e) => {
@@ -113,6 +116,10 @@ function UnsubmittedClaims({userData,colourMode,setNavPage,setClaimIdForEdit}) {
         }
     };
 
+    const editButtonHandler = (id) => {
+        setClaimIdForEdit(id);
+        setNavPage(2)
+    }
 
 
     return (
@@ -136,14 +143,14 @@ function UnsubmittedClaims({userData,colourMode,setNavPage,setClaimIdForEdit}) {
             <div className="claim-list">
                 {unsubmittedClaims.map((claim,index) => {
                     return (
-                        <div className="claim-box" onClick={() => displayEvidence(index, claim.id)} key={index}>
-                            <div className="col-one">
+                        <div className="claim-box" >
+                            <div className="col-one" onClick={() => displayEvidence(index, claim.id)} key={index}>
                                 <h3>{claim.title}</h3>
                                 <p>{claim.vendor}</p>
                                 <p>{claim.type}</p>
                                 <p>{claim.description}</p>
                             </div>
-                            <div className="col-two">
+                            <div className="col-two" onClick={() => displayEvidence(index, claim.id)} key={index}>
                                 <div>
                                     <h3>Total</h3>
                                     <p>£{claim.amount}</p>
@@ -154,7 +161,7 @@ function UnsubmittedClaims({userData,colourMode,setNavPage,setClaimIdForEdit}) {
                                 </div>
                             </div>
                             <div className="actionButtons">
-                                <button className="edit">
+                                <button className="edit" onClick={() => {editButtonHandler(claim.id)}}>
                                     Edit
                                 </button>
                             </div>

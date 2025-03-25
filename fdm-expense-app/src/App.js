@@ -5,7 +5,6 @@ import { useState, useEffect, useRef } from "react";
 import Login from "./Login";
 import Admin from "./Admin";
 import Finance from "./Finance";
-import Manager from './Manager';
 import Employee from "./Employee";
 
 function App() {
@@ -22,7 +21,7 @@ function App() {
     useEffect(() => {
         setPage(4);
         setUserData(prev => ({ ...prev, role: "manager" }));
-        setNavPage(1);
+        setNavPage(0);
     }, [])
     
     // Test end ------------------
@@ -72,7 +71,7 @@ function App() {
                             <li><button onClick={() => setNavPage(0)}>Submitted Claims</button></li>
                             <li><button onClick={() => setNavPage(1)}>Unsubmitted Claims</button></li>
                             {userData.role === "manager" && (
-                                <li><button onClick={() => setNavPage(3)}>Approved Claims</button></li>
+                                <li><button onClick={() => setNavPage(3)}>Manager Tab</button></li>
                             )}
                         </>
                     ) : userData.role === "admin" ? (
@@ -113,8 +112,8 @@ function App() {
                 <Finance userData={userData} colourMode={colourMode} />
             ) : page === 3 ? (
                 <Employee userData={userData} colourMode={colourMode} navPage={navPage} setNavPage={setNavPage} />
-            ) : page == 4 ? (
-                <Manager userData={userData} colourMode={colourMode} navPage={navPage} setNavPage={setNavPage} />
+            ) : page === 4 ? (
+                <Employee userData={userData} colourMode={colourMode} navPage={navPage} setNavPage={setNavPage} />
             ) : (
                 <div>
                     An Error has Occurred!
