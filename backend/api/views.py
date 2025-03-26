@@ -79,7 +79,7 @@ def getUnsubmittedClaims(request):
 
             # Fetch all unsubmitted claims for this user that are not already submitted (i.e. not in SubmittedClaim table)
             cursor.execute(
-                "SELECT c.id, c.title, c.claim_type, c.claim_desc, c.amount FROM claim c WHERE c.user_id = %s"
+                "SELECT c.id, c.title, c.claim_type, c.claim_desc, c.amount, c.vendor, c.currency FROM claim c WHERE c.user_id = %s"
                 "AND c.claim_status = 'unsubmitted AND NOT EXISTS (SELECT 1 FROM SubmittedClaim s WHERE s.claim_id = c.id );",
                 (user_id,)
             )
@@ -91,9 +91,11 @@ def getUnsubmittedClaims(request):
                 claim_data = {
                     'id': row[0],
                     'title': row[1],
-                    'claim_type': row[2],
-                    'claim_desc': row[3],
+                    'type': row[2],
+                    'description': row[3],
                     'amount': row[4],
+                    'vendor': row[5],
+                    'currency': row[6],
                 }
                 claims_list.append(claim_data)
 

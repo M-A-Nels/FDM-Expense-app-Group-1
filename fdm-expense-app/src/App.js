@@ -19,8 +19,8 @@ function App() {
 
     // Test -----------------
     useEffect(() => {
-        setPage(4);
-        setUserData(prev => ({ ...prev, role: "manager" }));
+        setPage(1);
+        setUserData(prev => ({ ...prev, role: "admin" }));
         setNavPage(0);
     }, [])
     
@@ -76,8 +76,8 @@ function App() {
                         </>
                     ) : userData.role === "admin" ? (
                         <>
-                            <li><button>Submitted Claims</button></li>
-                            <li><button>Unsubmitted Claims</button></li>
+                            <li><button onClick={() => setNavPage(0)}>Add New User</button></li>
+                            <li><button onClick={() => setNavPage(1)}>Edit User Role</button></li>
                         </>
                     ) : null}
                     <li><button onClick={Logout}>Logout</button></li>

@@ -80,7 +80,8 @@ function SubmittedClaims({ids,colourMode, role, approvable}) {
         description: "Flight and accommodation expenses for a client meeting in London.",
         amount: "450.00",
         reimbursed: "0.00",
-        status: "Manager Approved"
+        status: "Manager Approved",
+        currency: "£",
     };
     
     claims[1] = {
@@ -92,7 +93,8 @@ function SubmittedClaims({ids,colourMode, role, approvable}) {
         description: "Purchased office stationery including pens, notebooks, and printer ink.",
         amount: "75.50",
         reimbursed: "0.00",
-        status: "Pending"
+        status: "Pending",
+        currency: "£",
     };
     
     claims[2] = {
@@ -104,7 +106,8 @@ function SubmittedClaims({ids,colourMode, role, approvable}) {
         description: "Attended a tech conference to enhance skills and network with professionals.",
         amount: "300.00",
         reimbursed: "150.00",
-        status: "Finance Approved"
+        status: "Finance Approved",
+        currency: "£",
     };
 
     // Test data end -------------------
@@ -226,7 +229,7 @@ function SubmittedClaims({ids,colourMode, role, approvable}) {
                         <div className="col-two">
                             <div>
                                 <h3>Total</h3>
-                                <p>£{claim.amount}</p>
+                                <p>{claim.currency}{claim.amount}</p>
                             </div>
                             <div>
                                 <h3>Reimbursed</h3>

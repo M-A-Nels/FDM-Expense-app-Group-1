@@ -56,28 +56,32 @@ function Admin({userData,setUserData,colourMode,navPage,setNavPage}) {
                 navPage === 0 ? (
                     <form onSubmit={addUser}>
                         <label>First Name</label>
-                        <input type="text" name="firstName" value={addFormData.firstName} onChange={handleAddChange} />
+                        <input type="text" name="firstName" value={addFormData.firstName} onChange={handleAddChange} required/>
 
                         <label>Last Name</label>
-                        <input type="text" name="lastName" value={addFormData.lastName} onChange={handleAddChange} />
+                        <input type="text" name="lastName" value={addFormData.lastName} onChange={handleAddChange} required/>
 
                         <label>Date of Birth</label>
-                        <input type="date" name="dob" value={addFormData.dob} onChange={handleAddChange} />
+                        <input type="date" name="dob" value={addFormData.dob} onChange={handleAddChange} required/>
 
                         <label>Country</label>
-                        <input type="text" name="country" value={addFormData.country} onChange={handleAddChange} />
+                        <input type="text" name="country" value={addFormData.country} onChange={handleAddChange} required/>
 
                         <label>Role</label>
-                        <input type="text" name="role" value={addFormData.role} onChange={handleAddChange} />
+                        <select name="role" value={addFormData.role} onChange={handleAddChange} required>
+                            <option value="manager">Manager</option>
+                            <option value="user">User</option>
+                            <option value="finance">Admin</option>
+                        </select>
 
                         <label>Manager</label>
-                        <input type="text" name="manager" value={addFormData.manager} onChange={handleAddChange} />
+                        <input type="text" name="manager" value={addFormData.manager} onChange={handleAddChange} required/>
 
                         <label>Username</label>
-                        <input type="text" name="username" value={addFormData.username} onChange={handleAddChange} />
+                        <input type="text" name="username" value={addFormData.username} onChange={handleAddChange} required/>
 
                         <label>Password</label>
-                        <input type="password" name="password" value={addFormData.password} onChange={handleAddChange} />
+                        <input type="password" name="password" value={addFormData.password} onChange={handleAddChange} required/>
 
                         <button type="submit">Submit</button>
                     </form>

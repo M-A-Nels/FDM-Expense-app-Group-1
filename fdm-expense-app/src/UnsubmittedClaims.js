@@ -15,7 +15,7 @@ function UnsubmittedClaims({userData,colourMode,setNavPage,setClaimIdForEdit}) {
 
     const getUnsubmittedClaims = (e) => {
         axios.post("http://localhost:8000/api/unsubmittedClaims", {
-            id: userData.id
+            id: userData.id,
         }).then((response) => {
             setUnsubmittedClaims(response.data);
             setSortOption(e.target.innerText);
@@ -53,7 +53,8 @@ function UnsubmittedClaims({userData,colourMode,setNavPage,setClaimIdForEdit}) {
         type: "Travel",
         date: "01/03/2025",
         description: "Flight and accommodation expenses for a client meeting in London.",
-        amount: "450.00"
+        amount: "450.00",
+        currency: "$",
     };
     
     unsubmittedClaims[1] = {
@@ -64,6 +65,7 @@ function UnsubmittedClaims({userData,colourMode,setNavPage,setClaimIdForEdit}) {
         date: "05/03/2025",
         description: "Purchased office stationery including pens, notebooks, and printer ink.",
         amount: "75.50",
+        currency: "$",
     };
     
     unsubmittedClaims[2] = {
@@ -74,6 +76,7 @@ function UnsubmittedClaims({userData,colourMode,setNavPage,setClaimIdForEdit}) {
         date: "25/02/2025",
         description: "Attended a tech conference to enhance skills and network with professionals.",
         amount: "300.00",
+        currency: "£",
     };
 
     // Test data end ----------------
@@ -153,7 +156,7 @@ function UnsubmittedClaims({userData,colourMode,setNavPage,setClaimIdForEdit}) {
                             <div className="col-two" onClick={() => displayEvidence(index, claim.id)} key={index}>
                                 <div>
                                     <h3>Total</h3>
-                                    <p>£{claim.amount}</p>
+                                    <p>{claim.currency}{claim.amount}</p>
                                 </div>
                                 <div>
                                     <h3>Date</h3>

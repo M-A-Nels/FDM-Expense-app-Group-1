@@ -4,7 +4,7 @@ from .views import addclaimData
 from .views import addFormData
 from .views import getUsers
 from .views import editFormData
-from .views import addClaimImages, financeClaims, sortClaimsFinance, managerApproved, financeApproved, getImage
+from .views import addClaimImages, financeClaims, sortClaimsFinance, managerApproved, financeApproved, getImage, getUnsubmittedClaims
 
 urlpatterns = [
     path('temp/', get_template), # now frontend can use Http://LocalHost/8000/temp to use the method
@@ -18,4 +18,5 @@ urlpatterns = [
     path('managerApproved/', managerApproved),
     path('financeApproved/', financeApproved),
     path('getImage/', getImage),
+    path('unsubmittedClaims/', getUnsubmittedClaims),
 ]
