@@ -77,7 +77,7 @@ function App() {
                     ) : userData.role === "admin" ? (
                         <>
                             <li><button onClick={() => setNavPage(0)}>Add New User</button></li>
-                            <li><button onClick={() => setNavPage(1)}>Edit User Role</button></li>
+                            <li><button onClick={() => setNavPage(1)}>Edit User Account</button></li>
                         </>
                     ) : null}
                     <li><button onClick={Logout}>Logout</button></li>
@@ -107,7 +107,7 @@ function App() {
             page === 0 ? (
                 <Login setPage={setPage} userData={userData} setUserData={setUserData} colourMode={colourMode} />
             ) : page === 1 ? (
-                <Admin userData={userData} colourMode={colourMode} navPage={navPage} setNavPage={setNavPage} />
+                <Admin userData={userData} colourMode={colourMode} navPage={navPage} setNavPage={setNavPage} page={page}/>
             ) : page === 2 ? (
                 <Finance userData={userData} colourMode={colourMode} />
             ) : page === 3 ? (

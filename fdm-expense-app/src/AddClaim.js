@@ -121,9 +121,18 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId}) {
 
                     <label>Currency & Amount:</label>
                     <select name="currency" value={claim.currency} onChange={(e) => handleClaimChange(index, e)} required={true}>
-                        <option value="">Select Currency</option>
-                        <option value="£">GBP - £</option>
-                        <option value="$">USD - $</option>
+                        <option value="GBP">GBP - £</option>
+                        <option value="EUR">EUR - €</option>
+                        <option value="USD">USD - $</option>
+                        <option value="CAD">CAD - $</option>
+                        <option value="CHF">CHF - Fr</option>
+                        <option value="PLN">PLN - zł</option>
+                        <option value="ZAR">ZAR - R</option>
+                        <option value="HKD">HKD - $</option>
+                        <option value="SGD">SGD - $</option>
+                        <option value="CNY">CNY - ¥</option>
+                        <option value="AUD">AUD - $</option>
+                        <option value="NZD">NZD - $</option>
                     </select>
                     <input type="number" name="amount" value={claim.amount} onChange={(e) => handleClaimChange(index, e)} required={true}/>
 
