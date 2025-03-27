@@ -38,23 +38,24 @@ def addclaimData(request):
     if request.method == 'POST':
         # Connecting to MySQL
         body_unicode = request.body.decode('utf-8')
-        claims = json.loads(body_unicode)  # List of claim dictionaries
+        body_data = json.loads(body_unicode)
+        claims = body_data.get('claims')
+        user_id = body_data.get('user_id')
 
         db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="fdmdb")
         cursor = db.cursor()
 
         claim_ids = []
 
-        user_id = 1 # Hardcoded for now
-
         for claim in claims:
             title = claim.get('title', '')
+            vendor = claim.get('vendor', '')
             claim_type = claim.get('type', '').lower()
             description = claim.get('description', '')
             amount = claim.get('amount', '')
 
             # Claim'id, claim_status, currency are auto-generated/default in database sql so we don't need to add them here
-            cursor.execute("INSERT INTO claim (user_id, title, claim_type, claim_desc, amount) VALUES (%s, %s, %s, %s, %s)", (user_id, title, claim_type, description, amount))
+            cursor.execute("INSERT INTO claim (user_id, title, claim_type, claim_desc, amount) VALUES (%s, %s, %s, %s, %s)", (user_id, title, vendor, claim_type, description, amount))
             claim_ids.append(cursor.lastrowid)
 
         db.commit()
@@ -79,8 +80,14 @@ def getUnsubmittedClaims(request):
 
             # Fetch all unsubmitted claims for this user that are not already submitted (i.e. not in SubmittedClaim table)
             cursor.execute(
-                "SELECT c.id, c.title, c.claim_type, c.claim_desc, c.amount, c.vendor, c.currency FROM claim c WHERE c.user_id = %s"
-                "AND c.claim_status = 'unsubmitted AND NOT EXISTS (SELECT 1 FROM SubmittedClaim s WHERE s.claim_id = c.id );",
+                """
+                SELECT c.id, c.title, c.claim_type, c.claim_desc, c.amount, c.vendor
+                FROM claim c
+                WHERE c.user_id = %s
+                AND NOT EXISTS (
+                    SELECT 1 FROM submitted_claim s WHERE s.claim_id = c.id
+                );
+                """,
                 (user_id,)
             )
             claims = cursor.fetchall()
@@ -94,8 +101,7 @@ def getUnsubmittedClaims(request):
                     'type': row[2],
                     'description': row[3],
                     'amount': row[4],
-                    'vendor': row[5],
-                    'currency': row[6],
+                    'vendor': row[5]
                 }
                 claims_list.append(claim_data)
 
@@ -106,6 +112,63 @@ def getUnsubmittedClaims(request):
             return JsonResponse({'error': str(e)}, status=400)
     else:
         return JsonResponse({'message': 'Only POST allowed'}, status=405)
+
+
+def getSubmittedClaims(request):
+    if request.method == 'POST':
+        try:
+            # Step 1: Parse user IDs from request
+            body_unicode = request.body.decode('utf-8')
+            body_data = json.loads(body_unicode)
+            user_ids = body_data.get('id')  # expecting string or list
+
+            # Ensure user_ids is always a list
+            if isinstance(user_ids, str):
+                user_ids = [user_ids]
+
+            # Step 2: Connect to DB
+            db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
+            cursor = db.cursor()
+
+            claims_list = []
+
+            for user_id in user_ids:
+                cursor.execute(
+                    """
+                    SELECT c.id, c.title, c.vendor, c.claim_type, c.claim_desc, c.amount, 
+                        s.reimbursement_amount, s.claim_status, s.rejection_reason
+                    FROM claim c
+                    JOIN submitted_claim s ON s.claim_id = c.id
+                    WHERE c.user_id = %s;
+                    """,
+                    (user_id,)
+                )
+                claims = cursor.fetchall()
+
+                # Step 3: Add all claims for this user
+                for row in claims:
+                    claim_data = {
+                        'id': row[0],
+                        'title': row[1],
+                        'vendor': row[2],
+                        'claim_type': row[3],
+                        'claim_desc': row[4],
+                        'amount': row[5],
+                        'reimbursement_amount': row[6],
+                        'claim_status': row[7],
+                        'rejection_reason': row[8]
+                    }
+                    claims_list.append(claim_data)
+
+            db.close()
+
+            return JsonResponse(claims_list, safe=False)
+
+        except Exception as e:
+            return JsonResponse({'error': str(e)}, status=400)
+    else:
+        return JsonResponse({'message': 'Only POST allowed'}, status=405)
+
 
 def sortUnsubmittedClaims(request):
     if request.method == 'POST':
@@ -124,27 +187,27 @@ def sortUnsubmittedClaims(request):
             # For recent claims, sort by ID (auto-incrementing primary key) since higher ID means more recent claim
             # For name, sort by title (alphabetical order)
             # For type, sort by claim_type (alphabetical order)
-            sort_criteria = 'id' if sort == 'Recent' else 'title' if sort == 'name' else 'claim_type' if sort == 'type' else None
-            if sort_criteria is None:
+            sort_column = 'id' if sort == 'Recent' else 'title' if sort == 'name' else 'claim_type' if sort == 'type' else None
+            if sort_column is None:
                 return JsonResponse({'error': 'Invalid sort criteria'}, status=400)
 
             # Step 3: Connect to DB and fetch sorted claims for all user IDs
             db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="fdmdb")
             cursor = db.cursor()
 
+            # F-strings is needed to allow variable column names in SQL query
             claims_list = []
             for user_id in user_ids:
-                cursor.execute(
-                    """
-                    SELECT c.id, c.title, c.claim_type, c.claim_desc, c.amount 
-                    FROM claim c 
-                    WHERE c.user_id = %s 
-                    AND c.claim_status = 'unsubmitted' 
-                    AND NOT EXISTS (SELECT 1 FROM SubmittedClaim s WHERE s.claim_id = c.id) 
-                    ORDER BY %s;
-                    """,
-                    (user_id, sort_criteria)
-                )
+                query = f"""
+                    SELECT c.id, c.title, c.claim_type, c.claim_desc, c.amount, c.vendor
+                    FROM claim c
+                    WHERE c.user_id = %s
+                    AND NOT EXISTS (
+                        SELECT 1 FROM submitted_claim s WHERE s.claim_id = c.id
+                    )
+                    ORDER BY {sort_column};
+                """
+                cursor.execute(query, (user_id,))
                 claims = cursor.fetchall()
 
                 # Step 4: Format data as JSON
@@ -152,9 +215,10 @@ def sortUnsubmittedClaims(request):
                     claim_data = {
                         'id': row[0],
                         'title': row[1],
-                        'claim_type': row[2],
-                        'claim_desc': row[3],
+                        'type': row[2],
+                        'description': row[3],
                         'amount': row[4],
+                        'vendor': row[5]
                     }
                     claims_list.append(claim_data)
 
@@ -184,8 +248,8 @@ def sortSubmittedClaims(request):
             # For recent claims, sort by ID (auto-incrementing primary key) since higher ID means more recent claim
             # For name, sort by title (alphabetical order)
             # For type, sort by claim_type (alphabetical order)
-            sort_criteria = 'id' if sort == 'Recent' else 'title' if sort == 'name' else 'claim_type' if sort == 'type' else None
-            if sort_criteria is None:
+            sort_column = 'id' if sort == 'Recent' else 'title' if sort == 'name' else 'claim_type' if sort == 'type' else None
+            if sort_column is None:
                 return JsonResponse({'error': 'Invalid sort criteria'}, status=400)
 
             # Step 3: Connect to DB and fetch sorted claims for all user IDs
@@ -194,17 +258,15 @@ def sortSubmittedClaims(request):
 
             claims_list = []
             for user_id in user_ids:
-                cursor.execute(
-                    """
-                    SELECT c.id, c.title, c.claim_type, c.claim_desc, c.amount, s.reimbursement_amount, c.claim_status, s.rejection_reason 
-                    FROM claim c, SubmittedClaim s
-                    WHERE c.user_id = %s 
-                    AND c.claim_status = 'submitted' 
-                    AND c.id = s.claim_id
-                    ORDER BY %s;
-                    """,
-                    (user_id, sort_criteria)
-                )
+                query = f"""
+                    SELECT c.id, c.title, c.vendor, c.claim_type, c.claim_desc, c.amount, 
+                    s.reimbursement_amount, s.claim_status, s.rejection_reason
+                    FROM claim c
+                    JOIN submitted_claim s ON s.claim_id = c.id
+                    WHERE c.user_id = %s
+                    ORDER BY {sort_column};
+                """
+                cursor.execute(query, (user_id,))
                 claims = cursor.fetchall()
 
                 # Step 4: Format data as JSON
@@ -212,9 +274,13 @@ def sortSubmittedClaims(request):
                     claim_data = {
                         'id': row[0],
                         'title': row[1],
-                        'claim_type': row[2],
-                        'claim_desc': row[3],
-                        'amount': row[4],
+                        'vendor': row[2],
+                        'claim_type': row[3],
+                        'claim_desc': row[4],
+                        'amount': row[5],
+                        'reimbursement_amount': row[6],
+                        'claim_status': row[7],
+                        'rejection_reason': row[8]
                     }
                     claims_list.append(claim_data)
 
@@ -260,8 +326,7 @@ def submitClaim(request):
             db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
             cursor = db.cursor()
 
-            cursor.execute("INSERT INTO SubmittedClaim (claim_id) VALUES (%s)", (claim_id,))
-            cursor.execute("UPDATE claim SET claim_status = 'submitted' WHERE id = %s", (claim_id,))
+            cursor.execute("INSERT INTO submitted_claim (claim_id) VALUES (%s)", (claim_id,))
 
             db.commit()  # Make sure to commit changes!
             db.close()
@@ -272,60 +337,6 @@ def submitClaim(request):
     else:
         return JsonResponse({'message': 'Only POST allowed'}, status=405)
     
-
-def getSubmittedClaims(request):
-    if request.method == 'POST':
-        try:
-            # Step 1: Parse user IDs from request
-            body_unicode = request.body.decode('utf-8')
-            body_data = json.loads(body_unicode)
-            user_ids = body_data.get('id')  # expecting string or list
-
-            # Ensure user_ids is always a list
-            if isinstance(user_ids, str):
-                user_ids = [user_ids]
-
-            # Step 2: Connect to DB
-            db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
-            cursor = db.cursor()
-
-            claims_list = []
-
-            for user_id in user_ids:
-                cursor.execute(
-                    """
-                    SELECT c.id, c.title, c.claim_type, c.claim_desc, c.amount, 
-                           s.reimbursement_amount, c.claim_status, s.rejection_reason
-                    FROM claim c
-                    JOIN SubmittedClaim s ON s.claim_id = c.id
-                    WHERE c.user_id = %s AND c.claim_status = 'submitted';
-                    """,
-                    (user_id,)
-                )
-                claims = cursor.fetchall()
-
-                # Step 3: Add all claims for this user
-                for row in claims:
-                    claim_data = {
-                        'id': row[0],
-                        'title': row[1],
-                        'claim_type': row[2],
-                        'claim_desc': row[3],
-                        'amount': row[4],
-                        'reimbursement_amount': row[5],
-                        'claim_status': row[6],
-                        'rejection_reason': row[7]
-                    }
-                    claims_list.append(claim_data)
-
-            db.close()
-
-            return JsonResponse(claims_list, safe=False)
-
-        except Exception as e:
-            return JsonResponse({'error': str(e)}, status=400)
-    else:
-        return JsonResponse({'message': 'Only POST allowed'}, status=405)
 
 
 def rejectClaim(request):
@@ -341,8 +352,7 @@ def rejectClaim(request):
             db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
             cursor = db.cursor()
 
-            cursor.execute("UPDATE claim SET claim_status = 'rejected' WHERE id = %s", (claim_id,))
-            cursor.execute("UPDATE SubmittedClaim SET rejection_reason = %s WHERE claim_id = %s", (rejection_reason, claim_id))
+            cursor.execute("UPDATE submitted_claim SET claim_status = 'rejected', rejection_reason = %s WHERE claim_id = %s", (rejection_reason, claim_id))
 
             db.commit()  # Make sure to commit changes!
             db.close()
@@ -353,6 +363,45 @@ def rejectClaim(request):
     else:
         return JsonResponse({'message': 'Only POST allowed'}, status=405)
     
+
+
+            
+# Part of System Admins views - Needed to get employees user ids under manager
+
+def getEmployeeUserIdsForManager(request):
+   if request.method == 'POST':
+        try:
+            # Step 1: Parse claim ID
+            body_unicode = request.body.decode('utf-8')
+            body_data = json.loads(body_unicode)
+            user_id = body_data.get('id') # Manager's user ID
+
+            # Step 2: Update claim status in DB
+            db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
+            cursor = db.cursor()
+
+            # Step 3: Run SQL to get all employee user IDs under this managers
+            cursor.execute("""
+                SELECT a_emp.user_id
+                FROM user u
+                JOIN account a ON u.id = a.user_id
+                JOIN employee_account ea_manager ON a.id = ea_manager.account_id
+                JOIN manager_account ma ON ma.employee_id = ea_manager.id
+                JOIN employees_under_manager eum ON eum.manager_id = ma.id
+                JOIN employee_account ea_emp ON eum.employee_id = ea_emp.id
+                JOIN account a_emp ON ea_emp.account_id = a_emp.id
+                WHERE u.id = %s
+            """, (user_id,))
+
+            employee_user_ids = [row[0] for row in cursor.fetchall()]
+            db.close()
+
+            return JsonResponse(employee_user_ids, safe=False)
+        except Exception as e:
+            return JsonResponse({'error': str(e)}, status=400)
+   else:
+        return JsonResponse({'message': 'Only POST allowed'}, status=405)
+   
 
 
             
