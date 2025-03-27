@@ -1,5 +1,6 @@
 import logo from './images/logo1.png';
 import mode from './images/mode.png';
+import menu from './images/menu.png';
 import './styles/App.css';
 import { useState, useEffect, useRef } from "react";
 import Login from "./Login";
@@ -14,13 +15,14 @@ function App() {
     const [colourMode, setColourMode] = useState("lightMode");
     const [userData, setUserData] = useState({});
     const [dropdownOpen, setDropdownOpen] = useState(false);
+    const [navbarOpen, setNavbarOpen] = useState(false);
 
     const dropdownRef = useRef(null);
 
     // Test -----------------
     useEffect(() => {
-        setPage(1);
-        setUserData(prev => ({ ...prev, role: "admin" }));
+        setPage(3);
+        setUserData(prev => ({ ...prev, role: "manager" }));
         setNavPage(0);
     }, [])
     
@@ -61,10 +63,14 @@ function App() {
     }, []);
 
   return (
-    <div className={colourMode}>
-      <header className="main-header">
+    <div className={`${colourMode} ${navbarOpen ? 'open' : ''}`}>
+      <header className={`main-header ${navbarOpen ? 'open' : ''}`}>
             <img src={logo} className="logo" alt="logo" />
-            <nav className="nav-box">
+
+            <button className="menuBtn" onClick={() => setNavbarOpen(!navbarOpen)}>
+                <img src={menu} alt="menu" />
+            </button>
+            <nav className={`nav-box ${navbarOpen ? 'open' : ''}`}>
                 <ul>
                     {userData.role === "manager" || userData.role === "employee" ? (
                         <>
@@ -97,7 +103,7 @@ function App() {
                     </ul>
                 )}
             </div>
-            <button className="modeButton" onClick={changeColorMode}>
+            <button className="modeBtn" onClick={changeColorMode}>
                 <img src={mode} className="modeImg" alt="DarkMode image" />
             </button>
         </header>
