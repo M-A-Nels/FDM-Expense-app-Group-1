@@ -19,8 +19,8 @@ function App() {
 
     // Test -----------------
     useEffect(() => {
-        setPage( 2);
-        userData.role = "manager";
+        setPage(2);
+        setUserData(prev => ({ ...prev, role: "admin" }));
         setNavPage(1);
     }, [])
 
