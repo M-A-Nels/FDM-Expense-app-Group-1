@@ -365,43 +365,6 @@ def rejectClaim(request):
     
 
 
-            
-# Part of System Admins views - Needed to get employees user ids under manager
-
-def getEmployeeUserIdsForManager(request):
-   if request.method == 'POST':
-        try:
-            # Step 1: Parse claim ID
-            body_unicode = request.body.decode('utf-8')
-            body_data = json.loads(body_unicode)
-            user_id = body_data.get('id') # Manager's user ID
-
-            # Step 2: Update claim status in DB
-            db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
-            cursor = db.cursor()
-
-            # Step 3: Run SQL to get all employee user IDs under this managers
-            cursor.execute("""
-                SELECT a_emp.user_id
-                FROM user u
-                JOIN account a ON u.id = a.user_id
-                JOIN employee_account ea_manager ON a.id = ea_manager.account_id
-                JOIN manager_account ma ON ma.employee_id = ea_manager.id
-                JOIN employees_under_manager eum ON eum.manager_id = ma.id
-                JOIN employee_account ea_emp ON eum.employee_id = ea_emp.id
-                JOIN account a_emp ON ea_emp.account_id = a_emp.id
-                WHERE u.id = %s
-            """, (user_id,))
-
-            employee_user_ids = [row[0] for row in cursor.fetchall()]
-            db.close()
-
-            return JsonResponse(employee_user_ids, safe=False)
-        except Exception as e:
-            return JsonResponse({'error': str(e)}, status=400)
-   else:
-        return JsonResponse({'message': 'Only POST allowed'}, status=405)
-   
 
 
             
@@ -711,10 +674,49 @@ def login(request):
     else:
         cursor.execute("SELECT job_role FROM user WHERE id = %s", (user_id[0]))
         role = cursor.fetchone()
-        message = {'role': role[0]} #should return employee or manager 
+        if role[0] == 'manager':
+            #returns list of employee ids under this manager
+            employee_user_ids = getEmployeeUserIdsForManager(user_id[0])
+            message = {'role': role[0], 'employee_user_ids': employee_user_ids} #should return  manager   
+        else:
+            message = {'role': role[0]} #should return employee 
     
     db.close() # DO NOT FORGET THIS
     return JsonResponse(message,safe=False)   # Safe = false is a must otherwise you cant send arrays (by default it accepts dictonary only)
+  
+            
+# Part of System Admins views - Needed to get employees user ids under manager
+
+def getEmployeeUserIdsForManager(manager_user_id):
+    db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
+    cursor = db.cursor()
+
+    # Step 3: Run SQL to get all employee user IDs under this managers
+    
+    #cursor.execute("""
+    #    SELECT a_emp.user_id
+    #    FROM user u
+    #    JOIN account a ON u.id = a.user_id
+    #    JOIN employee_account ea_manager ON a.id = ea_manager.account_id
+    #    JOIN manager_account ma ON ma.employee_id = ea_manager.id
+    #    JOIN employees_under_manager eum ON eum.manager_id = ma.id
+    #    JOIN employee_account ea_emp ON eum.employee_id = ea_emp.id
+    #    JOIN account a_emp ON ea_emp.account_id = a_emp.id
+    #    WHERE u.id = %s """, (user_id,))
+    
+    cursor.execute("""
+                   SELECT account.user_id FROM account 
+                   JOIN employee_account ON account.id = employee_account.account_id
+                   WHERE employee_account.id IN (SELECT employee_id from employees_under_manager WHERE manager_id = %s,""" (manager_user_id))
+
+    employee_user_ids = [row[0] for row in cursor.fetchall()]
+    db.close()
+
+    return employee_user_ids
+
+   
+
+  
     
 def deleteUser(request):
     #request should hold user id
