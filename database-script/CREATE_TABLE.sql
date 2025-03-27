@@ -75,7 +75,12 @@ CREATE TABLE claim (
     claim_desc TEXT NOT NULL,
     amount INT NOT NULL CHECK (amount > 0),
     currency VARCHAR(10) DEFAULT 'GBP',
-    FOREIGN KEY (user_id) REFERENCES user(id) ON DELETE CASCADE
+    FOREIGN KEY (user_id) REFERENCES user(id),
+);
+
+CREATE TABLE unsubmitted_claim (
+    claim_id INT PRIMARY KEY NOT NULL,
+    FOREIGN KEY (claim_id) REFERENCES claim(id) ON DELETE CASCADE
 );
 
 -- Table: submitted_claim
@@ -97,7 +102,7 @@ CREATE TABLE proof (
     claim_id INT NOT NULL,
     proof_url VARCHAR(255) NOT NULL,
     PRIMARY KEY (claim_id,proof_url) UNIQUE NOT NULL,
-    FOREIGN KEY (claim_id) REFERENCES claim(id) ON DELETE CASCADE
+    FOREIGN KEY (claim_id) REFERENCES claim(id),
 );
 
 INSERT INTO user (f_name, l_name, country, dob, job_role) VALUES ('system','admin','England','26/03/2025','admin');
