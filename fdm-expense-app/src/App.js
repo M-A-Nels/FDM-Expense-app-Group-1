@@ -1,6 +1,6 @@
 import logo from './images/logo1.png';
 import mode from './images/mode.png';
-import './App.css';
+import './styles/App.css';
 import { useState, useEffect, useRef } from "react";
 import Login from "./Login";
 import Admin from "./Admin";
@@ -19,11 +19,11 @@ function App() {
 
     // Test -----------------
     useEffect(() => {
-        setPage(2);
+        setPage(1);
         setUserData(prev => ({ ...prev, role: "admin" }));
-        setNavPage(1);
+        setNavPage(0);
     }, [])
-
+    
     // Test end ------------------
 
     const changeColorMode = () => {
@@ -60,7 +60,6 @@ function App() {
         };
     }, []);
 
-
   return (
     <div className={colourMode}>
       <header className="main-header">
@@ -69,14 +68,16 @@ function App() {
                 <ul>
                     {userData.role === "manager" || userData.role === "employee" ? (
                         <>
-                            <li><button>Submitted Claims</button></li>
-                            <li><button>Unsubmitted Claims</button></li>
-                            {userData.role === "manager" && <li><button>Approved Claims</button></li>}
+                            <li><button onClick={() => setNavPage(0)}>Submitted Claims</button></li>
+                            <li><button onClick={() => setNavPage(1)}>Unsubmitted Claims</button></li>
+                            {userData.role === "manager" && (
+                                <li><button onClick={() => setNavPage(3)}>Manager Tab</button></li>
+                            )}
                         </>
                     ) : userData.role === "admin" ? (
                         <>
-                            <li><button>Submitted Claims</button></li>
-                            <li><button>Unsubmitted Claims</button></li>
+                            <li><button onClick={() => setNavPage(0)}>Add New User</button></li>
+                            <li><button onClick={() => setNavPage(1)}>Edit User Account</button></li>
                         </>
                     ) : null}
                     <li><button onClick={Logout}>Logout</button></li>
@@ -106,10 +107,12 @@ function App() {
             page === 0 ? (
                 <Login setPage={setPage} userData={userData} setUserData={setUserData} colourMode={colourMode} />
             ) : page === 1 ? (
-                <Admin userData={userData} colourMode={colourMode} navPage={navPage} setNavPage={setNavPage} />
+                <Admin userData={userData} colourMode={colourMode} navPage={navPage} setNavPage={setNavPage} page={page}/>
             ) : page === 2 ? (
                 <Finance userData={userData} colourMode={colourMode} />
             ) : page === 3 ? (
+                <Employee userData={userData} colourMode={colourMode} navPage={navPage} setNavPage={setNavPage} />
+            ) : page === 4 ? (
                 <Employee userData={userData} colourMode={colourMode} navPage={navPage} setNavPage={setNavPage} />
             ) : (
                 <div>
