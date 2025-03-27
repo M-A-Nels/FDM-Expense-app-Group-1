@@ -1,6 +1,7 @@
 /* colours ============================================================================================================================================================== */
 
 :root {
+    /* light mode */
     --white: rgb(249, 249, 248);
     --dark-purple: rgb(26, 22, 37);
     --border-purple: rgba(101, 87, 119, 0.81);
@@ -50,16 +51,19 @@ h3, p {
         "head"
         "main"
         "footer";
-    grid-template-rows: 5.5rem auto 3rem;
-    height: 100vh;
+    grid-template-rows: 5.5rem 1fr 3rem;
+    min-height: 100vh;
 }
 
-.main-content footer {
-    padding: 0.5rem 1rem;
-    height: 3rem;
+.main-content {
+    grid-area: main;
+    box-sizing: border-box;
+    padding: 1rem 1rem 1rem 1.5rem;
 }
 
 footer {
+    grid-area: footer;
+    height: 3rem;
     text-align: center;
     padding: 1rem;
 }
@@ -304,13 +308,6 @@ button {
     border-left: var(--border-dark-mode) .1rem solid;
 }
 
-/* general */
-
-.main-content {
-    grid-area: main;
-    padding: 1rem 1rem 1rem 1.5rem;
-}
-
 /* header */
 
 .main-content {
@@ -384,6 +381,7 @@ button {
 
     .main-content {
         padding-top: 4.4rem;
+        height: auto;
     }
 
     footer {
@@ -448,8 +446,6 @@ button {
         gap: 0;
     }
 }
-
-/* Login.js */
 
 /* 767px or below ============================================================================================================================================================== */
 

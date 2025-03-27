@@ -1,31 +1,30 @@
 import './styles/App.css';
+import './styles/Claims.css';
 import axios from "axios";
 import {useEffect, useRef, useState} from "react";
 
 
-function SubmittedClaims({ids,colourMode, role}) {
+function SubmittedClaims({ids,colourMode, role, approvable}) {
 
     const [claims, setClaims] = useState([]);
     const [sortOption, setSortOption] = useState("Recent");
-    const [isOpen, setIsOpen] = useState(false);
+    const [dropdownOpen, setDropdownOpen] = useState(false);
     const dropdownRef = useRef(null);
-    const [boxOpen, setBoxOpen] = useState([]);
-    const [clickedApproved, setClickedApproved] = useState([]);
-    const [showEvidence, setShowEvidence] = useState([]);
+    const [showEvidence, setShowEvidence] = useState(null);
     const [img, setImg] = useState(null);
     const [amountType, setAmountType] = useState("full");
     const [customAmount, setCustomAmount] = useState("");
     const [rejectionReason, setRejectionReason] = useState("");
+    const [selectedAction, setSelectedAction] = useState(null); // index approve/reject
 
     const getSubmittedClaims = (link) => {
         axios.post(link, {
             id: ids
         }).then((response) => {
             setClaims(response.data);
-            setBoxOpen(new Array(claims.length).fill(false));
-            setClickedApproved(new Array(claims.length).fill(false));
-            setShowEvidence(new Array(claims.length).fill(false));
         }).catch((error) => {console.log(error)});
+
+        setShowEvidence(null);
     }
 
     useEffect(() => {
@@ -50,63 +49,71 @@ function SubmittedClaims({ids,colourMode, role}) {
         }).then((response) => {
             setClaims(response.data);
             setSortOption(e.target.innerText);
-            setIsOpen(false);
+            setDropdownOpen(false);
         }).catch((error) => {console.log(error)});
     }
 
     useEffect(() => {
         function handleClickOutside(event) {
-            setTimeout(() => {
-                if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-                    setIsOpen(false);
-                }
-            }, 10);
+            if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+                setDropdownOpen(false);
+            }
         }
     
-        if (isOpen) {
+        if (dropdownOpen) {
             document.addEventListener("mousedown", handleClickOutside);
         }
     
         return () => {
             document.removeEventListener("mousedown", handleClickOutside);
         };
-    }, [isOpen]);
+    }, [dropdownOpen]);
 
     // Test data  ------------------------
 
     claims[0] = {
-        id: "",
-        employee_name: "",
-        title: "Title",
-        description: "I used this money to buy this and that. This is work-related because I had to do this for work. This is my description.",
-        amount: "0.00",
+        id: "1",
+        vendor: "British Airways",
+        title: "Business Trip to London",
+        type: "Travel",
+        date: "01/03/2025",
+        description: "Flight and accommodation expenses for a client meeting in London.",
+        amount: "450.00",
         reimbursed: "0.00",
         status: "Manager Approved",
+        currency: "£",
+    };
+    
+    claims[1] = {
+        id: "2",
+        vendor: "Office Depot",
+        title: "Office Supplies",
+        type: "Office Expense",
+        date: "05/03/2025",
+        description: "Purchased office stationery including pens, notebooks, and printer ink.",
+        amount: "75.50",
+        reimbursed: "0.00",
+        status: "Pending",
+        currency: "£",
+    };
+    
+    claims[2] = {
+        id: "3",
+        vendor: "Tech Conference Inc.",
+        title: "Conference Ticket",
+        type: "Professional Development",
+        date: "25/02/2025",
+        description: "Attended a tech conference to enhance skills and network with professionals.",
+        amount: "300.00",
+        reimbursed: "150.00",
+        status: "Finance Approved",
+        currency: "£",
     };
 
     // Test data end -------------------
 
-    const changeBox = (index) => {
-        const temp = new Array(boxOpen.length).fill(false);
-        temp[index] = !temp[index];
-        setBoxOpen(temp);
-    }
-
-    const approveButtonHandler = (index,e) => {
-        const temp1 = [...clickedApproved];
-        temp1[index] = true;
-        setClickedApproved(temp1);
-        changeBox(index);
-    }
-
-    const rejectButtonHandler = (index) => {
-        const temp1 = [...clickedApproved];
-        temp1[index] = false;
-        setClickedApproved(temp1);
-        changeBox(index);
-    }
-
     const managerApproved = (claimId) => {
+        console.log(`manager approve claim ${claimId}`);
         axios.post("http://localhost:8000/api/managerApproved", {
             id: claimId
         }).then(() => {
@@ -115,16 +122,22 @@ function SubmittedClaims({ids,colourMode, role}) {
     }
 
     const displayEvidence = async (index, claimId) => {
-        try {
-            const imageUrl = await getImage(claimId);
-            setImg(imageUrl);
-        } catch (error) {
-            console.error("Error fetching image:", error);
+        if (selectedAction && selectedAction.index !== index){
+            setSelectedAction(null);
         }
-
-        const temp = new Array(showEvidence.length).fill(false);
-        temp[index] = !temp[index];
-        setShowEvidence(temp);
+        if (showEvidence !== index) {
+            let imageUrl = `images/temp/evidence${index}.jpg`;
+            try {
+                imageUrl = await getImage(claimId);
+            } catch (error) {
+                console.error("Error fetching image:", error);
+            }
+            setImg(imageUrl);
+            setShowEvidence(index);
+        }
+        else {
+            setShowEvidence(null)
+        }
     };
 
     const getImage = async (claimId) => {
@@ -140,20 +153,21 @@ function SubmittedClaims({ids,colourMode, role}) {
         }
     };
 
-    const financeApproved = (claimId) => {
-        let am = 'full';
-        if (amountType === 'custom') {
-            am = customAmount;
-        }
+    const financeApproved = (claimId, index) => {
+        let am = amountType === 'custom' ? customAmount : 'full';
+
         axios.post("http://localhost:8000/api/financeApproved", {
             id: claimId,
             amount: am,
         }).then(() => {
             getSubmittedClaims("http://localhost:8000/api/financeClaims");
         }).catch((error) => {console.log(error)});
+
+        console.log(`finance approve claim ${claimId} with amount: ${am}`);
+        setSelectedAction(null);
     }
 
-    const rejectClaim = (claimId) => {
+    const rejectClaim = (claimId, index) => {
         axios.post("http://localhost:8000/api/rejectClaim", {
             id: claimId,
             reason: rejectionReason
@@ -164,104 +178,127 @@ function SubmittedClaims({ids,colourMode, role}) {
             else {
                 getSubmittedClaims("http://localhost:8000/api/submittedClaims");
             }
-
         }).catch((error) => {console.log(error)});
+
+        console.log(`reject claim ${claimId} with reason: ${rejectionReason[claimId]}`);
+        setSelectedAction(null);
+        setRejectionReason("");
     }
+
+    const approveButtonHandler = (index, e) => {
+        console.log(`approve claim ${claims[index].id}`);
+        setSelectedAction({index, action: "approve"});
+
+        if (role === "manager") {
+            managerApproved(claims[index].id);
+        }
+    };
+
+    const rejectButtonHandler = (index) => {
+        console.log(`reject claim ${claims[index].id}`);
+        setSelectedAction({index, action: "reject"});
+    };
 
     return (
         <>
             <h2>Submitted Claims</h2>
-            <div className={`sort-dropdown ${isOpen ? "open" : ""}` } ref={dropdownRef}>
-                <button onClick={() => setIsOpen(!isOpen)}>
+            <div className={`sort-dropdown ${dropdownOpen ? "open" : ""}` } ref={dropdownRef}>
+                <button onClick={() => setDropdownOpen(!dropdownOpen)}>
                     {sortOption}
-                    <svg className={`arrow ${isOpen ? "rotated" : ""}`} width="14" height="14" viewBox="0 0 24 24">
+                    <svg className={`arrow ${dropdownOpen ? "rotated" : ""}`} width="14" height="14" viewBox="0 0 24 24">
                         <path d="M7 10l5 5 5-5z" fill="currentColor" />
                     </svg>
                 </button>
-                {isOpen && (
+                {dropdownOpen && (
                     <ul className="sort-dropdown-menu">
-                        <li value="recent" onClick={getSortedClaims}>Recent</li>
-                        <li value="name" onClick={getSortedClaims}>Name</li>
-                        <li value="type" onClick={getSortedClaims}>Type</li>
+                        <li onClick={(e) => getSortedClaims(e, "recent")}>Recent</li>
+                        <li onClick={(e) => getSortedClaims(e, "name")}>Name</li>
+                        <li onClick={(e) => getSortedClaims(e, "type")}>Type</li>
                     </ul>
                 )}
             </div>
             <div className="claim-list">
-                {claims.map((claim,index) => {
-                    return (
-                        <>
-                            <button onClick={displayEvidence} className="claim-box" key={index}>
-                                <div className="col-one">
-                                    <h3>{claim.title}</h3>
-                                    <p>{claim.description}</p>
-                                </div>
-                                <div className="col-two">
-                                    <div>
-                                        <h3>Total</h3>
-                                        <p>£{claim.amount}</p>
-                                    </div>
-                                    <div>
-                                        <h3>Reimbursed</h3>
-                                        <p>£{claim.reimbursed}</p>
-                                    </div>
-                                    <div>
-                                        <h3>Status</h3>
-                                        <p>{claim.status}</p>
-                                    </div>
-                                </div>
-                                {role === "manager" || role === "finance" ? (
-                                    <div>
-                                        <button value={claim.id} onClick={(e) => {approveButtonHandler(index,e)}}>Approve</button>
-                                        <button value={claim.id} onClick={(e) => {rejectButtonHandler(index,e)}}>Reject</button>
-                                    </div>
-                                ) : (<p>error</p>)}
-                            </button>
-                            {showEvidence[index] ? (<>
-                                <div>
-                                    <p>Evidence:</p>
-                                    <img src={img} alt={`Evidence ${claim.id}`} />
-                                </div>
-                            </>) : (<></>)}
-                            {boxOpen[index] ? (
-                                <from>
-                                    {clickedApproved[index] ? (
-                                        <>
-                                            {role === "finance" ? (<>
-                                                <label>Amount to be reimbursed:</label>
-                                                <select onChange={(e) => setAmountType(e.target.value)} value={amountType}>
-                                                    <option value="full">Full</option>
-                                                    <option value="custom">Custom:</option>
-                                                </select>
-                                                {amountType === "custom" ? (
-                                                    <input
-                                                        type="number"
-                                                        value={customAmount}
-                                                        onChange={(e) => setCustomAmount(e.target.value)}
-                                                        placeholder="Enter amount"
-                                                    />
-                                                ) : (<></>)}
-                                                <button onClick={() => {financeApproved(claim.id)}}>Send</button>
-                                            </>) : (
-                                                managerApproved(claim.id)
-                                            )}
+                {claims.map((claim,index) => (
+                    <div className="claim-box" onClick={() => displayEvidence(index, claim.id)} key={index}>
+                        <div className="col-one">
+                            <h3>{claim.title}</h3>
+                            <p>{claim.vendor}</p>
+                            <h3>{claim.type}</h3>
+                            <p>{claim.description}</p>
+                        </div>
+                        <div className="col-two">
+                            <div>
+                                <h3>Total</h3>
+                                <p>{claim.currency}{claim.amount}</p>
+                            </div>
+                            <div>
+                                <h3>Reimbursed</h3>
+                                <p>£{claim.reimbursed}</p>
+                            </div>
+                            <div>
+                                <h3>Date</h3>
+                                <p>{claim.date}</p>
+                            </div>
+                            <div>
+                                <h3>Status</h3>
+                                <p>{claim.status}</p>
+                            </div>
+                        </div>
+                        {(approvable) && (
+                            <div className="actionButtons">
+                                {(!selectedAction || selectedAction.index !== index || selectedAction.action != "approve") && (
+                                    <button className="approve" onClick={(e) => approveButtonHandler(index, e)}>
+                                        Approve
+                                    </button>
+                                )}
 
+                                {(!selectedAction || selectedAction.index !== index || selectedAction.action != "reject") && (
+                                    <button onClick={() => rejectButtonHandler(index)}>Reject</button>
+                                )}
+                            </div>
+                            )}
+                        {selectedAction?.index === index && (
+                            <div className="form-box">
+                                {selectedAction.action === "approve" ? (
+                                    role === "finance" && (
+                                        <>
+                                            <label>Amount to be reimbursed:</label>
+                                            <select onChange={(e) => setAmountType(e.target.value)} value={amountType}>
+                                                <option value="full">Full</option>
+                                                <option value="custom">Custom:</option>
+                                            </select>
+                                            {amountType === "custom" && (
+                                                <input
+                                                    type="number"
+                                                    value={customAmount}
+                                                    onChange={(e) => setCustomAmount(e.target.value)}
+                                                    placeholder="Enter amount"
+                                                />
+                                            )}
+                                            <button onClick={() => financeApproved(claims[index].id, index)}>Send</button>
                                         </>
-                                    ) : (
-                                        <form onSubmit={() => {rejectClaim(claim.id)}}>
-                                            <label>Reason for Rejection:</label>
-                                            <textarea
-                                                value={rejectionReason}
-                                                onChange={(e) => setRejectionReason(e.target.value)}
-                                                placeholder="Enter reason..."
-                                            />
-                                            <button type={"submit"}>Send</button>
-                                        </form>
-                                    )}
-                                </from>
-                            ) : (<></>)}
-                        </>
-                    )
-                })}
+                                    )
+                                ) : (
+                                    <>
+                                        <label>Reason for Rejection:</label>
+                                        <textarea
+                                            value={rejectionReason}
+                                            onChange={(e) => setRejectionReason(e.target.value)}
+                                            placeholder="Enter reason..."
+                                        />
+                                        <button onClick={() => rejectClaim(claim.id, index)}>Send</button>
+                                    </>
+                                )}
+                            </div>
+                        )}
+                        {showEvidence === index && (
+                            <div>
+                                <p>Evidence:</p>
+                                <img src={img} alt={`Evidence ${claim.id}`} />
+                            </div>
+                        )}
+                    </div>
+                ))}
             </div>
         </>
     );

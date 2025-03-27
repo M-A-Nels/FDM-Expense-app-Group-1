@@ -1,4 +1,5 @@
 import './styles/App.css';
+import './styles/Admin.css';
 import axios from "axios";
 import {useEffect, useState} from "react";
 
@@ -79,11 +80,11 @@ function Admin({userData,setUserData,colourMode,navPage,setNavPage}) {
                         <label>Password</label>
                         <input type="password" name="password" value={addFormData.password} onChange={handleAddChange} />
 
-                        <button type="submit">Submit</button>
+                        <button className="submitBtn" type="submit">Submit</button>
                     </form>
                 ) : navPage === 1 ? (
                     <form onSubmit={editRole}>
-                        <label>Choose User:</label>
+                        <label>Choose User</label>
                         <select name="id" value={editFormData.id} onChange={handleEditChange}>
                             <option value="">Select a user</option>
                             {users.map((user) => (
@@ -91,7 +92,7 @@ function Admin({userData,setUserData,colourMode,navPage,setNavPage}) {
                             ))}
                         </select>
 
-                        <label>Change Role to:</label>
+                        <label>Change Role to</label>
                         <select name="role" value={editFormData.role} onChange={handleEditChange}>
                             <option value="">Select a role</option>
                             <option value="finance">Finance Team</option>
@@ -99,7 +100,7 @@ function Admin({userData,setUserData,colourMode,navPage,setNavPage}) {
                             <option value="employee">Employee</option>
                         </select>
 
-                        <button type="submit">Submit</button>
+                        <button className="submitBtn" type="submit">Submit</button>
                     </form>
                 ) : (<p>Error</p>)
             }
