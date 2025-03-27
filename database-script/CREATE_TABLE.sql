@@ -13,38 +13,54 @@ CREATE TABLE user (
     l_name VARCHAR(50) NOT NULL,
     country VARCHAR(100),
     dob DATE,
-    manager_id INT DEFAULT NULL,
-    -- manager id references id of another user on the database 
-    FOREIGN KEY (manager_id) REFERENCES user(id) ON DELETE CASCADE
-);
-
--- Table: role
--- Stores all roles (allows for easy addition of new roles), each role being assigned to a unique id
--- Attributes: id (for each role), role_name
-CREATE TABLE role (
-    id INT PRIMARY KEY AUTO_INCREMENT,
-    role_name ENUM('employee', 'manager', 'finance') UNIQUE NOT NULL
-);
-
--- Table: user_role
--- Maps roles to users (allows users to have multiple roles e.g. be in finance and be a manager)
--- Attributes: user_id, role_id
-CREATE TABLE user_role (
-    user_id INT,
-    role_id INT,
-    PRIMARY KEY (user_id, role_id),
-    FOREIGN KEY (user_id) REFERENCES user(id) ON DELETE CASCADE,
-    FOREIGN KEY (role_id) REFERENCES role(id) ON DELETE CASCADE
+    job_role ENUM('admin', 'finance', 'manager', 'employee') NOT NULL, 
 );
 
 -- Table: account
 -- Stores login information of all users
 -- Attributes: user_id, email, user_password
 CREATE TABLE account (
-    user_id INT PRIMARY KEY,
-    email VARCHAR(255) UNIQUE NOT NULL,
-    user_password VARCHAR(255) NOT NULL,  
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    username VARCHAR(255) UNIQUE NOT NULL,
+    pass VARCHAR(255) NOT NULL,  
+    user_id INT NOT NULL,
     FOREIGN KEY (user_id) REFERENCES user(id) ON DELETE CASCADE
+);
+
+CREATE TABLE employee_account (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    account_id INT UNIQUE NOT NULL,
+    manager_id INT,
+    FOREIGN KEY (account_id) REFERENCES account(id) ON DELETE CASCADE,
+    FOREIGN KEY (manager_id) REFERENCES manager_account(id) ON DELETE CASCADE,
+);
+
+CREATE TABLE manager_account (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    employee_id INT UNIQUE NOT NULL,
+    FOREIGN KEY (employee_id) REFERENCES employee_account(id) ON DELETE CASCADE,
+);
+
+CREATE TABLE employees_under_manager (
+    manager_id INT NOT NULL,
+    employee_id INT NOT NULL,
+    PRIMARY KEY (manager_id, employee_id) UNIQUE NOT NULL,
+    FOREIGN KEY (manager_id) REFERENCES manager_account(id) ON DELETE CASCADE,
+    FOREIGN KEY (employee_id) REFERENCES employee_account(id) ON DELETE CASCADE,
+);
+
+CREATE TABLE finance_account (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    account_id INT UNIQUE NOT NULL,
+    FOREIGN KEY (account_id) REFERENCES account(id) ON DELETE CASCADE,
+);
+
+CREATE TABLE claims_under_finance (
+    fiannce_id INT NOT NULL,
+    claim_id INT NOT NULL,
+    PRIMARY KEY (fiannce_id, claim_id) UNIQUE NOT NULL,
+    FOREIGN KEY (fiannce_id) REFERENCES finance_account(id) ON DELETE CASCADE,
+    FOREIGN KEY (claim_id) REFERENCES claim(id) ON DELETE CASCADE,
 );
 
 -- Table: claim
@@ -54,10 +70,10 @@ CREATE TABLE claim (
     id INT PRIMARY KEY AUTO_INCREMENT,
     user_id INT NOT NULL,
     title VARCHAR(255) NOT NULL,
+    vendor VARCHAR(255) NOT NULL,
     claim_type ENUM('travel', 'accommodation', 'food', 'other') NOT NULL,
     claim_desc TEXT NOT NULL,
     amount INT NOT NULL CHECK (amount > 0),
-    claim_status ENUM('unsubmitted', 'submitted', 'approved', 'reimbursed', 'rejected') DEFAULT 'unsubmitted',
     currency VARCHAR(10) DEFAULT 'GBP',
     FOREIGN KEY (user_id) REFERENCES user(id) ON DELETE CASCADE
 );
@@ -66,9 +82,9 @@ CREATE TABLE claim (
 -- Stores further information about claims which are submitted
 -- Attributes: id, claim_id, date_submitted, rejection_reason, reimbursement_amount
 CREATE TABLE submitted_claim (
-    id INT PRIMARY KEY AUTO_INCREMENT,
-    claim_id INT NOT NULL,
+    claim_id INT PRIMARY KEY NOT NULL,
     date_submitted TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    claim_status ENUM('manager_approved','finance_approved','rejected') NOT NULL,
     rejection_reason TEXT DEFAULT NULL,
     reimbursement_amount INT DEFAULT NULL,
     FOREIGN KEY (claim_id) REFERENCES claim(id) ON DELETE CASCADE
@@ -76,10 +92,13 @@ CREATE TABLE submitted_claim (
 
 -- Table: proof
 -- Stores information about proof provided
--- Attributes: id, claim_id, proof_url (which points to a url which holds the e.g. image)
+-- Attributes: id, claim_id, proof_url (which points to a url in side the backend which holds the e.g. image)
 CREATE TABLE proof (
-    id INT PRIMARY KEY AUTO_INCREMENT,
     claim_id INT NOT NULL,
     proof_url VARCHAR(255) NOT NULL,
+    PRIMARY KEY (claim_id,proof_url) UNIQUE NOT NULL,
     FOREIGN KEY (claim_id) REFERENCES claim(id) ON DELETE CASCADE
 );
+
+INSERT INTO user (f_name, l_name, country, dob, job_role) VALUES ('system','admin','England','26/03/2025','admin');
+INSERT INTO account (username, pass, user_id) VALUES ('sysadmin', 'Temppass$2025', (SELECT id FROM user WHERE f_name = 'system'));
