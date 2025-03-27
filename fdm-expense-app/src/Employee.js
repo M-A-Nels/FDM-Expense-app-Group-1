@@ -1,5 +1,3 @@
-import './styles/App.css';
-import axios from "axios";
 import {useEffect, useState} from "react";
 import SubmittedClaims from "./SubmittedClaims";
 import UnsubmittedClaims from "./UnsubmittedClaims";
@@ -15,13 +13,13 @@ function Employee({userData,colourMode,navPage,setNavPage}) {
         <>
             {
                 navPage === 0 ? (
-                    <SubmittedClaims ids={[userData.id]} colourMode={colourMode} role={userData.role}/>
+                    <SubmittedClaims ids={[userData.id]} colourMode={colourMode} role={userData.role} approvable={false}/>
                 ) : navPage === 1 ? (
                     <UnsubmittedClaims colourMode={colourMode} userData={userData} setNavPage={setNavPage} setClaimIdForEdit={setClaimIdForEdit}/>
                 ) : navPage === 2 ? (
                     <AddClaim colourMode={colourMode} userData={userData} navPage={navPage} setNavPage={setNavPage} claimId={claimIdForEdit}/>
                 ) : navPage === 3 ? (
-                    <SubmittedClaims ids={userData.employees} colourMode={colourMode} role={userData.role}/>
+                    <SubmittedClaims ids={userData.employees} colourMode={colourMode} role={userData.role} approvable={true}/>
                 ) : (
                     <p>Error</p>
                 )

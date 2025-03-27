@@ -25,7 +25,15 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId}) {
     };
 
     const addButtonHandler = () => {
-        setClaims([...claims, { title: "", type: "", description: "", amount: "" }]); // TEMP
+        setClaims([...claims, {
+            vendor: "",
+            title: "",
+            type: "",
+            date: new Date(Date.now()).toLocaleDateString('en-GB'),
+            description: "",
+            amount: "",
+            currency: "",
+        }]);
     };
 
     const handleFileChange = (index, e) => {
@@ -99,16 +107,33 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId}) {
                     <label>Type:</label>
                     <select name="type" value={claim.type} onChange={(e) => handleClaimChange(index, e)} required={true}>
                         <option value="">Select Type</option>
-                        <option value="Travel">Travel</option>
-                        <option value="Food">Food</option>
-                        <option value="Lodging">Lodging</option>
-                        <option value="Other">Other</option>
+                        <option value="travel">Travel</option>
+                        <option value="food">Food</option>
+                        <option value="accommodation">accommodation</option>
+                        <option value="other">Other</option>
                     </select>
+
+                    <label>Vendors:</label>
+                    <input type="text" name="vendor" value={claim.vendor} onChange={(e) => handleClaimChange(index, e)} required={true} />
 
                     <label>Description:</label>
                     <textarea name="description" value={claim.description} onChange={(e) => handleClaimChange(index, e)} required={true}></textarea>
 
-                    <label>Amount:</label>
+                    <label>Currency & Amount:</label>
+                    <select name="currency" value={claim.currency} onChange={(e) => handleClaimChange(index, e)} required={true}>
+                        <option value="GBP">GBP - £</option>
+                        <option value="EUR">EUR - €</option>
+                        <option value="USD">USD - $</option>
+                        <option value="CAD">CAD - $</option>
+                        <option value="CHF">CHF - Fr</option>
+                        <option value="PLN">PLN - zł</option>
+                        <option value="ZAR">ZAR - R</option>
+                        <option value="HKD">HKD - $</option>
+                        <option value="SGD">SGD - $</option>
+                        <option value="CNY">CNY - ¥</option>
+                        <option value="AUD">AUD - $</option>
+                        <option value="NZD">NZD - $</option>
+                    </select>
                     <input type="number" name="amount" value={claim.amount} onChange={(e) => handleClaimChange(index, e)} required={true}/>
 
                     <label>Proof (Image):</label>

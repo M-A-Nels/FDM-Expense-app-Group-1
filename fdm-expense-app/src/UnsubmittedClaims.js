@@ -34,11 +34,11 @@ function UnsubmittedClaims({userData,colourMode,setNavPage,setClaimIdForEdit}) {
                 setDropdownOpen(false);
             }
         }
-    
+
         if (dropdownOpen) {
             document.addEventListener("mousedown", handleClickOutside);
         }
-    
+
         return () => {
             document.removeEventListener("mousedown", handleClickOutside);
         };
@@ -56,7 +56,7 @@ function UnsubmittedClaims({userData,colourMode,setNavPage,setClaimIdForEdit}) {
         amount: "450.00",
         currency: "$",
     };
-    
+
     unsubmittedClaims[1] = {
         id: "2",
         vendor: "Office Depot",
@@ -67,7 +67,7 @@ function UnsubmittedClaims({userData,colourMode,setNavPage,setClaimIdForEdit}) {
         amount: "75.50",
         currency: "$",
     };
-    
+
     unsubmittedClaims[2] = {
         id: "3",
         vendor: "Tech Conference Inc.",
