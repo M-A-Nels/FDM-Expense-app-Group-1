@@ -1,10 +1,9 @@
 import './styles/App.css';
-import './styles/Admin.css';
 import axios from "axios";
 import {useEffect, useState} from "react";
 
 
-function Admin({userData,setUserData,colourMode,navPage,setNavPage}) {
+function Admin({userData,setUserData,colourMode,navPage,setNavPage,page}) {
 
     const [addFormData, setAddFormData] = useState({
         firstName: "",
@@ -19,9 +18,23 @@ function Admin({userData,setUserData,colourMode,navPage,setNavPage}) {
     const [editFormData, setEditFormData] = useState({
         id: "",
         role: "",
+        manager: "",
+        username: "",
+        password: "",
     })
 
+    useEffect(() => {
+        if (navPage === 1 && page === 1) {
+            getUsers();
+            getManagers();
+        }
+        if (navPage === 1 && page === 1) {
+            getManagers();
+        }
+    }, [navPage,page]);
+
     const [users, setUsers] = useState([]);
+    const [managers, setManagers] = useState([]);
 
     const handleAddChange = (e) => {
         setAddFormData({...addFormData, [e.target.name]: e.target.value});
@@ -44,6 +57,14 @@ function Admin({userData,setUserData,colourMode,navPage,setNavPage}) {
             .catch(error => console.error(error));
     }
 
+    const getManagers = () => {
+        axios.get("http://localhost:8000/api/getManagers", {
+            id: editFormData.id,
+        })
+            .then(response => setManagers(response.data))
+            .catch(error => console.error(error));
+    }
+
     const editRole = (e) => {
         e.preventDefault();
         axios.post("http://localhost:8000/api/editUser", editFormData)
@@ -57,50 +78,73 @@ function Admin({userData,setUserData,colourMode,navPage,setNavPage}) {
                 navPage === 0 ? (
                     <form onSubmit={addUser}>
                         <label>First Name</label>
-                        <input type="text" name="firstName" value={addFormData.firstName} onChange={handleAddChange} />
+                        <input type="text" name="firstName" value={addFormData.firstName} onChange={handleAddChange} required={true}/>
 
                         <label>Last Name</label>
-                        <input type="text" name="lastName" value={addFormData.lastName} onChange={handleAddChange} />
+                        <input type="text" name="lastName" value={addFormData.lastName} onChange={handleAddChange} required={true}/>
 
                         <label>Date of Birth</label>
-                        <input type="date" name="dob" value={addFormData.dob} onChange={handleAddChange} />
+                        <input type="date" name="dob" value={addFormData.dob} onChange={handleAddChange} required={true}/>
 
                         <label>Country</label>
-                        <input type="text" name="country" value={addFormData.country} onChange={handleAddChange} />
+                        <input type="text" name="country" value={addFormData.country} onChange={handleAddChange} required={true}/>
 
                         <label>Role</label>
-                        <input type="text" name="role" value={addFormData.role} onChange={handleAddChange} />
+                        <select name="role" value={addFormData.role} onChange={handleAddChange} required={true}>
+                            <option value="employee">Employee</option>
+                            <option value="manager">Manager</option>
+                            <option value="finance">Finance</option>
+                        </select>
 
                         <label>Manager</label>
-                        <input type="text" name="manager" value={addFormData.manager} onChange={handleAddChange} />
+                        <select name="manager" value={addFormData.manager} onChange={handleAddChange} required={true}>
+                            <option value="">Select a Manager</option>
+                            {managers.map((manager) => (
+                                <option key={manager.id} value={manager.id}>{manager.id}: {manager.firstName} {manager.lastName}</option>
+                            ))}
+                        </select>
 
                         <label>Username</label>
-                        <input type="text" name="username" value={addFormData.username} onChange={handleAddChange} />
+                        <input type="text" name="username" value={addFormData.username} onChange={handleAddChange} required={true}/>
 
                         <label>Password</label>
-                        <input type="password" name="password" value={addFormData.password} onChange={handleAddChange} />
+                        <input type="password" name="password" value={addFormData.password} onChange={handleAddChange} required={true}/>
 
-                        <button className="submitBtn" type="submit">Submit</button>
+                        <button type="submit">Submit</button>
                     </form>
                 ) : navPage === 1 ? (
                     <form onSubmit={editRole}>
-                        <label>Choose User</label>
-                        <select name="id" value={editFormData.id} onChange={handleEditChange}>
+                        <label>Choose User:</label>
+                        <select name="id" value={editFormData.id} onChange={handleEditChange} required={true}>
                             <option value="">Select a user</option>
                             {users.map((user) => (
                                 <option key={user.id} value={user.id}>{user.id}: {user.firstName} {user.lastName}</option>
                             ))}
                         </select>
 
-                        <label>Change Role to</label>
-                        <select name="role" value={editFormData.role} onChange={handleEditChange}>
+                        <label>Change Role to:</label>
+                        <select name="role" value={editFormData.role} onChange={handleEditChange} required={true}>
                             <option value="">Select a role</option>
                             <option value="finance">Finance Team</option>
                             <option value="manager">Manager</option>
                             <option value="employee">Employee</option>
                         </select>
 
-                        <button className="submitBtn" type="submit">Submit</button>
+                        <label>Manager</label>
+                        <select name="manager" value={editFormData.manager} onChange={handleEditChange} required={true}>
+                            <option value="">Select a Manager</option>
+                            {managers.map((manager) => (
+                                <option key={manager.id} value={manager.id}>{manager.id}: {manager.firstName} {manager.lastName}</option>
+                            ))}
+                        </select>
+
+                        <label>Username</label>
+                        <input type="text" name="username" value={editFormData.username} onChange={handleEditChange} required={true}/>
+
+                        <label>Password</label>
+                        <input type="password" name="password" value={editFormData.password} onChange={handleEditChange} required={true}/>
+
+                        <button type="submit">Submit</button>
                     </form>
                 ) : (<p>Error</p>)
             }

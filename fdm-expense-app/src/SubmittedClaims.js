@@ -59,11 +59,11 @@ function SubmittedClaims({ids,colourMode, role, approvable}) {
                 setDropdownOpen(false);
             }
         }
-    
+
         if (dropdownOpen) {
             document.addEventListener("mousedown", handleClickOutside);
         }
-    
+
         return () => {
             document.removeEventListener("mousedown", handleClickOutside);
         };
@@ -83,7 +83,7 @@ function SubmittedClaims({ids,colourMode, role, approvable}) {
         status: "Manager Approved",
         currency: "£",
     };
-    
+
     claims[1] = {
         id: "2",
         vendor: "Office Depot",
@@ -96,7 +96,7 @@ function SubmittedClaims({ids,colourMode, role, approvable}) {
         status: "Pending",
         currency: "£",
     };
-    
+
     claims[2] = {
         id: "3",
         vendor: "Tech Conference Inc.",
@@ -256,7 +256,7 @@ function SubmittedClaims({ids,colourMode, role, approvable}) {
                                     <button onClick={() => rejectButtonHandler(index)}>Reject</button>
                                 )}
                             </div>
-                            )}
+                        )}
                         {selectedAction?.index === index && (
                             <div className="form-box">
                                 {selectedAction.action === "approve" ? (
