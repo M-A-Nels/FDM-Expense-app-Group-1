@@ -30,7 +30,7 @@ CREATE TABLE account (
 CREATE TABLE employee_account (
     id INT PRIMARY KEY AUTO_INCREMENT,
     account_id INT UNIQUE NOT NULL,
-    manager_id INT,
+    manager_id INT, -- seems useless,
     FOREIGN KEY (account_id) REFERENCES account(id) ON DELETE CASCADE,
     FOREIGN KEY (manager_id) REFERENCES manager_account(id) ON DELETE CASCADE,
 );

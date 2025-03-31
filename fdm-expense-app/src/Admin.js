@@ -22,6 +22,9 @@ function Admin({userData,setUserData,colourMode,navPage,setNavPage,page}) {
         username: "",
         password: "",
     })
+    const [deleteFormData, setDeleteFormData] = useState({
+        id: "",
+    })
 
     useEffect(() => {
         if (navPage === 1 && page === 1) {
@@ -44,6 +47,10 @@ function Admin({userData,setUserData,colourMode,navPage,setNavPage,page}) {
         setEditFormData({...editFormData, [e.target.name]: e.target.value});
     };
 
+    const handleDeleteChange = (e) => {
+        setDeleteFormData({...deleteFormData, [e.target.name]: e.target.value});
+    };
+
     const addUser = (e) => {
         e.preventDefault();
         axios.post("http://localhost:8000/api/addUser", addFormData)
@@ -58,9 +65,7 @@ function Admin({userData,setUserData,colourMode,navPage,setNavPage,page}) {
     }
 
     const getManagers = () => {
-        axios.get("http://localhost:8000/api/getManagers", {
-            id: editFormData.id,
-        })
+        axios.get("http://localhost:8000/api/getManagers")
             .then(response => setManagers(response.data))
             .catch(error => console.error(error));
     }
@@ -70,6 +75,17 @@ function Admin({userData,setUserData,colourMode,navPage,setNavPage,page}) {
         axios.post("http://localhost:8000/api/editUser", editFormData)
             .then(response => console.log(response.data))
             .catch(error => console.error(error));
+    }
+
+    const deleteUser = (e) => {
+        e.preventDefault();
+        if (window.confirm("Are you sure you want to delete this user?")) {
+            axios.delete("http://localhost:8000/api/deleteUser", {
+                id: deleteFormData.id,
+            })
+                .then(response => console.log(response.data))
+                .catch(error => console.error(error));
+        }
     }
 
     return (
@@ -87,18 +103,32 @@ function Admin({userData,setUserData,colourMode,navPage,setNavPage,page}) {
                         <input type="date" name="dob" value={addFormData.dob} onChange={handleAddChange} required={true}/>
 
                         <label>Country</label>
-                        <input type="text" name="country" value={addFormData.country} onChange={handleAddChange} required={true}/>
+                        <select name="country" value={addFormData.country} onChange={handleAddChange} required={true}>
+                            <option value="United-Kingdom">United Kingdom</option>
+                            <option value="Germany">Germany</option>
+                            <option value="United-States">United States</option>
+                            <option value="Canada">Canada</option>
+                            <option value="Switzerland">Switzerland</option>
+                            <option value="Poland">Poland</option>
+                            <option value="South-Africa">South Africa</option>
+                            <option value="Hong-Kong">Hong Kong</option>
+                            <option value="Singapore">Singapore</option>
+                            <option value="China">China</option>
+                            <option value="Australia">Australia</option>
+                            <option value="New-Zealand">New Zealand</option>
+                        </select>
 
-                        <label>Role</label>
+
+                        <label>Role:</label>
                         <select name="role" value={addFormData.role} onChange={handleAddChange} required={true}>
                             <option value="employee">Employee</option>
                             <option value="manager">Manager</option>
                             <option value="finance">Finance</option>
                         </select>
 
-                        <label>Manager</label>
-                        <select name="manager" value={addFormData.manager} onChange={handleAddChange} required={true}>
-                            <option value="">Select a Manager</option>
+                        <label>Manager:</label>
+                        <select name="manager" value={addFormData.manager} onChange={handleAddChange}>
+                            <option value="">None</option>
                             {managers.map((manager) => (
                                 <option key={manager.id} value={manager.id}>{manager.id}: {manager.firstName} {manager.lastName}</option>
                             ))}
@@ -124,7 +154,6 @@ function Admin({userData,setUserData,colourMode,navPage,setNavPage,page}) {
 
                         <label>Change Role to:</label>
                         <select name="role" value={editFormData.role} onChange={handleEditChange} required={true}>
-                            <option value="">Select a role</option>
                             <option value="finance">Finance Team</option>
                             <option value="manager">Manager</option>
                             <option value="employee">Employee</option>
@@ -139,12 +168,22 @@ function Admin({userData,setUserData,colourMode,navPage,setNavPage,page}) {
                         </select>
 
                         <label>Username</label>
-                        <input type="text" name="username" value={editFormData.username} onChange={handleEditChange} required={true}/>
+                        <input type="text" name="username" value={editFormData.username} onChange={handleEditChange}/>
 
                         <label>Password</label>
-                        <input type="password" name="password" value={editFormData.password} onChange={handleEditChange} required={true}/>
+                        <input type="password" name="password" value={editFormData.password} onChange={handleEditChange}/>
 
                         <button type="submit">Submit</button>
+                    </form>
+                ) : navPage === 2 ? (
+                    <form onSubmit={deleteUser}>
+                        <label>Choose User you want to delete:</label>
+                        <select name="id" value={deleteFormData.id} onChange={handleDeleteChange} required={true}>
+                            <option value="">Select a user</option>
+                            {users.map((user) => (
+                                <option key={user.id} value={user.id}>{user.id}: {user.firstName} {user.lastName}</option>
+                            ))}
+                        </select>
                     </form>
                 ) : (<p>Error</p>)
             }

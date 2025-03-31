@@ -78,6 +78,7 @@ function App() {
                             <>
                                 <li><button onClick={() => setNavPage(0)}>Add New User</button></li>
                                 <li><button onClick={() => setNavPage(1)}>Edit User Account</button></li>
+                                <li><button onClick={() => setNavPage(2)}>Delete User</button></li>
                             </>
                         ) : null}
                         <li><button onClick={Logout}>Logout</button></li>

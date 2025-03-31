@@ -417,7 +417,7 @@ def addFormData(request):
         
         #add employee under manager if needed
         if manager_id is not None:
-            cursor.execute("INSERT INTO employees_under_manager (manager_id, employee_id) VALUES (%s, %s)", (user_id, manager_id))
+            cursor.execute("INSERT INTO employees_under_manager (manager_id, employee_id) VALUES (%s, %s)", (manager_id,employee_account_id))
             
             
             
@@ -440,7 +440,7 @@ def addFormData(request):
     except Exception as e:
         return JsonResponse({'error': str(e)}, status=400)
     
-    
+
 def getUsers(request):
     # Connecting to MySQL
         db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
@@ -514,139 +514,101 @@ def getManagers(request):
 def editFormData(request):
     try:
         body_unicode = request.body.decode('utf-8')
-        user = json.loads(body_unicode)
-        #should have user_id, role, manager_id, username, password
-        
-        
-         # Connecting to MySQL
-        db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
+        data = json.loads(body_unicode)
+        user_id = data['id']
+        new_role = data['role']
+        new_manager = data['manager']
+        new_username = data['username']
+        new_password = data['password']
 
-        # the middle man that runs mysql commands
+        db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
         cursor = db.cursor()
-        
-        #get account_ids
-        cursor.execute("SELECT id, username, pass FROM account WHERE user_id = %s", (user['id']))
-        account_ids = cursor.fetchall()
-        for row in account_ids:
-            if row[1].endswith('_finance'):
-                finance_account_id = row[0]
-            else:
-                account_id = row[0]
-                old_username = row[1]
-                old_password = row[2]
-                
-        cursor.execute("SELECT id FROM employee_account WHERE account_id = %s", (account_id))
-        employee_account_id = cursor.fetchone()[0]
-        
-        #check if role has changed
-        cursor.execute("SELECT job_role FROM user WHERE id = %s", (user['id']))
-        old_role = cursor.fetchone()
-        if old_role[0] != user['role']:
-            
-            #update role
-            cursor.execute("UPDATE user SET job_role = %s WHERE id = %s", (user['role'], user['id']))
-            
-            #updating all tables
-            #upgrading account permissions
-            if old_role[0] == 'employee':
-                if user['role'] == 'manager':
-                    #create manager account
-                    cursor.execute("INSERT INTO manager_account (employee_id) VALUES (%s)", (employee_account_id))
-                    #no need to add to employee under manager table as no employees under yet
-                elif user['role'] == 'finance':
-                    #create finance login details
-                    finance_username = user['username'] + '_finance'
-                    #uses username and password from form
-                    cursor.execute("INSERT INTO account (username, pass, user_id) VALUES (%s, %s, %s)", (finance_username, user['password']),user['id'])
-                    #get account_id
-                    created_finance_account_id = cursor.lastrowid
-                    #insert into finance account
-                    cursor.execute("INSERT INTO finance_account (account_id) VALUES (%s)", (created_finance_account_id))
-            elif old_role[0] == 'manager':
-                #downgrading account permissions
-                if user['role'] == 'employee':
-                    #remove from manager_account
-                    cursor.execute("DELETE FROM manager_account WHERE employee_id = %s", (employee_account_id))
-                    #remove from employees under manager should be auto as on DELETE CASCADE
-                #upgrading account permissions
-                elif user['role'] == 'finance':
-                    #create finance login details
-                    finance_username = user['username'] + '_finance'
-                    #uses username and password from form
-                    cursor.execute("INSERT INTO account (username, pass, user_id) VALUES (%s, %s, %s)", (finance_username, user['password']),user['id'])
-                    #get account_id
-                    created_finance_account_id = cursor.lastrowid
-                    #insert into finance account
-                    cursor.execute("INSERT INTO finance_account (account_id) VALUES (%s)", (created_finance_account_id))
-            elif old_role[0] == 'finance':
-                #downgrading account permissions
-                #for either employee or manager should remove finance account
-                cursor.execute("DELETE FROM account WHERE id = %s", (finance_account_id))
-                #has on DELETE CASCADE so should remove from finance account table
-                
-                #would have employee account always
-                #Would I need to check if manager account exists?
-                if user['role'] == 'manager':
-                    #check if manager account exists
-                    cursor.execute("SELECT manager_account.id FROM manager_account WHERE employee_id = %s", (employee_account_id))
-                    
-                    manager_id = cursor.fetchone()
-                    if manager_id is None:
-                        #create manager account
-                        cursor.execute("INSERT INTO manager_account (employee_id) VALUES (%s)", (employee_account_id))
-                        
-                elif user['role'] == 'employee':
-                    #check if manager account exists
-                    cursor.execute("SELECT manager_account.id FROM manager_account WHERE employee_id = %s", (employee_account_id))
-                    manager_id = cursor.fetchone()
-                    if manager_id is not None:
-                        #delete manager account
-                        cursor.execute("DELETE FROM manager_account WHERE employee_id = %s", (employee_account_id))
-            
-                    
-        #check if manager has changed
-        cursor.execute("SELECT manager_id FROM employee_account WHERE id = %s", (employee_account_id))
-        old_manager = cursor.fetchone()
-        
-        #may need validation will check in tests
-        
-        if old_manager[0] != user['manager_id']:
-            #update manager
-            #get employee_account_id of user's employee account
-            #update manager there
-            cursor.execute("UPDATE employee_account SET manager_id = %s WHERE id = %s", (user['manager_id'], employee_account_id))
-            #update employees under manager table
-            #if old_manager is not None, remove from employees under manager table
-            if old_manager[0] is not None:
-                cursor.execute("DELETE FROM employees_under_manager WHERE manager_id = %s AND employee_id = %s", (old_manager[0], user['id']))
-            #if new manager is not None, add to employees under manager table
-            if user['manager_id'] != '':
-                cursor.execute("INSERT INTO employees_under_manager (manager_id, employee_id) VALUES (%s, %s)", (user['manager_id'], user['id']))
-        
-        
-        #check if username has changed
-        if old_username != user['username']:
-            #update username of default account
-            cursor.execute("UPDATE account SET username = %s WHERE id = %s", (user['username'], account_id))
-            #if user is finance should also update finance account
-            if user['role'] == 'finance':
-                finance_username = user['username'] + '_finance'
-                cursor.execute("UPDATE account SET username = %s WHERE id = %s", (finance_username, finance_account_id))
-                
-        #check if password has changed
-        if old_password != user['password']:
-            #update password
-            cursor.execute("UPDATE account SET pass = %s WHERE user_id = %s", (user['password'], user['id'])) #should update both employee and finance account
-        
-        
-        # Creating return message
-        message = 'User ' + user['id'] + ' has been updated'
-        
+
+        cursor.execute("SELECT job_role FROM user WHERE id = %s", (user_id,))
+        current_role = cursor.fetchone()[0]
+        if current_role != new_role:
+            if current_role == 'finance':
+                cursor.execute("""
+                    DELETE account FROM account
+                    JOIN finance_account ON account.id = finance_account.account_id
+                    JOIN user ON account.user_id = user.id 
+                    WHERE user.id = %s;
+                """, (user_id,))
+            elif current_role == 'manager':
+                cursor.execute("""
+                    DELETE manager_account FROM manager_account
+                    JOIN employee_account ON manager_account.employee_id = employee_account.id
+                    JOIN account ON employee_account.account_id = account.id
+                    WHERE account.user_id = %s
+                """, user_id)
+
+            if new_role == 'manager':
+                cursor.execute("""
+                    SELECT employee_account.id FROM employee_account
+                    JOIN account ON employee_account.account_id = account.id
+                    WHERE account.user_id = %s
+                """, (user_id,))
+                employee_id = cursor.fetchone()[0]
+                cursor.execute("INSERT INTO manager_account (employee_id) VALUES (%s)", employee_id)
+
+            elif new_role == 'finance':
+                finance_username = f"{new_username}_finance"
+                cursor.execute("INSERT INTO account (username, pass, user_id) VALUES (%s, %s, %s)",
+                               (finance_username, new_password, user_id))
+                new_account_id = cursor.lastrowid
+                cursor.execute("INSERT INTO finance_account (account_id) VALUES (%s)", (new_account_id,))
+
+            cursor.execute("UPDATE user SET job_role = %s WHERE id = %s", (new_role, user_id))
+
+        if new_username != "" and new_password != "":
+            cursor.execute("""
+                UPDATE account SET username = %s, pass = %s 
+                WHERE user_id = %s 
+                AND username NOT LIKE '%\\_finance' ESCAPE '\\'
+            """, (new_username, new_password, user_id))
+        elif new_username:
+            cursor.execute("""
+                UPDATE account SET username = %s 
+                WHERE user_id = %s 
+                AND username NOT LIKE '%\\_finance' ESCAPE '\\'
+            """, (new_username, user_id))
+        elif new_password:
+            cursor.execute("""
+                UPDATE account SET pass = %s 
+                WHERE user_id = %s 
+                AND username NOT LIKE '%\\_finance' ESCAPE '\\'
+            """, (new_password, user_id))
+
+        if new_manager != "":
+            cursor.execute("""
+                SELECT employee_account.id FROM employee_account
+                JOIN account ON employee_account.account_id = account.id
+                WHERE account.user_id = %s
+            """, (user_id,))
+            employee_id = cursor.fetchone()[0]
+
+            cursor.execute("""
+                SELECT manager_account.id FROM manager_account
+                JOIN employee_account ON manager_account.employee_id = employee_account.id
+                JOIN account ON employee_account.account_id = account.id
+                WHERE account.user_id = %s
+            """, (new_manager,))
+            new_manager_id = cursor.fetchone()[0]
+
+            cursor.execute("""
+                INSERT INTO employees_under_manager (manager_id, employee_id) 
+                VALUES (%s, %s)
+                ON DUPLICATE KEY UPDATE manager_id = VALUES(manager_id)
+            """, (new_manager_id, employee_id))
+
         db.commit()
-        db.close() # DO NOT FORGET THIS
-        return JsonResponse(message,safe=False)   # Safe = false is a must otherwise you cant send arrays (by default it accepts dictonary only)
+        db.close()
+        return JsonResponse({'status': 'success'})
     except Exception as e:
-        return JsonResponse({'error': str(e)}, status=400)
+        if 'db' in locals():
+            db.rollback()
+            db.close()
+        return JsonResponse({'error': str(e)}, status=500)
     
 #helper functions
 #def updateEmployeeRole(user_id, new_role):
@@ -851,7 +813,6 @@ def financeClaims(request):
 def sortClaimsFinance(request):
     if request.method == 'POST':
         try:
-            body_unicode
             body_unicode = request.body.decode('utf-8')
             body_data = json.loads(body_unicode)
             finance_id = body_data.get('financeId')

@@ -18,7 +18,7 @@ function UnsubmittedClaims({userData,colourMode,setNavPage,setClaimIdForEdit}) {
             id: userData.id,
         }).then((response) => {
             setUnsubmittedClaims(response.data);
-            setSortOption(e.target.innerText);
+            setSortOption(e.target.innerText); // vera was this you or me?
             setExpand(new Array(unsubmittedClaims.length).fill(false));
             setShowEvidence(null);
         }).catch((error) => {console.log(error)});
@@ -98,7 +98,7 @@ function UnsubmittedClaims({userData,colourMode,setNavPage,setClaimIdForEdit}) {
     };
 
     const getSortedClaims = (e) => {
-        axios.post("http://localhost:8000/api/sortClaims", {
+        axios.post("http://localhost:8000/api/sortUnsubmittedClaims", {
             id: userData.id,
             sort: e.target.value,
         }).then((response) => {
@@ -124,6 +124,13 @@ function UnsubmittedClaims({userData,colourMode,setNavPage,setClaimIdForEdit}) {
         setNavPage(2)
     }
 
+    const deleteButtonHandler = (claimId) => {
+        axios.post("http://localhost:8000/api/deleteUnsubmittedClaim", {
+            id: claimId,
+        }).then(() => {
+            getUnsubmittedClaims();
+        }).catch((error) => {console.log(error)});
+    }
 
     return (
         <>
@@ -166,6 +173,9 @@ function UnsubmittedClaims({userData,colourMode,setNavPage,setClaimIdForEdit}) {
                             <div className="actionButtons">
                                 <button className="edit" onClick={() => {editButtonHandler(claim.id)}}>
                                     Edit
+                                </button>
+                                <button className="delete" onClick={() => {deleteButtonHandler(claim.id)}}>
+                                    Delete
                                 </button>
                             </div>
                             {showEvidence === index && (

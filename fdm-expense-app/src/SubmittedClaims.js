@@ -41,7 +41,7 @@ function SubmittedClaims({ids,colourMode, role, approvable}) {
             link = "http://localhost:8000/api/sortClaimsFinance";
         }
         else {
-            link = "http://localhost:8000/api/sortClaims";
+            link = "http://localhost:8000/api/sortSubmittedClaims";
         }
         axios.post(link, {
             id: ids,
