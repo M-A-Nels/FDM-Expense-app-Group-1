@@ -30,9 +30,9 @@ CREATE TABLE account (
 CREATE TABLE employee_account (
     id INT PRIMARY KEY AUTO_INCREMENT,
     account_id INT UNIQUE NOT NULL,
-    manager_id INT, -- seems useless,
+    --manager_id INT,
     FOREIGN KEY (account_id) REFERENCES account(id) ON DELETE CASCADE,
-    FOREIGN KEY (manager_id) REFERENCES manager_account(id) ON DELETE CASCADE,
+    --FOREIGN KEY (manager_id) REFERENCES manager_account(id) ON DELETE SET NULL,
 );
 
 CREATE TABLE manager_account (
@@ -78,10 +78,12 @@ CREATE TABLE claim (
     FOREIGN KEY (user_id) REFERENCES user(id),
 );
 
+/*
 CREATE TABLE unsubmitted_claim (
     claim_id INT PRIMARY KEY NOT NULL,
     FOREIGN KEY (claim_id) REFERENCES claim(id) ON DELETE CASCADE
 );
+*/
 
 -- Table: submitted_claim
 -- Stores further information about claims which are submitted
@@ -89,7 +91,7 @@ CREATE TABLE unsubmitted_claim (
 CREATE TABLE submitted_claim (
     claim_id INT PRIMARY KEY NOT NULL,
     date_submitted TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    claim_status ENUM('manager_approved','finance_approved','rejected') NOT NULL,
+    claim_status ENUM('manager_approved','finance_approved','rejected','pending') NOT NULL DEFAULT 'pending',
     rejection_reason TEXT DEFAULT NULL,
     reimbursement_amount INT DEFAULT NULL,
     FOREIGN KEY (claim_id) REFERENCES claim(id) ON DELETE CASCADE

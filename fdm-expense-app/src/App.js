@@ -5,7 +5,7 @@ import { useState, useEffect, useRef } from "react";
 import Login from "./Login";
 import Admin from "./Admin";
 import Finance from "./Finance";
-import Employee from "./Employee";
+import EmployeeAndManager from "./EmployeeAndManager";
 
 function App() {
 
@@ -112,9 +112,7 @@ function App() {
                     ) : page === 2 ? (
                         <Finance userData={userData} colourMode={colourMode} />
                     ) : page === 3 ? (
-                        <Employee userData={userData} colourMode={colourMode} navPage={navPage} setNavPage={setNavPage} />
-                    ) : page === 4 ? (
-                        <Employee userData={userData} colourMode={colourMode} navPage={navPage} setNavPage={setNavPage} />
+                        <EmployeeAndManager userData={userData} colourMode={colourMode} navPage={navPage} setNavPage={setNavPage} />
                     ) : (
                         <div>
                             An Error has Occurred!

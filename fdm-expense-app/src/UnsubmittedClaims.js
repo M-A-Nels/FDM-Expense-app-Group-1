@@ -132,6 +132,14 @@ function UnsubmittedClaims({userData,colourMode,setNavPage,setClaimIdForEdit}) {
         }).catch((error) => {console.log(error)});
     }
 
+    const submitButtonHandler = (claimId) => {
+        axios.post("http://localhost:8000/api/submitClaim", {
+            id: claimId,
+        }).then(() => {
+            getUnsubmittedClaims();
+        }).catch((error) => {console.log(error)});
+    }
+
     return (
         <>
             <h2>Unsubmitted Claims:</h2>
@@ -171,6 +179,9 @@ function UnsubmittedClaims({userData,colourMode,setNavPage,setClaimIdForEdit}) {
                                 </div>
                             </div>
                             <div className="actionButtons">
+                                <button className="edit" onClick={() => {submitButtonHandler(claim.id)}}>
+                                    submit
+                                </button>
                                 <button className="edit" onClick={() => {editButtonHandler(claim.id)}}>
                                     Edit
                                 </button>

@@ -1,16 +1,13 @@
 from django.urls import path
-from .views import get_template     # Import the method from api/views.py
-from .views import addclaimData
-from .views import addFormData
-from .views import getUsers
-from .views import deleteUser
-from .views import login
-from .views import getManagers
-from .views import submitClaim
-from .views import deleteClaim
-from .views import getSubmittedClaims
-from .views import editFormData
-from .views import addClaimImages, financeClaims, sortClaimsFinance, managerApproved, financeApproved, getImage, getUnsubmittedClaims
+from django.conf import settings
+from django.conf.urls.static import static
+from .views import (
+    get_template, addclaimData, addFormData, getUsers, deleteUser, login,
+    getManagers, submitClaim, deleteClaim, getSubmittedClaims, editFormData,
+    addClaimImages, financeClaims, sortClaimsFinance, managerApproved,
+    financeApproved, getImage, getUnsubmittedClaims, getSingularUnsubmittedClaim,
+    sortUnsubmittedClaims, rejectClaim, sortSubmittedClaims
+)
 
 urlpatterns = [
     path('temp/', get_template), # now frontend can use Http://LocalHost/8000/temp to use the method
@@ -26,7 +23,7 @@ urlpatterns = [
     path('addClaimData/',addclaimData),
     path('addClaimImages/', addClaimImages),
     path('submitClaim/', submitClaim),
-    path('getUnsubmittedClaim/', ), # singular claim id
+    path('getUnsubmittedClaim/', getSingularUnsubmittedClaim), # singular claim id
 
     # login
     path('login/', login),
@@ -34,17 +31,17 @@ urlpatterns = [
     # Unsubmitted claims
     path('unsubmittedClaims/', getUnsubmittedClaims), # multiple cliam id
     path('deleteUnsubmittedClaim/',deleteClaim),
-    path('sortUnsubmittedClaims/', ),
+    path('sortUnsubmittedClaims/', sortUnsubmittedClaims),
 
     # common claims methods
     path('getImage/', getImage),
 
     # submitted claims
-    path('financeClaims/', financeClaims),
+    path('financeClaims/', financeClaims), ## needs fixing, needs to use claims_under_finance table
     path('submittedClaims/', getSubmittedClaims),
-    path('sortClaimsFinance/', sortClaimsFinance),
-    path('managerApproved/', managerApproved),
-    path('financeApproved/', financeApproved),
-    path('sortSubmittedClaims/', ),
-    path('rejectClaim/',),
+    path('sortClaimsFinance/', sortClaimsFinance), ## needs fixing, needs to use claims_under_finance table
+    path('managerApproved/', managerApproved), ## needs fixing, needs to changed status from submitted claims table and it needs to assign this to the finance department fairly (also has to be assigned to the same country's finance teams member)
+    path('financeApproved/', financeApproved), ## needs fixing, needs to match the new DB
+    path('sortSubmittedClaims/', sortSubmittedClaims),
+    path('rejectClaim/',rejectClaim),
 ]

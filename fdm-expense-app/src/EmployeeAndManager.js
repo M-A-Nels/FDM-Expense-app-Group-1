@@ -4,7 +4,7 @@ import UnsubmittedClaims from "./UnsubmittedClaims";
 import AddClaim from "./AddClaim";
 
 
-function Employee({userData,colourMode,navPage,setNavPage}) {
+function EmployeeAndManager({userData,colourMode,navPage,setNavPage}) {
 
     // userData.employees is a array of employee ids
     const [claimIdForEdit, setClaimIdForEdit] = useState(null);
@@ -17,9 +17,9 @@ function Employee({userData,colourMode,navPage,setNavPage}) {
                 ) : navPage === 1 ? (
                     <UnsubmittedClaims colourMode={colourMode} userData={userData} setNavPage={setNavPage} setClaimIdForEdit={setClaimIdForEdit}/>
                 ) : navPage === 2 ? (
-                    <AddClaim colourMode={colourMode} userData={userData} navPage={navPage} setNavPage={setNavPage} claimId={claimIdForEdit}/>
+                    <AddClaim colourMode={colourMode} userData={userData} navPage={navPage} setNavPage={setNavPage} claimId={claimIdForEdit} setClaimId={setClaimIdForEdit}/>
                 ) : navPage === 3 ? (
-                    <SubmittedClaims ids={userData.employees} colourMode={colourMode} role={userData.role} approvable={true}/>
+                    <SubmittedClaims ids={userData.employee_user_ids} colourMode={colourMode} role={userData.role} approvable={true}/>
                 ) : (
                     <p>Error</p>
                 )
@@ -28,4 +28,4 @@ function Employee({userData,colourMode,navPage,setNavPage}) {
     );
 }
 
-export default Employee;
+export default EmployeeAndManager;

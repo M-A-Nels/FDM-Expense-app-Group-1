@@ -43,7 +43,7 @@ function SubmittedClaims({ids,colourMode, role, approvable}) {
         else {
             link = "http://localhost:8000/api/sortSubmittedClaims";
         }
-        axios.post(link, {
+        axios.get(link, {
             id: ids,
             sort: e.target.value,
         }).then((response) => {
@@ -82,6 +82,7 @@ function SubmittedClaims({ids,colourMode, role, approvable}) {
         reimbursed: "0.00",
         status: "Manager Approved",
         currency: "£",
+        employee_name: "John Doe",
     };
 
     claims[1] = {
@@ -95,6 +96,7 @@ function SubmittedClaims({ids,colourMode, role, approvable}) {
         reimbursed: "0.00",
         status: "Pending",
         currency: "£",
+        employee_name: "John Doe",
     };
 
     claims[2] = {
@@ -108,6 +110,7 @@ function SubmittedClaims({ids,colourMode, role, approvable}) {
         reimbursed: "150.00",
         status: "Finance Approved",
         currency: "£",
+        employee_name: "John Doe",
     };
 
     // Test data end -------------------
@@ -115,7 +118,7 @@ function SubmittedClaims({ids,colourMode, role, approvable}) {
     const managerApproved = (claimId) => {
         console.log(`manager approve claim ${claimId}`);
         axios.post("http://localhost:8000/api/managerApproved", {
-            id: claimId
+            claimId: claimId
         }).then(() => {
             getSubmittedClaims("http://localhost:8000/api/submittedClaims");
         }).catch((error) => {console.log(error)});
@@ -157,7 +160,7 @@ function SubmittedClaims({ids,colourMode, role, approvable}) {
         let am = amountType === 'custom' ? customAmount : 'full';
 
         axios.post("http://localhost:8000/api/financeApproved", {
-            id: claimId,
+            claimId: claimId,
             amount: am,
         }).then(() => {
             getSubmittedClaims("http://localhost:8000/api/financeClaims");
@@ -169,7 +172,7 @@ function SubmittedClaims({ids,colourMode, role, approvable}) {
 
     const rejectClaim = (claimId, index) => {
         axios.post("http://localhost:8000/api/rejectClaim", {
-            id: claimId,
+            claimId: claimId,
             reason: rejectionReason
         }).then(() => {
             if (role === "finance") {
@@ -224,7 +227,7 @@ function SubmittedClaims({ids,colourMode, role, approvable}) {
                             <h3>{claim.title}</h3>
                             <p>{claim.vendor}</p>
                             <h3>{claim.type}</h3>
-                            <p>{claim.description}</p>
+                            <p>employee: {claim.employee_name}</p>
                         </div>
                         <div className="col-two">
                             <div>
@@ -293,8 +296,10 @@ function SubmittedClaims({ids,colourMode, role, approvable}) {
                         )}
                         {showEvidence === index && (
                             <div>
+                                <p>{claim.description}</p>
                                 <p>Evidence:</p>
                                 <img src={img} alt={`Evidence ${claim.id}`} />
+
                             </div>
                         )}
                     </div>

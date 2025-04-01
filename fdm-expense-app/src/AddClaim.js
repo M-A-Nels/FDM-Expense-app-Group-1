@@ -3,8 +3,15 @@ import axios from "axios";
 import {useEffect, useState} from "react";
 
 
-function AddClaim({userData,colourMode,navPage,setNavPage,claimId}) {
-    const [claims, setClaims] = useState([{}]);
+function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId}) {
+    const [claims, setClaims] = useState([{
+        vendor: "",
+        title: "",
+        type: "",
+        description: "",
+        amount: "",
+        currency: "",
+    }]);
     const [images, setImages] = useState({});
     const [savedClaimIds, setSavedClaimIds] = useState({});
 
@@ -14,6 +21,7 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId}) {
                 id: claimId
             }).then((response) => {
                 setClaims(response.data);
+                setClaimId(null);
             }).catch((error) => {console.log(error)});
         }
     }, []);
@@ -29,7 +37,6 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId}) {
             vendor: "",
             title: "",
             type: "",
-            date: new Date(Date.now()).toLocaleDateString('en-GB'),
             description: "",
             amount: "",
             currency: "",
@@ -43,8 +50,10 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId}) {
 
     // Here I am assuming the backend will send array of ids of the cliams submitted so send list of claims -> recieve claims id in order-> then send corresponding images
     const saveClaims = () => {
-        axios.post("http://localhost:8000/api/addClaimData", claims)
-            .then(response => {
+        axios.post("http://localhost:8000/api/addClaimData", {
+            user_id: userData.id,
+            claims: claims,
+        }).then(response => {
                 const claimIds = response.data;
                 setSavedClaimIds(claimIds);
                 return Promise.all(
@@ -52,8 +61,8 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId}) {
                         if (images[index]) {
                             const formData = new FormData();
 
-                            formData.append("image", images[index]);
-                            formData.append("id", id);
+                            formData.append("proof", images[index]);
+                            formData.append("claim_id", id);
 
                             return axios.post("http://localhost:8000/api/addClaimImages", formData, {
                                 headers: { "Content-Type": "multipart/form-data" }

@@ -1,9 +1,15 @@
+import os
+import time
+
 from django.shortcuts import render
 from django.http import JsonResponse
 import MySQLdb   # Pycharm shows that this is an error but it works fine.
 import json
 
 from django.views.decorators.csrf import csrf_exempt
+
+from backend.backend import settings
+
 
 # Create your views here.
 
@@ -53,9 +59,10 @@ def addclaimData(request):
             claim_type = claim.get('type', '').lower()
             description = claim.get('description', '')
             amount = claim.get('amount', '')
+            currency = claim.get('currency','')
 
             # Claim'id, claim_status, currency are auto-generated/default in database sql so we don't need to add them here
-            cursor.execute("INSERT INTO claim (user_id, title, claim_type, claim_desc, amount) VALUES (%s, %s, %s, %s, %s)", (user_id, title, vendor, claim_type, description, amount))
+            cursor.execute("INSERT INTO claim (user_id, title, claim_type, claim_desc, amount, currency) VALUES (%s, %s, %s, %s, %s, %s)", (user_id, title, vendor, claim_type, description, amount, currency))
             claim_ids.append(cursor.lastrowid)
 
         db.commit()
@@ -81,7 +88,7 @@ def getUnsubmittedClaims(request):
             # Fetch all unsubmitted claims for this user that are not already submitted (i.e. not in SubmittedClaim table)
             cursor.execute(
                 """
-                SELECT c.id, c.title, c.claim_type, c.claim_desc, c.amount, c.vendor
+                SELECT c.id, c.title, c.claim_type, c.claim_desc, c.amount, c.vendor, c.currency
                 FROM claim c
                 WHERE c.user_id = %s
                 AND NOT EXISTS (
@@ -101,7 +108,8 @@ def getUnsubmittedClaims(request):
                     'type': row[2],
                     'description': row[3],
                     'amount': row[4],
-                    'vendor': row[5]
+                    'vendor': row[5],
+                    'currency' : row[6],
                 }
                 claims_list.append(claim_data)
 
@@ -113,9 +121,51 @@ def getUnsubmittedClaims(request):
     else:
         return JsonResponse({'message': 'Only POST allowed'}, status=405)
 
+@csrf_exempt
+def getSingularUnsubmittedClaim(request):
+    if request.method == 'GET':
+        try:
+            claim_id = request.GET.get('claim_id')
+            if not claim_id:
+                return JsonResponse({'error': 'claim_id parameter is required'}, status=400)
+
+            db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="fdmdb")
+            cursor = db.cursor()
+
+            cursor.execute("""
+                SELECT c.vendor, c.title, c.type, c.description, c.amount, c.currency 
+                FROM claims c
+                WHERE c.id = %s 
+                AND NOT EXISTS (
+                    SELECT 1 FROM submitted_claim s WHERE s.claim_id = c.id);
+            """, (claim_id,))
+
+            claim_data = cursor.fetchone()
+            db.close()
+
+            if not claim_data:
+                return JsonResponse({'error': 'Claim not found or already submitted'}, status=404)
+
+            # Format the response to match your frontend structure
+            claim = {
+                "vendor": claim_data[0] or "",
+                "title": claim_data[1] or "",
+                "type": claim_data[2] or "",
+                "description": claim_data[3] or "",
+                "amount": str(claim_data[4]) if claim_data[4] is not None else "",
+                "currency": claim_data[5] or "",
+            }
+
+            # Return as a list with one claim to match your frontend pattern
+            return JsonResponse([claim], safe=False)
+
+        except Exception as e:
+            return JsonResponse({'error': str(e)}, status=500)
+
+    return JsonResponse({'message': 'Only GET allowed'}, status=405)
 
 def getSubmittedClaims(request):
-    if request.method == 'POST':
+    if request.method == 'GET':
         try:
             # Step 1: Parse user IDs from request
             body_unicode = request.body.decode('utf-8')
@@ -136,7 +186,7 @@ def getSubmittedClaims(request):
                 cursor.execute(
                     """
                     SELECT c.id, c.title, c.vendor, c.claim_type, c.claim_desc, c.amount, 
-                        s.reimbursement_amount, s.claim_status, s.rejection_reason
+                        s.reimbursement_amount, s.claim_status, s.rejection_reason, c.currency
                     FROM claim c
                     JOIN submitted_claim s ON s.claim_id = c.id
                     WHERE c.user_id = %s;
@@ -156,7 +206,8 @@ def getSubmittedClaims(request):
                         'amount': row[5],
                         'reimbursement_amount': row[6],
                         'claim_status': row[7],
-                        'rejection_reason': row[8]
+                        'rejection_reason': row[8],
+                        'currency': row[9]
                     }
                     claims_list.append(claim_data)
 
@@ -173,54 +224,50 @@ def getSubmittedClaims(request):
 def sortUnsubmittedClaims(request):
     if request.method == 'POST':
         try:
-            # Step 1: Parse user IDs and sort criteria from request
+            # Step 1: Parse user ID and sort criteria from request
             body_unicode = request.body.decode('utf-8')
             body_data = json.loads(body_unicode)
-            user_ids = body_data.get('id')  # expecting string or list
+            user_id = body_data.get('id')  # Now expecting only a string
             sort = body_data.get('sort')
 
-            # Ensure user_ids is always a list
-            if isinstance(user_ids, str):
-                user_ids = [user_ids]
+            # Validate it's a string
+            if not isinstance(user_id, str):
+                return JsonResponse({'error': 'User ID must be a string'}, status=400)
 
             # Step 2: Determine sort criteria
-            # For recent claims, sort by ID (auto-incrementing primary key) since higher ID means more recent claim
-            # For name, sort by title (alphabetical order)
-            # For type, sort by claim_type (alphabetical order)
             sort_column = 'id' if sort == 'Recent' else 'title' if sort == 'name' else 'claim_type' if sort == 'type' else None
             if sort_column is None:
                 return JsonResponse({'error': 'Invalid sort criteria'}, status=400)
 
-            # Step 3: Connect to DB and fetch sorted claims for all user IDs
+            # Step 3: Connect to DB and fetch sorted claims
             db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="fdmdb")
             cursor = db.cursor()
 
-            # F-strings is needed to allow variable column names in SQL query
-            claims_list = []
-            for user_id in user_ids:
-                query = f"""
-                    SELECT c.id, c.title, c.claim_type, c.claim_desc, c.amount, c.vendor
-                    FROM claim c
-                    WHERE c.user_id = %s
-                    AND NOT EXISTS (
-                        SELECT 1 FROM submitted_claim s WHERE s.claim_id = c.id
-                    )
-                    ORDER BY {sort_column};
-                """
-                cursor.execute(query, (user_id,))
-                claims = cursor.fetchall()
+            query = f"""
+                SELECT c.id, c.title, c.claim_type, c.claim_desc, c.amount, c.vendor, c.currency
+                FROM claim c
+                WHERE c.user_id = %s
+                AND NOT EXISTS (
+                    SELECT 1 FROM submitted_claim s WHERE s.claim_id = c.id
+                )
+                ORDER BY {sort_column};
+            """
+            cursor.execute(query, (user_id,))
+            claims = cursor.fetchall()
 
-                # Step 4: Format data as JSON
-                for row in claims:
-                    claim_data = {
-                        'id': row[0],
-                        'title': row[1],
-                        'type': row[2],
-                        'description': row[3],
-                        'amount': row[4],
-                        'vendor': row[5]
-                    }
-                    claims_list.append(claim_data)
+            # Step 4: Format data as JSON
+            claims_list = []
+            for row in claims:
+                claim_data = {
+                    'id': row[0],
+                    'title': row[1],
+                    'type': row[2],
+                    'description': row[3],
+                    'amount': row[4],
+                    'vendor': row[5],
+                    'currency': row[6],
+                }
+                claims_list.append(claim_data)
 
             db.close()
             return JsonResponse(claims_list, safe=False)
@@ -260,7 +307,7 @@ def sortSubmittedClaims(request):
             for user_id in user_ids:
                 query = f"""
                     SELECT c.id, c.title, c.vendor, c.claim_type, c.claim_desc, c.amount, 
-                    s.reimbursement_amount, s.claim_status, s.rejection_reason
+                    s.reimbursement_amount, s.claim_status, s.rejection_reason, c.currency
                     FROM claim c
                     JOIN submitted_claim s ON s.claim_id = c.id
                     WHERE c.user_id = %s
@@ -280,7 +327,8 @@ def sortSubmittedClaims(request):
                         'amount': row[5],
                         'reimbursement_amount': row[6],
                         'claim_status': row[7],
-                        'rejection_reason': row[8]
+                        'rejection_reason': row[8],
+                        'currency': row[9],
                     }
                     claims_list.append(claim_data)
 
@@ -345,7 +393,7 @@ def rejectClaim(request):
             # Step 1: Parse claim ID
             body_unicode = request.body.decode('utf-8')
             body_data = json.loads(body_unicode)
-            claim_id = body_data.get('id')
+            claim_id = body_data.get('claimId')
             rejection_reason = body_data.get('rejection_reason')
 
             # Step 2: Update claim status in DB
@@ -634,14 +682,14 @@ def login(request):
     if login_data['username'].endswith('_finance'):
         message = {'role': 'finance'}
     else:
-        cursor.execute("SELECT job_role FROM user WHERE id = %s", (user_id[0]))
-        role = cursor.fetchone()
-        if role[0] == 'manager':
+        cursor.execute("SELECT id, f_name, l_name, country, job_role FROM user WHERE id = %s", (user_id[0]))
+        user_data = cursor.fetchone()
+        if user_data[4] == 'manager':
             #returns list of employee ids under this manager
             employee_user_ids = getEmployeeUserIdsForManager(user_id[0])
-            message = {'role': role[0], 'employee_user_ids': employee_user_ids} #should return  manager   
+            message = {'id': user_data[0], 'f_name':user_data[1], 'l_name':user_data[2], 'country':user_data[3],'role': user_data[4], 'employee_user_ids': employee_user_ids} #should return  manager
         else:
-            message = {'role': role[0]} #should return employee 
+            message = {'id': user_data[0], 'f_name':user_data[1], 'l_name':user_data[2], 'country':user_data[3],'role': user_data[4]} #should return employee or finance
     
     db.close() # DO NOT FORGET THIS
     return JsonResponse(message,safe=False)   # Safe = false is a must otherwise you cant send arrays (by default it accepts dictonary only)
@@ -669,7 +717,8 @@ def getEmployeeUserIdsForManager(manager_user_id):
     cursor.execute("""
                    SELECT account.user_id FROM account 
                    JOIN employee_account ON account.id = employee_account.account_id
-                   WHERE employee_account.id IN (SELECT employee_id from employees_under_manager WHERE manager_id = %s,""" (manager_user_id))
+                   WHERE employee_account.id 
+                   IN (SELECT employee_id from employees_under_manager WHERE manager_id = %s,""",(manager_user_id))
 
     employee_user_ids = [row[0] for row in cursor.fetchall()]
     db.close()
@@ -695,7 +744,7 @@ def deleteUser(request):
     except Exception as e:
         db.close()
         return JsonResponse({'error': str(e)}, status=400)
-    
+
     db.close() # DO NOT FORGET THIS
     return JsonResponse('User has been deleted',safe=False)   # Safe = false is a must otherwise you cant send arrays (by default it accepts dictonary only)
     
@@ -745,23 +794,38 @@ def deleteAccount(request):
 def addClaimImages(request):
     if request.method == 'POST':
         try:
-            body_unicode = request.body.decode('utf-8')
-            body_data = json.loads(body_unicode)
-            claim_id = body_data.get('claimId')
-            proof_url = body_data.get('proofUrl')  # URL pointing to the proof (image)
+            # getting the image and the id of the claim it belongs to
+            proof_file = request.FILES.get('proof')
+            claim_id = request.POST.get('claim_id')
+
+            if not proof_file or not claim_id:
+                return JsonResponse({'error': 'Missing proof file or claim ID'}, status=400)
+
+            file_ext = os.path.splitext(proof_file.name)[1]
+            filename = f"proof_{claim_id}_{int(time.time())}{file_ext}"
+
+            filepath = os.path.join('proofs', filename)
+            full_path = os.path.join(settings.MEDIA_ROOT, filepath)
+
+            os.makedirs(os.path.dirname(full_path), exist_ok=True)
+
+            with open(full_path, 'wb+') as destination:
+                for chunk in proof_file.chunks():
+                    destination.write(chunk)
 
             db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
             cursor = db.cursor()
-
-            cursor.execute("INSERT INTO proof (claim_id, proof_url) VALUES (%s, %s)", (claim_id, proof_url))
+            cursor.execute(
+                "INSERT INTO proof (claim_id, proof_url) VALUES (%s, %s)",
+                (claim_id, filepath)
+            )
             db.commit()
             db.close()
 
             return JsonResponse({'message': 'Proof added successfully'}, status=200)
         except Exception as e:
-            return JsonResponse({'error': str(e)}, status=400)
-    else:
-        return JsonResponse({'message': 'Only POST allowed'}, status=405)
+            return JsonResponse({'error': str(e)}, status=500)
+    return JsonResponse({'message': 'Only POST allowed'}, status=405)
 
 
 @csrf_exempt
@@ -770,7 +834,7 @@ def financeClaims(request):
         try:
             body_unicode = request.body.decode('utf-8')
             body_data = json.loads(body_unicode)
-            finance_id = body_data.get('financeId')
+            finance_id = body_data.get('id')
 
             db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
             cursor = db.cursor()
@@ -815,8 +879,8 @@ def sortClaimsFinance(request):
         try:
             body_unicode = request.body.decode('utf-8')
             body_data = json.loads(body_unicode)
-            finance_id = body_data.get('financeId')
-            sort_type = body_data.get('sortType')
+            finance_id = body_data.get('id')
+            sort_type = body_data.get('sort')
 
             sort_criteria = 'id' if sort_type == 'Recent' else 'title' if sort_type == 'name' else 'claim_type' if sort_type == 'type' else None
             if sort_criteria is None:
@@ -914,25 +978,42 @@ def financeApproved(request):
 
 @csrf_exempt
 def getImage(request):
-    if request.method == 'POST':
+    if request.method == 'GET':
         try:
-            body_unicode = request.body.decode('utf-8')
-            body_data = json.loads(body_unicode)
-            claim_id = body_data.get('claimId')
+            # GET requests don't have a body - use request.GET instead
+            claim_id = request.GET.get('claimId')
+            if not claim_id:
+                return JsonResponse([{'error': 'Missing claimId parameter'}], safe=False, status=400)
 
-            db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
+            db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="fdmdb")
             cursor = db.cursor()
 
             cursor.execute("SELECT proof_url FROM proof WHERE claim_id = %s", (claim_id,))
-            image = cursor.fetchone()
+            data = cursor.fetchall()
+
+            image_links = []
+
+            if data:
+                image_url = os.path.join(settings.MEDIA_URL, data[0][0])
+                full_url = request.build_absolute_uri(image_url)
+
+                image_links.append({
+                    'image_url': full_url,
+                    'claim_id': claim_id
+                })
+            else:
+                image_links.append({
+                    'error': 'Image not found',
+                    'claim_id': claim_id
+                })
 
             db.close()
+            return JsonResponse(image_links, safe=False)
 
-            if image:
-                return JsonResponse({'image': image[0]}, status=200)
-            else:
-                return JsonResponse({'error': 'Image not found'}, status=404)
         except Exception as e:
-            return JsonResponse({'error': str(e)}, status=400)
+            return JsonResponse([{
+                'error': f"Server error: {str(e)}",
+            }], safe=False, status=500)
+
     else:
-        return JsonResponse({'message': 'Only POST allowed'}, status=405)
+        return JsonResponse([{'error': 'Only GET requests allowed'}], safe=False, status=405)
