@@ -54,6 +54,20 @@ function SubmittedClaims({ids,colourMode, role, approvable}) {
     }
 
     useEffect(() => {
+        const fetchClaims = async () => {
+            if (role === 'finance') {
+                const claims = await fetchFinanceClaims(ids);
+                setClaims(claims);
+            } else {
+                getSubmittedClaims("http://localhost:8000/api/submittedClaims");
+            }
+        };
+    
+        fetchClaims();
+    }, []);
+
+
+    useEffect(() => {
         function handleClickOutside(event) {
             if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
                 setDropdownOpen(false);
@@ -115,14 +129,17 @@ function SubmittedClaims({ids,colourMode, role, approvable}) {
 
     // Test data end -------------------
 
-    const managerApproved = (claimId) => {
-        console.log(`manager approve claim ${claimId}`);
-        axios.post("http://localhost:8000/api/managerApproved", {
-            claimId: claimId
-        }).then(() => {
+    const managerApproved = async (claimId) => {
+        try {
+            await axios.post("http://localhost:8000/api/managerApproved", {
+                claimId: claimId
+            });
+            console.log(`Manager approved claim ${claimId}`);
             getSubmittedClaims("http://localhost:8000/api/submittedClaims");
-        }).catch((error) => {console.log(error)});
-    }
+        } catch (error) {
+            console.error("Error approving claim by manager:", error);
+        }
+    };
 
     const displayEvidence = async (index, claimId) => {
         if (selectedAction && selectedAction.index !== index){
@@ -143,32 +160,73 @@ function SubmittedClaims({ids,colourMode, role, approvable}) {
         }
     };
 
+    // const addClaimImages = async (claimId, proofFile) => {
+    //     try {
+    //         const formData = new FormData();
+    //         formData.append("claim_id", claimId);
+    //         formData.append("proof", proofFile);
+    
+    //         const response = await axios.post("http://localhost:8000/api/addClaimImages", formData, {
+    //             headers: { "Content-Type": "multipart/form-data" },
+    //         });
+    
+    //         console.log("Image uploaded successfully:", response.data.message);
+    //     } catch (error) {
+    //         console.error("Error uploading image:", error.response?.data || error.message);
+    //     }
+    // };
+
+    const fetchFinanceClaims = async (financeId) => {
+        try {
+            const response = await axios.post("http://localhost:8000/api/financeClaims", { financeId });
+            console.log("Finance Claims:", response.data);
+            return response.data; // Return the claims list
+        } catch (error) {
+            console.error("Error fetching finance claims:", error.response?.data || error.message);
+            return [];
+        }
+    };
+
+    const sortFinanceClaims = async (financeId, sortType) => {
+        try {
+            const response = await axios.post("http://localhost:8000/api/sortClaimsFinance", { financeId, sortType });
+            console.log("Sorted Claims:", response.data);
+            return response.data; // Return the sorted claims list
+        } catch (error) {
+            console.error("Error sorting finance claims:", error.response?.data || error.message);
+            return [];
+        }
+    };
+
     const getImage = async (claimId) => {
         try {
             const response = await axios.get("http://localhost:8000/api/getImage", {
                 responseType: "blob",
-                params: { id: claimId }
+                params: { claimIdid: claimId }
             });
-            return URL.createObjectURL(response.data);
+            return response.data.image_url;
         } catch (error) {
             console.error("Error fetching image:", error);
             return null;
         }
     };
 
-    const financeApproved = (claimId, index) => {
+    const financeApproved = async (claimId, index) => {
         let am = amountType === 'custom' ? customAmount : 'full';
-
-        axios.post("http://localhost:8000/api/financeApproved", {
-            claimId: claimId,
-            amount: am,
-        }).then(() => {
+    
+        try {
+            await axios.post("http://localhost:8000/api/financeApproved", {
+                claimId: claimId,
+                amount: am,
+            });
+            console.log(`Finance approved claim ${claimId} with amount: ${am}`);
             getSubmittedClaims("http://localhost:8000/api/financeClaims");
-        }).catch((error) => {console.log(error)});
-
-        console.log(`finance approve claim ${claimId} with amount: ${am}`);
-        setSelectedAction(null);
-    }
+        } catch (error) {
+            console.error("Error approving claim by finance:", error);
+        } finally {
+            setSelectedAction(null);
+        }
+    };
 
     const rejectClaim = (claimId, index) => {
         axios.post("http://localhost:8000/api/rejectClaim", {
@@ -202,6 +260,19 @@ function SubmittedClaims({ids,colourMode, role, approvable}) {
         setSelectedAction({index, action: "reject"});
     };
 
+    // const handleFileUpload = (claimId, file) => {
+    //     addClaimImages(claimId, file);
+    // };
+
+    const handleSortClaims = async (e) => {
+        if (role === 'finance') {
+            const sortedClaims = await sortFinanceClaims(ids, e.target.value);
+            setClaims(sortedClaims);
+        } else {
+            getSortedClaims(e);
+        }
+    };
+
     return (
         <>
             <h2>Submitted Claims</h2>
@@ -214,9 +285,9 @@ function SubmittedClaims({ids,colourMode, role, approvable}) {
                 </button>
                 {dropdownOpen && (
                     <ul className="sort-dropdown-menu">
-                        <li onClick={(e) => getSortedClaims(e, "recent")}>Recent</li>
-                        <li onClick={(e) => getSortedClaims(e, "name")}>Name</li>
-                        <li onClick={(e) => getSortedClaims(e, "type")}>Type</li>
+                        <li onClick={(e) => handleSortClaims(e, "recent")}>Recent</li>
+                        <li onClick={(e) => handleSortClaims(e, "name")}>Name</li>
+                        <li onClick={(e) => handleSortClaims(e, "type")}>Type</li>
                     </ul>
                 )}
             </div>
