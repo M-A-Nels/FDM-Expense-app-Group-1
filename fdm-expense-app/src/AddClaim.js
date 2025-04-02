@@ -51,7 +51,7 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId}) {
     // Here I am assuming the backend will send array of ids of the cliams submitted so send list of claims -> recieve claims id in order-> then send corresponding images
     const saveClaims = () => {
         axios.post("http://localhost:8000/api/addClaimData", {
-            user_id: userData.id,
+            user_id: userData.current.id,
             claims: claims,
         }).then(response => {
                 const claimIds = response.data;

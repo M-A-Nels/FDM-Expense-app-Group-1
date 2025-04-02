@@ -8,12 +8,13 @@ import json
 
 from django.views.decorators.csrf import csrf_exempt
 
-from backend.backend import settings
+from backend import settings
 
 
 # Create your views here.
 
 #  everytime you make a new method please add the path to api/urls.py (this gives the frontend a path to use the method)
+@csrf_exempt
 def get_template(request):
     # Connecting to MySQL
     db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="fdmdb")
@@ -39,7 +40,7 @@ def get_template(request):
     db.close() # DO NOT FORGET THIS
     return JsonResponse(modified_data,safe=False)   # Safe = false is a must otherwise you cant send arrays (by default it accepts dictonary only)
 
-
+@csrf_exempt
 def addclaimData(request):
     if request.method == 'POST':
         # Connecting to MySQL
@@ -71,8 +72,8 @@ def addclaimData(request):
         return JsonResponse(claim_ids, safe=False)
     else:  
         return JsonResponse({'error': 'Invalid request method'}, status=400)
-    
 
+@csrf_exempt
 def getUnsubmittedClaims(request):
     if request.method == 'POST':
         try:
@@ -164,6 +165,7 @@ def getSingularUnsubmittedClaim(request):
 
     return JsonResponse({'message': 'Only GET allowed'}, status=405)
 
+@csrf_exempt
 def getSubmittedClaims(request):
     if request.method == 'GET':
         try:
@@ -220,7 +222,7 @@ def getSubmittedClaims(request):
     else:
         return JsonResponse({'message': 'Only POST allowed'}, status=405)
 
-
+@csrf_exempt
 def sortUnsubmittedClaims(request):
     if request.method == 'POST':
         try:
@@ -276,8 +278,8 @@ def sortUnsubmittedClaims(request):
             return JsonResponse({'error': str(e)}, status=400)
     else:
         return JsonResponse({'message': 'Only POST allowed'}, status=405)
-    
 
+@csrf_exempt
 def sortSubmittedClaims(request): 
     if request.method == 'POST':
         try:
@@ -339,9 +341,9 @@ def sortSubmittedClaims(request):
             return JsonResponse({'error': str(e)}, status=400)
     else:
         return JsonResponse({'message': 'Only POST allowed'}, status=405)
-    
 
 
+@csrf_exempt
 def deleteClaim(request):
     if request.method == 'POST':
         try:
@@ -362,6 +364,7 @@ def deleteClaim(request):
         except Exception as e:
             return JsonResponse({'error': str(e)}, status=400)
 
+@csrf_exempt
 def submitClaim(request):
     if request.method == 'POST':
         try:
@@ -384,9 +387,9 @@ def submitClaim(request):
             return JsonResponse({'error': str(e)}, status=400)
     else:
         return JsonResponse({'message': 'Only POST allowed'}, status=405)
-    
 
 
+@csrf_exempt
 def rejectClaim(request):
     if request.method == 'POST':
         try:
@@ -421,81 +424,82 @@ def rejectClaim(request):
 # System Admins views
 @csrf_exempt #for debugging purposes
 def addFormData(request):
-    try:
-        body_unicode = request.body.decode('utf-8')
-        user = json.loads(body_unicode)
-        
-         # Connecting to MySQL
-        db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
+    if request.method == 'POST':
+        try:
+            body_unicode = request.body.decode('utf-8')
+            user = json.loads(body_unicode)
 
-        # the middle man that runs mysql commands
-        cursor = db.cursor()
-        
-        # inserts into table user 
-        # #country should be separate table like role to match design
-        cursor.execute("INSERT INTO user (f_name, l_name, country, dob, job_role) VALUES (%s, %s, %s, %s, %s)", (user['firstName'], user['lastName']), user['country'], user['dob'], user['role'])
-        
-        # get the last row id from the user table to preserve created user_id
-        user_id = cursor.lastrowid
-        
-        # inserts into account table
-        # no dob or country in database tables so left out for now but in form
-        cursor.execute("INSERT INTO account (username, pass, user_id) VALUES (%s, %s, %s)", (user['username'], user['password']),user_id)
-        #get account_id
-        account_id = cursor.lastrowid
-        
-        #finance account should have different login details
-        if user['role'] == 'finance':
-            finance_username = user['username'] + '_finance'
-            cursor.execute("INSERT INTO account (username, pass, user_id) VALUES (%s, %s, %s)", (finance_username, user['password']),user_id)
-            finance_account_id = cursor.lastrowid
-        
-        
-        
-        #validation on manager
-        if user['manager'] == '':
-            manager_id = None
-        else:
-            manager_id = user['manager']
-            
-            
-        #for all create employee accounts
-        cursor.execute("INSERT INTO employee_account (account_id, manger_id) VALUES (%s, %s)", (account_id, manager_id))
-        employee_account_id = cursor.lastrowid
-        
-        #add employee under manager if needed
-        if manager_id is not None:
-            cursor.execute("INSERT INTO employees_under_manager (manager_id, employee_id) VALUES (%s, %s)", (manager_id,employee_account_id))
-            
-            
-            
-        #will need way to distinguish finance managers from regular managers/ currently no finance can be manager
-        #add manager account
-        if user['role'] == 'manager':
-            cursor.execute("INSERT INTO manager_account (employee_id) VALUES (%s)", (employee_account_id))
-            
-        if user['role'] == 'finance':
-            cursor.execute("INSERT INTO finance_account (account_id) VALUES (%s)", (finance_account_id))
-        
-    
-    
-        # Creating return message
-        message = 'User ' + user['firstName'] + ' ' + user['lastName'] + ' has been added to the system. as a ' + user['role']
-        
-        db.commit()
-        db.close() # DO NOT FORGET THIS
-        return JsonResponse(message,safe=False)   # Safe = false is a must otherwise you cant send arrays (by default it accepts dictonary only)
-    except Exception as e:
-        return JsonResponse({'error': str(e)}, status=400)
-    
+             # Connecting to MySQL
+            db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
 
+            # the middle man that runs mysql commands
+            cursor = db.cursor()
+
+            # inserts into table user
+            # #country should be separate table like role to match design
+            cursor.execute("INSERT INTO user (f_name, l_name, country, dob, job_role) VALUES (%s, %s, %s, %s, %s)", (user['firstName'], user['lastName'], user['country'], user['dob'], user['role']))
+
+            # get the last row id from the user table to preserve created user_id
+            user_id = cursor.lastrowid
+
+            # inserts into account table
+            # no dob or country in database tables so left out for now but in form
+            cursor.execute("INSERT INTO account (username, pass, user_id) VALUES (%s, %s, %s)", (user['username'], user['password'],user_id))
+            #get account_id
+            account_id = cursor.lastrowid
+
+            #finance account should have different login details
+            if user['role'] == 'finance':
+                finance_username = user['username'] + '_finance'
+                cursor.execute("INSERT INTO account (username, pass, user_id) VALUES (%s, %s, %s)", (finance_username, user['password'],user_id))
+                finance_account_id = cursor.lastrowid
+
+            #validation on manager
+            if user['manager'] == '':
+                manager_id = None
+            else:
+                manager_id = user['manager']
+
+
+            #for all create employee accounts
+            cursor.execute("INSERT INTO employee_account (account_id) VALUES (%s)", (account_id,))
+            employee_account_id = cursor.lastrowid
+
+            #add employee under manager if needed
+            if manager_id is not None:
+                cursor.execute("INSERT INTO employees_under_manager (manager_id, employee_id) VALUES (%s, %s)", (manager_id,employee_account_id))
+
+
+
+            #will need way to distinguish finance managers from regular managers/ currently no finance can be manager
+            #add manager account
+            if user['role'] == 'manager':
+                cursor.execute("INSERT INTO manager_account (employee_id) VALUES (%s)", (employee_account_id,))
+
+            if user['role'] == 'finance':
+                cursor.execute("INSERT INTO finance_account (account_id) VALUES (%s)", (finance_account_id,))
+
+
+
+            # Creating return message
+            message = 'User ' + user['firstName'] + ' ' + user['lastName'] + ' has been added to the system. as a ' + user['role']
+
+            db.commit()
+            db.close() # DO NOT FORGET THIS
+            return JsonResponse(message,safe=False)   # Safe = false is a must otherwise you cant send arrays (by default it accepts dictonary only)
+        except Exception as e:
+            return JsonResponse({'error': str(e)}, status=400)
+    else:
+        return JsonResponse({'message': 'Only POST allowed'}, status=405)
+
+@csrf_exempt
 def getUsers(request):
     # Connecting to MySQL
         db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
         cursor = db.cursor()
 
         # command that we want to execute
-        cursor.execute("SELECT id, f_name, l_name FROM user")
+        cursor.execute("SELECT id, f_name, l_name FROM user WHERE f_name != 'system'")
 
         # data from the table. it should be like a 2D array: data[rows][cols]
         data = cursor.fetchall()
@@ -518,8 +522,8 @@ def getUsers(request):
         
         db.close() # DO NOT FORGET THIS
         return JsonResponse(users_list, safe=False)   # Safe = false is a must otherwise you cant send arrays (by default it accepts dictonary only)
-        
- 
+
+@csrf_exempt
 def getManagers(request):
     
         body_unicode = request.body.decode('utf-8')
@@ -588,7 +592,7 @@ def editFormData(request):
                     JOIN employee_account ON manager_account.employee_id = employee_account.id
                     JOIN account ON employee_account.account_id = account.id
                     WHERE account.user_id = %s
-                """, user_id)
+                """, (user_id,))
 
             if new_role == 'manager':
                 cursor.execute("""
@@ -597,7 +601,7 @@ def editFormData(request):
                     WHERE account.user_id = %s
                 """, (user_id,))
                 employee_id = cursor.fetchone()[0]
-                cursor.execute("INSERT INTO manager_account (employee_id) VALUES (%s)", employee_id)
+                cursor.execute("INSERT INTO manager_account (employee_id) VALUES (%s)", (employee_id,))
 
             elif new_role == 'finance':
                 finance_username = f"{new_username}_finance"
@@ -660,43 +664,46 @@ def editFormData(request):
     
 #helper functions
 #def updateEmployeeRole(user_id, new_role):
-    
-    
-    
+
+
+@csrf_exempt
 def login(request):
-    body_unicode = request.body.decode('utf-8')
-    login_data = json.loads(body_unicode) #username and password
-            
-    # Connecting to MySQL
-    db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
-    cursor = db.cursor()
-    
-    #check if username and password match an account
-    cursor.execute("SELECT user_id FROM account WHERE username = %s AND pass = %s", (login_data['username'], login_data['password']))
-    user_id = cursor.fetchone()
-    if user_id is None:
-        db.close()
-        return JsonResponse({'role': 'Invalid'}, status=400)
-    
-    #get role of user #first check if finance
-    if login_data['username'].endswith('_finance'):
-        message = {'role': 'finance'}
-    else:
-        cursor.execute("SELECT id, f_name, l_name, country, job_role FROM user WHERE id = %s", (user_id[0]))
-        user_data = cursor.fetchone()
-        if user_data[4] == 'manager':
-            #returns list of employee ids under this manager
-            employee_user_ids = getEmployeeUserIdsForManager(user_id[0])
-            message = {'id': user_data[0], 'f_name':user_data[1], 'l_name':user_data[2], 'country':user_data[3],'role': user_data[4], 'employee_user_ids': employee_user_ids} #should return  manager
+    if request.method == "POST":
+        body_unicode = request.body.decode('utf-8')
+        login_data = json.loads(body_unicode) #username and password
+
+        # Connecting to MySQL
+        db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
+        cursor = db.cursor()
+
+        #check if username and password match an account
+        cursor.execute("SELECT user_id FROM account WHERE username = %s AND pass = %s", (login_data['username'], login_data['password']))
+        user_id = cursor.fetchone()
+        if user_id is None:
+            db.close()
+            return JsonResponse({'role': 'Invalid'}, status=400)
+
+        #get role of user #first check if finance
+        if login_data['username'].endswith('_finance'):
+            message = {'role': 'finance'}
         else:
-            message = {'id': user_data[0], 'f_name':user_data[1], 'l_name':user_data[2], 'country':user_data[3],'role': user_data[4]} #should return employee or finance
-    
-    db.close() # DO NOT FORGET THIS
-    return JsonResponse(message,safe=False)   # Safe = false is a must otherwise you cant send arrays (by default it accepts dictonary only)
+            cursor.execute("SELECT id, f_name, l_name, country, job_role FROM user WHERE id = %s", (user_id[0],))
+            user_data = cursor.fetchone()
+            if user_data[4] == 'manager':
+                #returns list of employee ids under this manager
+                employee_user_ids = getEmployeeUserIdsForManager(user_id[0])
+                message = {'id': user_data[0], 'f_name':user_data[1], 'l_name':user_data[2], 'country':user_data[3],'role': user_data[4], 'employee_user_ids': employee_user_ids} #should return  manager
+            else:
+                message = {'id': user_data[0], 'f_name':user_data[1], 'l_name':user_data[2], 'country':user_data[3],'role': user_data[4]} #should return employee or finance
+
+        db.close() # DO NOT FORGET THIS
+        return JsonResponse(message,safe=False)   # Safe = false is a must otherwise you cant send arrays (by default it accepts dictonary only)
+    else:
+        return JsonResponse([{'error': 'Only POST requests allowed'}], safe=False, status=405)
   
             
 # Part of System Admins views - Needed to get employees user ids under manager
-
+@csrf_exempt
 def getEmployeeUserIdsForManager(manager_user_id):
     db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
     cursor = db.cursor()
@@ -725,19 +732,19 @@ def getEmployeeUserIdsForManager(manager_user_id):
 
     return employee_user_ids
 
-   
-
-  
-    
+@csrf_exempt
 def deleteUser(request):
     #request should hold user id
      # Connecting to MySQL
+    body_unicode = request.body.decode('utf-8')
+    data = json.loads(body_unicode)
+    user_id = data['id']
     db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
     cursor = db.cursor()
     
     #delete user from user table
     try:
-        cursor.execute("DELETE FROM user WHERE user_id = %s", (request['id']))
+        cursor.execute("DELETE FROM user WHERE id = %s", (user_id,))
         #will test where it deletes from other tables for now just from user
         #but should delete from other tables as well
         db.commit()
@@ -747,8 +754,8 @@ def deleteUser(request):
 
     db.close() # DO NOT FORGET THIS
     return JsonResponse('User has been deleted',safe=False)   # Safe = false is a must otherwise you cant send arrays (by default it accepts dictonary only)
-    
-    
+
+@csrf_exempt
 def deleteAccount(request):
     #request should hold account id and user id
      # Connecting to MySQL

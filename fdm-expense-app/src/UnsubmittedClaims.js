@@ -15,7 +15,7 @@ function UnsubmittedClaims({userData,colourMode,setNavPage,setClaimIdForEdit}) {
 
     const getUnsubmittedClaims = (e) => {
         axios.post("http://localhost:8000/api/unsubmittedClaims", {
-            id: userData.id,
+            id: userData.current.id,
         }).then((response) => {
             setUnsubmittedClaims(response.data);
             setSortOption(e.target.innerText); // vera was this you or me?
@@ -99,7 +99,7 @@ function UnsubmittedClaims({userData,colourMode,setNavPage,setClaimIdForEdit}) {
 
     const getSortedClaims = (e) => {
         axios.post("http://localhost:8000/api/sortUnsubmittedClaims", {
-            id: userData.id,
+            id: userData.current.id,
             sort: e.target.value,
         }).then((response) => {
             setUnsubmittedClaims(response.data);

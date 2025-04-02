@@ -8,7 +8,7 @@ const BASE_URL = "http://localhost:8000/api";
 function Finance({userData,colourMode}) {
     return (
         <>
-            <SubmittedClaims ids={userData.id} colourMode={colourMode} userData={userData} role={userData.role} approvable={true}/>
+            <SubmittedClaims ids={userData.current.id} colourMode={colourMode} userData={userData} role={userData.current.role} approvable={true}/>
         </>
     );
 }

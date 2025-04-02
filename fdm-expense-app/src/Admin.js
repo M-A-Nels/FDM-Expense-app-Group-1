@@ -3,14 +3,14 @@ import axios from "axios";
 import {useEffect, useState} from "react";
 
 
-function Admin({userData,setUserData,colourMode,navPage,setNavPage,page}) {
+function Admin({userData,colourMode,navPage,setNavPage,page}) {
 
     const [addFormData, setAddFormData] = useState({
         firstName: "",
         lastName: "",
         dob: "",
-        country: "",
-        role: "",
+        country: "United-Kingdom",
+        role: "employee",
         manager: "",
         username: "",
         password: "",
@@ -31,8 +31,8 @@ function Admin({userData,setUserData,colourMode,navPage,setNavPage,page}) {
             getUsers();
             getManagers();
         }
-        if (navPage === 1 && page === 1) {
-            getManagers();
+        if (navPage === 2 && page === 1) {
+            getUsers();
         }
     }, [navPage,page]);
 
@@ -40,6 +40,7 @@ function Admin({userData,setUserData,colourMode,navPage,setNavPage,page}) {
     const [managers, setManagers] = useState([]);
 
     const handleAddChange = (e) => {
+        console.log('Name:', e.target.name, 'Value:', e.target.value);
         setAddFormData({...addFormData, [e.target.name]: e.target.value});
     };
 
@@ -53,26 +54,26 @@ function Admin({userData,setUserData,colourMode,navPage,setNavPage,page}) {
 
     const addUser = (e) => {
         e.preventDefault();
-        axios.post("http://localhost:8000/api/addUser", addFormData)
+        axios.post("http://127.0.0.1:8000/api/addUser/", addFormData)
             .then(response => console.log(response.data))
             .catch(error => console.error(error));
     };
 
     const getUsers = () => {
-        axios.get("http://localhost:8000/api/getUsers")
+        axios.get("http://127.0.0.1:8000/api/getUsers/")
             .then(response => setUsers(response.data))
             .catch(error => console.error(error));
     }
 
     const getManagers = () => {
-        axios.get("http://localhost:8000/api/getManagers")
+        axios.get("http://127.0.0.1:8000/api/getManagers/")
             .then(response => setManagers(response.data))
             .catch(error => console.error(error));
     }
 
     const editRole = (e) => {
         e.preventDefault();
-        axios.post("http://localhost:8000/api/editUser", editFormData)
+        axios.post("http://127.0.0.1:8000/api/editUser/", editFormData)
             .then(response => console.log(response.data))
             .catch(error => console.error(error));
     }
@@ -80,7 +81,7 @@ function Admin({userData,setUserData,colourMode,navPage,setNavPage,page}) {
     const deleteUser = (e) => {
         e.preventDefault();
         if (window.confirm("Are you sure you want to delete this user?")) {
-            axios.delete("http://localhost:8000/api/deleteUser", {
+            axios.post("http://127.0.0.1:8000/api/deleteUser/", {
                 id: deleteFormData.id,
             })
                 .then(response => console.log(response.data))
@@ -154,13 +155,13 @@ function Admin({userData,setUserData,colourMode,navPage,setNavPage,page}) {
 
                         <label>Change Role to:</label>
                         <select name="role" value={editFormData.role} onChange={handleEditChange} required={true}>
-                            <option value="finance">Finance Team</option>
-                            <option value="manager">Manager</option>
                             <option value="employee">Employee</option>
+                            <option value="manager">Manager</option>
+                            <option value="finance">Finance Team</option>
                         </select>
 
                         <label>Manager</label>
-                        <select name="manager" value={editFormData.manager} onChange={handleEditChange} required={true}>
+                        <select name="manager" value={editFormData.manager} onChange={handleEditChange}>
                             <option value="">Select a Manager</option>
                             {managers.map((manager) => (
                                 <option key={manager.id} value={manager.id}>{manager.id}: {manager.firstName} {manager.lastName}</option>
@@ -184,6 +185,7 @@ function Admin({userData,setUserData,colourMode,navPage,setNavPage,page}) {
                                 <option key={user.id} value={user.id}>{user.id}: {user.firstName} {user.lastName}</option>
                             ))}
                         </select>
+                        <button type="submit">Delete</button>
                     </form>
                 ) : (<p>Error</p>)
             }

@@ -12,17 +12,18 @@ function App() {
     const [page, setPage] = useState(0);
     const [navPage, setNavPage] = useState(0);
     const [colourMode, setColourMode] = useState("lightMode");
-    const [userData, setUserData] = useState({});
+    const userData= useRef({});
     const [dropdownOpen, setDropdownOpen] = useState(false);
 
     const dropdownRef = useRef(null);
 
     // Test -----------------
+    /*
     useEffect(() => {
-        setPage(1);
-        setUserData(prev => ({ ...prev, role: "admin" }));
+        setPage(0);
         setNavPage(0);
     }, [])
+    */
 
     // Test end ------------------
 
@@ -38,7 +39,7 @@ function App() {
         window.confirm("Are you sure you want to logout?")
         setPage(0);
         setNavPage(0);
-        setUserData({});
+        userData.current = {};
     }
 
     // Handle Dropdown Click
@@ -66,7 +67,7 @@ function App() {
                 <img src={logo} className="logo" alt="logo" />
                 <nav className="nav-box">
                     <ul>
-                        {userData.role === "manager" || userData.role === "employee" ? (
+                        {userData.current.role === "manager" || userData.role === "employee" ? (
                             <>
                                 <li><button onClick={() => setNavPage(0)}>Submitted Claims</button></li>
                                 <li><button onClick={() => setNavPage(1)}>Unsubmitted Claims</button></li>
@@ -74,7 +75,7 @@ function App() {
                                     <li><button onClick={() => setNavPage(3)}>Manager Tab</button></li>
                                 )}
                             </>
-                        ) : userData.role === "admin" ? (
+                        ) : userData.current.role === "admin" ? (
                             <>
                                 <li><button onClick={() => setNavPage(0)}>Add New User</button></li>
                                 <li><button onClick={() => setNavPage(1)}>Edit User Account</button></li>
@@ -106,7 +107,7 @@ function App() {
             <main className='main-content'>
                 {
                     page === 0 ? (
-                        <Login setPage={setPage} userData={userData} setUserData={setUserData} colourMode={colourMode} />
+                        <Login setPage={setPage} userData={userData} colourMode={colourMode} />
                     ) : page === 1 ? (
                         <Admin userData={userData} colourMode={colourMode} navPage={navPage} setNavPage={setNavPage} page={page}/>
                     ) : page === 2 ? (
@@ -122,7 +123,7 @@ function App() {
             </main>
 
             <footer>
-                <small>&copy; {(new Date).getFullYear()} J. Alam, V. Malkova, M. Nelson, K. Kumar, I. Hussain, O. Kanisirin. All rights reserved.</small>
+                <small>&copy; {(new Date).getFullYear()} J. Alam, V. Malkova, M. Nelson, K. Kumar, I. Hussain. All rights reserved.</small>
             </footer>
 
         </div>

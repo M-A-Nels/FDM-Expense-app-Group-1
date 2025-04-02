@@ -3,32 +3,35 @@ import axios from "axios";
 import {useEffect, useState} from "react";
 
 
-function Login({setPage,userData,setUserData,colourMode}) {
+function Login({setPage,userData,colourMode}) {
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
 
     const login = (e) => {
         e.preventDefault();
-        axios.post("http://localhost:8000/api/login", {
+        axios.post("http://127.0.0.1:8000/api/login/", {
             username: username,
             password: password,
         }).then((response) => {
-            setUserData(response.data);
-            if (userData.role === "admin") {
+            console.log(response.data);
+            userData.current = response.data;
+            console.log(userData.current.role);
+            if (userData.current.role === "admin") {
+                console.log("switching");
                 setPage(1);
-            } else if (userData.role === "finance") {
+            } else if (userData.current.role === "finance") {
                 setPage(2);
-            } else if (userData.role === "manager" || userData.role === "employee") {
+            } else if (userData.current.role === "manager" || userData.current.role === "employee") {
                 setPage(3);
             } else {
-                setPage(4);
+                console.log("wrong username and password");
             }
         }).catch((error) => {console.log(error)});
     }
 
     const handleKeyPress = (e) => {
         if (e.key === "Enter") {
-            login();
+            login(e);
         }
     }
 
