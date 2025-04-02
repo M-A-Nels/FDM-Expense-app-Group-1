@@ -842,12 +842,14 @@ def financeClaims(request):
             cursor.execute(
                 """
                 SELECT c.id, c.title, c.claim_type, c.claim_desc, c.amount, c.claim_status, 
-                        s.reimbursement_amount, u.f_name, u.l_name
-                FROM claim c
+                       s.reimbursement_amount, u.f_name, u.l_name, c.currency
+                FROM claims_under_finance cf
+                JOIN claim c ON cf.claim_id = c.id
                 JOIN submitted_claim s ON s.claim_id = c.id
                 JOIN user u ON c.user_id = u.id
-                WHERE c.claim_status = 'submitted';
-                """
+                WHERE cf.finance_id = %s;
+                """,
+                (finance_id,)
             )
             claims = cursor.fetchall()
 
@@ -861,7 +863,8 @@ def financeClaims(request):
                     'amount': row[4],
                     'claim_status': row[5],
                     'reimbursement_amount': row[6],
-                    'employee_name': f"{row[7]} {row[8]}"
+                    'employee_name': f"{row[7]} {row[8]}",
+                    'currency': row[9],
                 }
                 claims_list.append(claim_data)
 
@@ -880,7 +883,7 @@ def sortClaimsFinance(request):
             body_unicode = request.body.decode('utf-8')
             body_data = json.loads(body_unicode)
             finance_id = body_data.get('id')
-            sort_type = body_data.get('sort')
+            sort_type = body_data.get('sortType')
 
             sort_criteria = 'id' if sort_type == 'Recent' else 'title' if sort_type == 'name' else 'claim_type' if sort_type == 'type' else None
             if sort_criteria is None:
@@ -892,11 +895,12 @@ def sortClaimsFinance(request):
             cursor.execute(
                 f"""
                 SELECT c.id, c.title, c.claim_type, c.claim_desc, c.amount, c.claim_status, 
-                        s.reimbursement_amount, u.f_name, u.l_name
-                FROM claim c
-                JOIN SubmittedClaim s ON s.claim_id = c.id
+                       s.reimbursement_amount, u.f_name, u.l_name, c.currency
+                FROM claims_under_finance cf
+                JOIN claim c ON cf.claim_id = c.id
+                JOIN submitted_claim s ON s.claim_id = c.id
                 JOIN user u ON c.user_id = u.id
-                WHERE s.finance_id = %s
+                WHERE cf.finance_id = %s
                 ORDER BY {sort_criteria};
                 """,
                 (finance_id,)
@@ -913,7 +917,8 @@ def sortClaimsFinance(request):
                     'amount': row[4],
                     'claim_status': row[5],
                     'reimbursement_amount': row[6],
-                    'employee_name': f"{row[7]} {row[8]}"
+                    'employee_name': f"{row[7]} {row[8]}",
+                    'currency': row[9],
                 }
                 claims_list.append(claim_data)
 
@@ -936,7 +941,36 @@ def managerApproved(request):
             db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
             cursor = db.cursor()
 
-            cursor.execute("UPDATE claim SET claim_status = 'manager approved' WHERE id = %s", (claim_id,))
+            # getting the user_id from the claim table
+            cursor.execute("SELECT user_id FROM claim WHERE id = %s", (claim_id,))
+            claim_user_id = cursor.fetchone()[0]
+
+            # Getting the country of the user
+            cursor.execute("SELECT country FROM user WHERE id = %s", (claim_user_id,))
+            claim_country = cursor.fetchone()[0]
+
+            # Updating the claim status
+            cursor.execute("UPDATE submitted_claim SET claim_status = 'manager_approved' WHERE claim_id = %s", (claim_id,))
+
+            # Assign claim to a finance team member from the same country who isn't the one that made the claim
+            cursor.execute(
+                """
+                INSERT INTO claims_under_finance (finance_id, claim_id)
+                SELECT f.id, %s 
+                FROM finance_account f
+                JOIN account a ON f.account_id = a.id
+                JOIN user u ON a.user_id = u.id
+                WHERE u.id != %s 
+                AND u.country = %s
+                ORDER BY (
+                    SELECT COUNT(*) FROM claims_under_finance cuf 
+                    WHERE cuf.finance_id = f.id
+                ) ASC
+                LIMIT 1
+                """,
+                (claim_id, claim_user_id, claim_country, claim_id)
+            )
+
             db.commit()
             db.close()
 
@@ -963,8 +997,13 @@ def financeApproved(request):
                 cursor.execute("SELECT amount FROM claim WHERE id = %s", (claim_id,))
                 amount = cursor.fetchone()[0]
 
-            cursor.execute("UPDATE claim SET claim_status = 'finance approved' WHERE id = %s", (claim_id,))
-            cursor.execute("UPDATE SubmittedClaim SET reimbursement_amount = %s WHERE claim_id = %s", (amount, claim_id))
+            cursor.execute("UPDATE submitted_claim SET claim_status = 'finance_approved', reimbursement_amount = %s WHERE claim_id = %s", (amount, claim_id))
+
+            # here we make sure the finance member doesn't keep seeing the same thing
+            cursor.execute(
+                "DELETE FROM claims_under_finance WHERE claim_id = %s",
+                (claim_id,)
+            )
 
             db.commit()
             db.close()

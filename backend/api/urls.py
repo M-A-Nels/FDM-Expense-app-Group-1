@@ -37,9 +37,9 @@ urlpatterns = [
     path('getImage/', getImage),
 
     # submitted claims
-    path('financeClaims/', financeClaims), ## needs fixing, needs to use claims_under_finance table
+    path('financeClaims/', financeClaims), ## cjc
     path('submittedClaims/', getSubmittedClaims),
-    path('sortClaimsFinance/', sortClaimsFinance), ## needs fixing, needs to use claims_under_finance table
+    path('sortClaimsFinance/', sortClaimsFinance), ## needs
     path('managerApproved/', managerApproved), ## needs fixing, needs to changed status from submitted claims table and it needs to assign this to the finance department fairly (also has to be assigned to the same country's finance teams member)
     path('financeApproved/', financeApproved), ## needs fixing, needs to match the new DB
     path('sortSubmittedClaims/', sortSubmittedClaims),
