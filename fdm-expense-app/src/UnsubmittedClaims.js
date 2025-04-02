@@ -140,26 +140,6 @@ function UnsubmittedClaims({userData,colourMode,setNavPage,setClaimIdForEdit}) {
         }).catch((error) => {console.log(error)});
     }
 
-    const addClaimImages = async (claimId, proofFile) => {
-            try {
-                const formData = new FormData();
-                formData.append("claim_id", claimId);
-                formData.append("proof", proofFile);
-        
-                const response = await axios.post("http://localhost:8000/api/addClaimImages", formData, {
-                    headers: { "Content-Type": "multipart/form-data" },
-                });
-        
-                console.log("Image uploaded successfully:", response.data.message);
-            } catch (error) {
-                console.error("Error uploading image:", error.response?.data || error.message);
-            }
-    };
-
-    const handleFileUpload = (claimId, file) => {
-        addClaimImages(claimId, file);
-    };
-
     return (
         <>
             <h2>Unsubmitted Claims:</h2>
@@ -215,15 +195,6 @@ function UnsubmittedClaims({userData,colourMode,setNavPage,setClaimIdForEdit}) {
                                     <img src={img} alt={`Evidence ${claim.id}`} />
                                 </div>
                             )}
-
-                            {/* File input for uploading images */}
-                            <div>
-                                <label>Upload Evidence:</label>
-                                <input
-                                    type="file"
-                                    onChange={(e) => handleFileUpload(claim.id, e.target.files[0])}
-                                />
-                            </div>
                         </div>
                     );
                 })}

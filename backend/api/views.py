@@ -834,7 +834,7 @@ def financeClaims(request):
         try:
             body_unicode = request.body.decode('utf-8')
             body_data = json.loads(body_unicode)
-            finance_id = body_data.get('financeId')
+            finance_id = body_data.get('id')
 
             db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
             cursor = db.cursor()
@@ -842,14 +842,12 @@ def financeClaims(request):
             cursor.execute(
                 """
                 SELECT c.id, c.title, c.claim_type, c.claim_desc, c.amount, c.claim_status, 
-                       s.reimbursement_amount, u.f_name, u.l_name
-                FROM claims_under_finance cf
-                JOIN claim c ON cf.claim_id = c.id
+                        s.reimbursement_amount, u.f_name, u.l_name
+                FROM claim c
                 JOIN submitted_claim s ON s.claim_id = c.id
                 JOIN user u ON c.user_id = u.id
-                WHERE cf.finance_id = %s;
-                """,
-                (finance_id,)
+                WHERE c.claim_status = 'submitted';
+                """
             )
             claims = cursor.fetchall()
 
@@ -881,8 +879,8 @@ def sortClaimsFinance(request):
         try:
             body_unicode = request.body.decode('utf-8')
             body_data = json.loads(body_unicode)
-            finance_id = body_data.get('financeId')
-            sort_type = body_data.get('sortType')
+            finance_id = body_data.get('id')
+            sort_type = body_data.get('sort')
 
             sort_criteria = 'id' if sort_type == 'Recent' else 'title' if sort_type == 'name' else 'claim_type' if sort_type == 'type' else None
             if sort_criteria is None:
@@ -894,12 +892,11 @@ def sortClaimsFinance(request):
             cursor.execute(
                 f"""
                 SELECT c.id, c.title, c.claim_type, c.claim_desc, c.amount, c.claim_status, 
-                       s.reimbursement_amount, u.f_name, u.l_name
-                FROM claims_under_finance cf
-                JOIN claim c ON cf.claim_id = c.id
-                JOIN submitted_claim s ON s.claim_id = c.id
+                        s.reimbursement_amount, u.f_name, u.l_name
+                FROM claim c
+                JOIN SubmittedClaim s ON s.claim_id = c.id
                 JOIN user u ON c.user_id = u.id
-                WHERE cf.finance_id = %s
+                WHERE s.finance_id = %s
                 ORDER BY {sort_criteria};
                 """,
                 (finance_id,)
@@ -939,24 +936,7 @@ def managerApproved(request):
             db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
             cursor = db.cursor()
 
-            # Update the claim status
-            cursor.execute("UPDATE submitted_claim SET claim_status = 'manager_approved' WHERE claim_id = %s", (claim_id,))
-            
-            # Assign claim to a finance team member
-            cursor.execute(
-                """
-                INSERT INTO claims_under_finance (finance_id, claim_id)
-                SELECT id, %s FROM finance_account
-                WHERE id = (
-                    SELECT MIN(id) FROM finance_account
-                    WHERE id NOT IN (
-                        SELECT finance_id FROM claims_under_finance WHERE claim_id = %s
-                    )
-                )
-                """,
-                (claim_id, claim_id)
-            )
-            
+            cursor.execute("UPDATE claim SET claim_status = 'manager approved' WHERE id = %s", (claim_id,))
             db.commit()
             db.close()
 
@@ -983,7 +963,8 @@ def financeApproved(request):
                 cursor.execute("SELECT amount FROM claim WHERE id = %s", (claim_id,))
                 amount = cursor.fetchone()[0]
 
-            cursor.execute("UPDATE submitted_claim SET claim_status = 'finance_approved', reimbursement_amount = %s WHERE claim_id = %s", (amount, claim_id))
+            cursor.execute("UPDATE claim SET claim_status = 'finance approved' WHERE id = %s", (claim_id,))
+            cursor.execute("UPDATE SubmittedClaim SET reimbursement_amount = %s WHERE claim_id = %s", (amount, claim_id))
 
             db.commit()
             db.close()
@@ -1012,7 +993,7 @@ def getImage(request):
 
             image_links = []
 
-            if data:    
+            if data:
                 image_url = os.path.join(settings.MEDIA_URL, data[0][0])
                 full_url = request.build_absolute_uri(image_url)
 
