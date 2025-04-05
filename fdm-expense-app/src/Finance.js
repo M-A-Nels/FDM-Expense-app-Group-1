@@ -2,7 +2,7 @@ import './styles/App.css';
 import axios from "axios";
 import {useEffect, useState} from "react";
 import logo from "./images/logo1.png";
-import SubmittedClaims from "./SubmittedClaims";
+import FinanceClaimView from "./FinanceClaimView";
 const BASE_URL = "http://localhost:8000/api";
 
 function Finance({userData,colourMode,navPage}) {
@@ -64,9 +64,10 @@ function Finance({userData,colourMode,navPage}) {
 
     return (
         <>
+            
             { 
                 navPage === 0 ? (
-                    <SubmittedClaims ids={userData.current.id} colourMode={colourMode} userData={userData} role={userData.current.role} approvable={true}/>
+                    <FinanceClaimView ids={userData.current.id} colourMode={colourMode} userData={userData} approvable={true}/>
                 ) : navPage === 1 ? (
                         /*<h2>Download Claims</h2>*/
                         <form onSubmit={downloadClaims}>

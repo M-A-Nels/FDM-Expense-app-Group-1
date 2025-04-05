@@ -1,6 +1,6 @@
 import './styles/App.css';
 import axios from "axios";
-import {useEffect, useState} from "react";
+import {useEffect, useRef, useState} from "react";
 
 
 function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId}) {
@@ -13,12 +13,11 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId}) {
         currency: "",
     }]);
     const [images, setImages] = useState({});
-    const [savedClaimIds, setSavedClaimIds] = useState({});
 
     useEffect(() => {
         if (claimId !== null) {
-            axios.post("http://localhost:8000/api/getUnsubmittedClaim", {
-                id: claimId
+            axios.post("http://127.0.0.1:8000/api/getUnsubmittedClaim/", {
+                claim_id: claimId
             }).then((response) => {
                 setClaims(response.data);
                 setClaimId(null);
@@ -49,13 +48,12 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId}) {
     };
 
     // Here I am assuming the backend will send array of ids of the cliams submitted so send list of claims -> recieve claims id in order-> then send corresponding images
-    const saveClaims = () => {
-        axios.post("http://localhost:8000/api/addClaimData", {
+    const saveClaims = (e) => {
+        axios.post("http://127.0.0.1:8000/api/addClaimData/", {
             user_id: userData.current.id,
             claims: claims,
         }).then(response => {
                 const claimIds = response.data;
-                setSavedClaimIds(claimIds);
                 return Promise.all(
                     claimIds.map((id, index) => {
                         if (images[index]) {
@@ -64,7 +62,7 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId}) {
                             formData.append("proof", images[index]);
                             formData.append("claim_id", id);
 
-                            return axios.post("http://localhost:8000/api/addClaimImages", formData, {
+                            return axios.post("http://127.0.0.1:8000/api/addClaimImages/", formData, {
                                 headers: { "Content-Type": "multipart/form-data" }
                             });
                         }
@@ -83,14 +81,37 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId}) {
     }
 
     const submitButtonHandler = (e) => {
-        e.preventDefault();
-        saveClaims();
-        savedClaimIds.map((claim) => {
-            axios.post("http://localhost:8000/api/submitClaim", {
-                id: claim.id,
-            }).catch((error) => {console.log(error)});
-        })
+        e.preventDefault(e);
+        axios.post("http://127.0.0.1:8000/api/addClaimData/", {
+            user_id: userData.current.id,
+            claims: claims,
+        }).then(response => {
+            const claimIds = response.data;
+            return Promise.all(
+                claimIds.map((id, index) => {
+                    if (images[index]) {
+                        const formData = new FormData();
 
+                        formData.append("proof", images[index]);
+                        formData.append("claim_id", id);
+
+                        return axios.post("http://127.0.0.1:8000/api/addClaimImages/", formData, {
+                            headers: { "Content-Type": "multipart/form-data" }
+                        });
+                    }
+                }).filter(req => req !== undefined)
+            ).then(() => {
+                return Promise.all(
+                    claimIds.map(id => {
+                        return axios.post("http://127.0.0.1:8000/api/submitClaim/", {
+                            id: id
+                        });
+                    })
+                );
+            });
+        }).catch(error => {
+            console.error("Error submitting claims:", error);
+        });
         switchPages();
     }
 
@@ -102,7 +123,6 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId}) {
     const switchPages = () => {
         setClaims([{}]);
         setImages({});
-        setSavedClaimIds({});
         setNavPage(1);
     }
 
@@ -130,6 +150,7 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId}) {
 
                     <label>Currency & Amount:</label>
                     <select name="currency" value={claim.currency} onChange={(e) => handleClaimChange(index, e)} required={true}>
+                        <option value="" disabled>Select Currency</option>
                         <option value="GBP">GBP - £</option>
                         <option value="EUR">EUR - €</option>
                         <option value="USD">USD - $</option>
@@ -143,7 +164,7 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId}) {
                         <option value="AUD">AUD - $</option>
                         <option value="NZD">NZD - $</option>
                     </select>
-                    <input type="number" name="amount" value={claim.amount} onChange={(e) => handleClaimChange(index, e)} required={true}/>
+                    <input type="text" name="amount" value={claim.amount} onChange={(e) => handleClaimChange(index, e)} required={true}/>
 
                     <label>Proof (Image):</label>
                     <input type="file" name="image" onChange={(e) => handleFileChange(index, e)} required={true}/>

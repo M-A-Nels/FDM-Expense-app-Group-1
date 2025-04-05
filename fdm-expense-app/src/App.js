@@ -21,6 +21,7 @@ function App() {
     const dropdownRef = useRef(null);
 
     // Test -----------------
+<<<<<<< HEAD
     // 0 0 Login
     // 1 2 Admin
     // 2 3 Finance
@@ -30,8 +31,15 @@ function App() {
         setPage(0);
         setNavPage(0);
         userData.current.role = "";
+=======
+/*
+    useEffect(() => {
+        setPage(3);
+        setNavPage(0);
+        userData.current.role = "employee";
+>>>>>>> 6d0b51ca5de2eea5cf3f413382346c1dc1410804
     }, [])
-
+*/
 
     // Test end ------------------
 
@@ -81,6 +89,7 @@ function App() {
         <div className={`${colourMode} ${navbarOpen ? 'open' : ''}`}>
             <header className={`main-header ${navbarOpen ? 'open' : ''}`}>
                 <img src={logo} className="logo" alt="logo" />
+<<<<<<< HEAD
                 {/* don't show menuBtn if role = "" */}
                 {userData.current.role && (
                     <button className="menuBtn" onClick={() => setNavbarOpen(!navbarOpen)}>
@@ -113,6 +122,33 @@ function App() {
                             <li><button onClick={Logout}>Logout</button></li>
                         </ul>
                     )}
+=======
+                <nav className="nav-box">
+                    <ul>
+                        {userData.current.role === "manager" || userData.current.role === "employee" ? (
+                            <>
+                                <li><button onClick={() => setNavPage(0)}>Make New Claims</button></li>
+                                <li><button onClick={() => setNavPage(1)}>Unsubmitted Claims</button></li>
+                                <li><button onClick={() => setNavPage(2)}>Submitted Claims</button></li>
+                                {userData.current.role === "manager" && (
+                                    <li><button onClick={() => setNavPage(3)}>Manager Tab</button></li>
+                                )}
+                            </>
+                        ) : userData.current.role === "admin" ? (
+                            <>
+                                <li><button onClick={() => setNavPage(0)}>Add New User</button></li>
+                                <li><button onClick={() => setNavPage(1)}>Edit User Account</button></li>
+                                <li><button onClick={() => setNavPage(2)}>Delete User</button></li>
+                            </>
+                        ) : userData.current.role === "finance" ? (
+                            <>
+                                <li><button onClick={() => setNavPage(0)}>Submitted Claims</button></li>
+                                <li><button onClick={() => setNavPage(1)}>Download Claims</button></li>
+                            </>
+                        ) : null}
+                        <li><button onClick={Logout}>Logout</button></li>
+                    </ul>
+>>>>>>> 6d0b51ca5de2eea5cf3f413382346c1dc1410804
                 </nav>
                 <div className={`lang-dropdown ${dropdownOpen ? "open" : ""}`} ref={dropdownRef}>
                     <button onClick={toggleDropdown}>

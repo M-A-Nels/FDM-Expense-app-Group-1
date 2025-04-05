@@ -27,12 +27,9 @@ function Admin({userData,colourMode,navPage,setNavPage,page}) {
     })
 
     useEffect(() => {
-        if (navPage === 1 && page === 1) {
+        if (page === 1) {
             getUsers();
             getManagers();
-        }
-        if (navPage === 2 && page === 1) {
-            getUsers();
         }
     }, [navPage,page]);
 
@@ -69,6 +66,7 @@ function Admin({userData,colourMode,navPage,setNavPage,page}) {
         axios.get("http://127.0.0.1:8000/api/getManagers/")
             .then(response => setManagers(response.data))
             .catch(error => console.error(error));
+        console.log("manafgers:"+managers);
     }
 
     const editRole = (e) => {
@@ -131,7 +129,7 @@ function Admin({userData,colourMode,navPage,setNavPage,page}) {
                         <select name="manager" value={addFormData.manager} onChange={handleAddChange}>
                             <option value="">None</option>
                             {managers.map((manager) => (
-                                <option key={manager.id} value={manager.id}>{manager.id}: {manager.firstName} {manager.lastName}</option>
+                                <option key={manager.id} value={manager.id}>ID:{manager.id} - {manager.firstName} {manager.lastName}</option>
                             ))}
                         </select>
 
@@ -149,7 +147,7 @@ function Admin({userData,colourMode,navPage,setNavPage,page}) {
                         <select name="id" value={editFormData.id} onChange={handleEditChange} required={true}>
                             <option value="">Select a user</option>
                             {users.map((user) => (
-                                <option key={user.id} value={user.id}>{user.id}: {user.firstName} {user.lastName}</option>
+                                <option key={user.id} value={user.id}>ID:{user.id} - {user.firstName} {user.lastName}</option>
                             ))}
                         </select>
 
@@ -164,7 +162,7 @@ function Admin({userData,colourMode,navPage,setNavPage,page}) {
                         <select name="manager" value={editFormData.manager} onChange={handleEditChange}>
                             <option value="">Select a Manager</option>
                             {managers.map((manager) => (
-                                <option key={manager.id} value={manager.id}>{manager.id}: {manager.firstName} {manager.lastName}</option>
+                                <option key={manager.id} value={manager.id}>ID:{manager.id} - {manager.firstName} {manager.lastName}</option>
                             ))}
                         </select>
 

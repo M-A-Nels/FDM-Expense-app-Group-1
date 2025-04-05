@@ -6,7 +6,7 @@ from .views import (
     getManagers, submitClaim, deleteClaim, getSubmittedClaims, editFormData,
     addClaimImages, financeClaims, sortClaimsFinance, managerApproved,
     financeApproved, getImage, getUnsubmittedClaims, getSingularUnsubmittedClaim,
-    sortUnsubmittedClaims, rejectClaim, sortSubmittedClaims, export_csv
+    sortUnsubmittedClaims, rejectClaim, sortSubmittedClaims, getManageSubmittedClaims, export_csv
 )
 
 urlpatterns = [
@@ -45,6 +45,8 @@ urlpatterns = [
     path('sortSubmittedClaims/', sortSubmittedClaims),
     path('rejectClaim/',rejectClaim),
 
+    # manager
+    path('getManageSubmittedClaims/',getManageSubmittedClaims)
     # export methods
     path('export_csv/', export_csv), # export csv for finance team
 

@@ -14,7 +14,7 @@ function UnsubmittedClaims({userData,colourMode,setNavPage,setClaimIdForEdit}) {
     const [dropdownOpen, setDropdownOpen] = useState(false);
 
     const getUnsubmittedClaims = (e) => {
-        axios.post("http://localhost:8000/api/unsubmittedClaims", {
+        axios.post("http://localhost:8000/api/unsubmittedClaims/", {
             id: userData.current.id,
         }).then((response) => {
             setUnsubmittedClaims(response.data);
@@ -44,43 +44,6 @@ function UnsubmittedClaims({userData,colourMode,setNavPage,setClaimIdForEdit}) {
         };
     }, [dropdownOpen]);
 
-    // test data ----------------
-
-    unsubmittedClaims[0] = {
-        id: "1",
-        vendor: "British Airways",
-        title: "Business Trip to London",
-        type: "Travel",
-        date: "01/03/2025",
-        description: "Flight and accommodation expenses for a client meeting in London.",
-        amount: "450.00",
-        currency: "$",
-    };
-
-    unsubmittedClaims[1] = {
-        id: "2",
-        vendor: "Office Depot",
-        title: "Office Supplies",
-        type: "Office Expense",
-        date: "05/03/2025",
-        description: "Purchased office stationery including pens, notebooks, and printer ink.",
-        amount: "75.50",
-        currency: "$",
-    };
-
-    unsubmittedClaims[2] = {
-        id: "3",
-        vendor: "Tech Conference Inc.",
-        title: "Conference Ticket",
-        type: "Professional Development",
-        date: "25/02/2025",
-        description: "Attended a tech conference to enhance skills and network with professionals.",
-        amount: "300.00",
-        currency: "£",
-    };
-
-    // Test data end ----------------
-
     const displayEvidence = async (index, claimId) => {
         if (showEvidence !== index) {
             let imageUrl = `images/temp/evidence${index}.jpg`;
@@ -98,7 +61,7 @@ function UnsubmittedClaims({userData,colourMode,setNavPage,setClaimIdForEdit}) {
     };
 
     const getSortedClaims = (e) => {
-        axios.post("http://localhost:8000/api/sortUnsubmittedClaims", {
+        axios.post("http://localhost:8000/api/sortUnsubmittedClaims/", {
             id: userData.current.id,
             sort: e.target.value,
         }).then((response) => {
@@ -108,7 +71,7 @@ function UnsubmittedClaims({userData,colourMode,setNavPage,setClaimIdForEdit}) {
 
     const getImage = async (claimId) => {
         try {
-            const response = await axios.get("http://localhost:8000/api/getImage", {
+            const response = await axios.get("http://localhost:8000/api/getImage/", {
                 responseType: "blob",
                 params: { id: claimId }
             });
@@ -120,12 +83,13 @@ function UnsubmittedClaims({userData,colourMode,setNavPage,setClaimIdForEdit}) {
     };
 
     const editButtonHandler = (id) => {
+        console.log("Editing claim", id);
         setClaimIdForEdit(id);
-        setNavPage(2)
+        setNavPage(0)
     }
 
     const deleteButtonHandler = (claimId) => {
-        axios.post("http://localhost:8000/api/deleteUnsubmittedClaim", {
+        axios.post("http://localhost:8000/api/deleteUnsubmittedClaim/", {
             id: claimId,
         }).then(() => {
             getUnsubmittedClaims();
@@ -133,7 +97,7 @@ function UnsubmittedClaims({userData,colourMode,setNavPage,setClaimIdForEdit}) {
     }
 
     const submitButtonHandler = (claimId) => {
-        axios.post("http://localhost:8000/api/submitClaim", {
+        axios.post("http://localhost:8000/api/submitClaim/", {
             id: claimId,
         }).then(() => {
             getUnsubmittedClaims();
