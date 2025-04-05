@@ -1,0 +1,22 @@
+:root {
+    --lime:rgb(186, 232, 61);
+    --light-lime: rgb(203, 238, 109);
+    /* light mode */
+    --white: rgb(249, 249, 248);
+    --dark-purple: rgb(26, 22, 37);
+    --border-purple: rgba(101, 87, 119, 0.81);
+    --dropdown-purple: rgba(28, 22, 34, 0.97);
+    --dropdown-hover: rgba(51, 45, 68, 0.97);
+    --sort: rgba(249, 248, 250, 0.97);
+    --sort-hover: rgba(235, 232, 238, 0.97);
+    /* dark mode */
+    --dark-white: rgb(183, 182, 192);
+    --black: rgb(18, 16, 19);
+    --side-bar-dark-mode: rgb(43, 40, 52);
+    --border-dark-mode: rgba(136, 126, 151, 0.81);
+    --dropdown-dark-mode: rgb(43, 40, 52, 0.97);
+    --dropdown-hover-dark-mode: rgba(61, 56, 73, 0.97);
+    --sort-dark-mode: rgba(29, 24, 31, 0.97);
+    --sort-hover-dark-mode: rgba(49, 42, 54, 0.97);
+    --sort-border-dark-mode: rgba(125, 116, 137, 0.81);
+}

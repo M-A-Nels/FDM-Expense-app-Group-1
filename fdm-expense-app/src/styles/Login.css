@@ -1,0 +1,113 @@
+.login {
+    padding: .2rem;  /* gap */
+    border-radius: 1rem;
+    width: fit-content;
+    margin: auto;
+    grid-column: span 2;
+    grid-row: span 2;
+    margin: 2rem auto auto auto;
+}
+
+.login form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.7rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: .6rem;
+    padding: 1.7rem;
+}
+
+.login input {
+    padding: 0.8rem;
+    border-radius: .3rem;
+    border: .2rem solid var(--lime);
+    width: 13rem;
+    font-size: 1rem;
+}
+
+.login input::placeholder {
+    color: var(--sort);
+    opacity: 0.64;
+}
+
+.lightMode .login input:focus, .darkMode .login input:focus {
+    outline: none;
+    border-color: var(--lime);
+    box-shadow: 0px 0px .3rem rgba(194, 235, 80, 0.5);
+}
+
+.login button {
+    padding: .6rem 1rem;
+    border-radius: .3rem;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: all 0.2s ease;
+    color: var(--dark-purple);
+    background-color: var(--lime);
+    box-shadow: 0px 0px .5rem rgba(0, 0, 0, 0.2);
+    box-shadow: inset 0 0 .5rem rgba(32, 4, 108, 0.5);
+}
+
+.login button:hover {
+    background-color: var(--light-lime);
+    color: var(--border-purple);
+}
+
+/* light mode */
+
+.lightMode .login {
+    border: .3rem solid var(--dark-purple); /* border */
+    background-color: rgba(47, 41, 52, 0.4);
+    box-shadow: 0 .0 .2rem rgba(17, 17, 17, 0.5);
+}
+
+.lightMode .login form {
+    background-color: var(--dark-purple);
+}
+
+.lightMode .login input {
+    border: .2rem solid var(--lime);
+    background-color: rgb(47, 41, 52);
+    color: var(--white);
+}
+.lightMode .login input::placeholder {
+    color: var(--sort);
+    opacity: 0.64;
+}
+.lightMode .login input:focus{
+    background-color: rgba(238, 235, 239, 0.18); 
+}
+
+.lightMode .login button:active {
+    background-color: var(--dropdown-hover);
+}
+
+/* dark mode */
+
+.darkMode .login {
+    border: .3rem solid var(--dropdown-dark-mode); /* border */
+    background-color: rgba(236, 235, 237, 0.5);
+    box-shadow: 0 .0 .2rem rgba(255, 255, 255, 0.2);
+}
+
+.darkMode .login form {
+    background-color: var(--dropdown-dark-mode);
+}
+
+.darkMode .login input {
+    background-color: rgb(42, 38, 47);
+    color: var(--dark-white);
+}
+.darkMode .login input::placeholder {
+    color: var(--sort);
+    opacity: 0.64;
+}
+.darkMode .login input:focus {
+    background-color: rgba(169, 162, 172, 0.13); 
+}
+
+.darkMode .login button:active {
+    background-color: var(--dropdown-hover-dark-mode);
+    color: var(--dark-white);
+}

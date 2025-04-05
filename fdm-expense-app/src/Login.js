@@ -1,4 +1,5 @@
-import './styles/App.css';
+import './styles/Colours.css';
+import './styles/Login.css';
 import axios from "axios";
 import {useEffect, useState} from "react";
 
@@ -36,13 +37,13 @@ function Login({setPage,userData,colourMode}) {
     }
 
     return (
-        <>
+        <div className="login">
             <form onSubmit={login} onKeyDown={handleKeyPress}>
                 <input type={"text"} onChange={(e) => setUsername(e.target.value)} value={username} placeholder="Username" />
                 <input type={"password"} onChange={(e) => setPassword(e.target.value)} value={password} placeholder="Password" />
-                <button type={"submit"}>Login</button>
+                <button type={"submit"}>Log In</button>
             </form>
-        </>
+        </div>
     );
 }
 

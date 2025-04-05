@@ -1,5 +1,6 @@
 import logo from './images/logo1.png';
 import mode from './images/mode.png';
+import menu from './images/menu.png';
 import './styles/App.css';
 import { useState, useEffect, useRef } from "react";
 import Login from "./Login";
@@ -14,15 +15,21 @@ function App() {
     const [colourMode, setColourMode] = useState("lightMode");
     const userData= useRef({});
     const [dropdownOpen, setDropdownOpen] = useState(false);
+    const [isLoggedIn, setIsLoggedIn] = useState(false);
+    const [navbarOpen, setNavbarOpen] = useState(false);
 
     const dropdownRef = useRef(null);
 
     // Test -----------------
+    // 0 0 Login
+    // 1 2 Admin
+    // 2 3 Finance
+    // 3 4 Employee and Manager
 
     useEffect(() => {
-        setPage(1);
-        setNavPage(1);
-        userData.current.role = "finance";
+        setPage(0);
+        setNavPage(0);
+        userData.current.role = "";
     }, [])
 
 
@@ -36,11 +43,19 @@ function App() {
         }
     }
 
+    useEffect(() => {
+        // Only set initial role if the user is logged in
+        if (userData.current.role) {
+            setIsLoggedIn(true);
+        }
+    }, [userData.current.role])
+
     const Logout = () => {
         window.confirm("Are you sure you want to logout?")
         setPage(0);
         setNavPage(0);
         userData.current = {};
+        setIsLoggedIn(false);
     }
 
     // Handle Dropdown Click
@@ -63,33 +78,41 @@ function App() {
     }, []);
 
     return (
-        <div className={colourMode}>
-            <header className="main-header">
+        <div className={`${colourMode} ${navbarOpen ? 'open' : ''}`}>
+            <header className={`main-header ${navbarOpen ? 'open' : ''}`}>
                 <img src={logo} className="logo" alt="logo" />
-                <nav className="nav-box">
-                    <ul>
-                        {userData.current.role === "manager" || userData.current.role === "employee" ? (
-                            <>
-                                <li><button onClick={() => setNavPage(0)}>Submitted Claims</button></li>
-                                <li><button onClick={() => setNavPage(1)}>Unsubmitted Claims</button></li>
-                                {userData.role === "manager" && (
-                                    <li><button onClick={() => setNavPage(3)}>Manager Tab</button></li>
-                                )}
-                            </>
-                        ) : userData.current.role === "admin" ? (
-                            <>
-                                <li><button onClick={() => setNavPage(0)}>Add New User</button></li>
-                                <li><button onClick={() => setNavPage(1)}>Edit User Account</button></li>
-                                <li><button onClick={() => setNavPage(2)}>Delete User</button></li>
-                            </>
-                        ) : userData.current.role === "finance" ? (
-                            <>
-                                <li><button onClick={() => setNavPage(0)}>Submitted Claims</button></li>
-                                <li><button onClick={() => setNavPage(1)}>Download Claims</button></li>
-                            </>
-                        ) : null}
-                        <li><button onClick={Logout}>Logout</button></li>
-                    </ul>
+                {/* don't show menuBtn if role = "" */}
+                {userData.current.role && (
+                    <button className="menuBtn" onClick={() => setNavbarOpen(!navbarOpen)}>
+                        <img src={menu} alt="menu" />
+                    </button>
+                )}
+                <nav className={`nav-box ${navbarOpen ? 'open' : ''}`}>
+                    {isLoggedIn && (
+                        <ul>
+                            {userData.current.role === "manager" || userData.current.role === "employee" ? (
+                                <>
+                                    <li><button onClick={() => setNavPage(0)}>Submitted Claims</button></li>
+                                    <li><button onClick={() => setNavPage(1)}>Unsubmitted Claims</button></li>
+                                    {userData.role === "manager" && (
+                                        <li><button onClick={() => setNavPage(3)}>Manager Tab</button></li>
+                                    )}
+                                </>
+                            ) : userData.current.role === "admin" ? (
+                                <>
+                                    <li><button onClick={() => setNavPage(0)}>Add New User</button></li>
+                                    <li><button onClick={() => setNavPage(1)}>Edit User Account</button></li>
+                                    <li><button onClick={() => setNavPage(2)}>Delete User</button></li>
+                                </>
+                            ) : userData.current.role === "finance" ? (
+                                <>
+                                    <li><button onClick={() => setNavPage(0)}>Submitted Claims</button></li>
+                                    <li><button onClick={() => setNavPage(1)}>Download Claims</button></li>
+                                </>
+                            ) : null}
+                            <li><button onClick={Logout}>Logout</button></li>
+                        </ul>
+                    )}
                 </nav>
                 <div className={`lang-dropdown ${dropdownOpen ? "open" : ""}`} ref={dropdownRef}>
                     <button onClick={toggleDropdown}>
@@ -105,7 +128,7 @@ function App() {
                         </ul>
                     )}
                 </div>
-                <button className="modeButton" onClick={changeColorMode}>
+                <button className="modeBtn" onClick={changeColorMode}>
                     <img src={mode} className="modeImg" alt="DarkMode image" />
                 </button>
             </header>
