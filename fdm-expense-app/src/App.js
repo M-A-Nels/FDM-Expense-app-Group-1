@@ -68,7 +68,7 @@ function App() {
                 <img src={logo} className="logo" alt="logo" />
                 <nav className="nav-box">
                     <ul>
-                        {userData.current.role === "manager" || userData.role === "employee" ? (
+                        {userData.current.role === "manager" || userData.current.role === "employee" ? (
                             <>
                                 <li><button onClick={() => setNavPage(0)}>Submitted Claims</button></li>
                                 <li><button onClick={() => setNavPage(1)}>Unsubmitted Claims</button></li>
@@ -81,6 +81,11 @@ function App() {
                                 <li><button onClick={() => setNavPage(0)}>Add New User</button></li>
                                 <li><button onClick={() => setNavPage(1)}>Edit User Account</button></li>
                                 <li><button onClick={() => setNavPage(2)}>Delete User</button></li>
+                            </>
+                        ) : userData.current.role === "finance" ? (
+                            <>
+                                <li><button onClick={() => setNavPage(0)}>Submitted Claims</button></li>
+                                <li><button onClick={() => setNavPage(1)}>Download Claims</button></li>
                             </>
                         ) : null}
                         <li><button onClick={Logout}>Logout</button></li>
@@ -112,7 +117,7 @@ function App() {
                     ) : page === 1 ? (
                         <Admin userData={userData} colourMode={colourMode} navPage={navPage} setNavPage={setNavPage} page={page}/>
                     ) : page === 2 ? (
-                        <Finance userData={userData} colourMode={colourMode} />
+                        <Finance userData={userData} colourMode={colourMode} navPage={navPage} />
                     ) : page === 3 ? (
                         <EmployeeAndManager userData={userData} colourMode={colourMode} navPage={navPage} setNavPage={setNavPage} />
                     ) : (
