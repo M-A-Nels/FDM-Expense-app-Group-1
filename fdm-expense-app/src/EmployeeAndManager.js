@@ -2,6 +2,7 @@ import {useEffect, useState} from "react";
 import SubmittedClaims from "./SubmittedClaims";
 import UnsubmittedClaims from "./UnsubmittedClaims";
 import AddClaim from "./AddClaim";
+import ManageClaims from "./ManageClaims";
 
 
 function EmployeeAndManager({userData,colourMode,navPage,setNavPage}) {
@@ -13,13 +14,13 @@ function EmployeeAndManager({userData,colourMode,navPage,setNavPage}) {
         <>
             {
                 navPage === 0 ? (
-                    <SubmittedClaims ids={[userData.current.id]} colourMode={colourMode} role={userData.current.role} approvable={false}/>
+                    <AddClaim colourMode={colourMode} userData={userData} navPage={navPage} setNavPage={setNavPage} claimId={claimIdForEdit} setClaimId={setClaimIdForEdit}/>
                 ) : navPage === 1 ? (
                     <UnsubmittedClaims colourMode={colourMode} userData={userData} setNavPage={setNavPage} setClaimIdForEdit={setClaimIdForEdit}/>
                 ) : navPage === 2 ? (
-                    <AddClaim colourMode={colourMode} userData={userData} navPage={navPage} setNavPage={setNavPage} claimId={claimIdForEdit} setClaimId={setClaimIdForEdit}/>
+                    <SubmittedClaims ids={[userData.current.id]} colourMode={colourMode} role={userData.current.role} approvable={false} navPage={navPage}/>
                 ) : navPage === 3 ? (
-                    <SubmittedClaims ids={userData.current.employee_user_ids} colourMode={colourMode} role={userData.current.role} approvable={true}/>
+                    <ManageClaims ids={userData.current.employee_user_ids} colourMode={colourMode} approvable={true} navPage={navPage} navPage={navPage}/>
                 ) : (
                     <p>Error</p>
                 )

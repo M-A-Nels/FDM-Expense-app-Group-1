@@ -18,12 +18,13 @@ function App() {
     const dropdownRef = useRef(null);
 
     // Test -----------------
-    /*
+/*
     useEffect(() => {
-        setPage(0);
+        setPage(3);
         setNavPage(0);
+        userData.current.role = "employee";
     }, [])
-    */
+*/
 
     // Test end ------------------
 
@@ -67,11 +68,12 @@ function App() {
                 <img src={logo} className="logo" alt="logo" />
                 <nav className="nav-box">
                     <ul>
-                        {userData.current.role === "manager" || userData.role === "employee" ? (
+                        {userData.current.role === "manager" || userData.current.role === "employee" ? (
                             <>
-                                <li><button onClick={() => setNavPage(0)}>Submitted Claims</button></li>
+                                <li><button onClick={() => setNavPage(0)}>Make New Claims</button></li>
                                 <li><button onClick={() => setNavPage(1)}>Unsubmitted Claims</button></li>
-                                {userData.role === "manager" && (
+                                <li><button onClick={() => setNavPage(2)}>Submitted Claims</button></li>
+                                {userData.current.role === "manager" && (
                                     <li><button onClick={() => setNavPage(3)}>Manager Tab</button></li>
                                 )}
                             </>

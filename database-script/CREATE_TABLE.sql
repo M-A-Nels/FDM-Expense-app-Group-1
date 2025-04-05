@@ -104,7 +104,7 @@ CREATE TABLE proof (
     claim_id INT NOT NULL,
     proof_url VARCHAR(255) NOT NULL,
     PRIMARY KEY (claim_id,proof_url) UNIQUE NOT NULL,
-    FOREIGN KEY (claim_id) REFERENCES claim(id)
+    FOREIGN KEY (claim_id) REFERENCES claim(id) ON DELETE CASCADE
 );
 
 INSERT INTO user (f_name, l_name, country, dob, job_role) VALUES ('system','admin','England','2025-03-26','admin');
@@ -193,7 +193,7 @@ CREATE TABLE proof (
     claim_id INT NOT NULL,
     proof_url VARCHAR(255) NOT NULL,
     PRIMARY KEY (claim_id, proof_url),
-    FOREIGN KEY (claim_id) REFERENCES claim(id)
+    FOREIGN KEY (claim_id) REFERENCES claim(id) ON DELETE CASCADE
 );
 
 INSERT INTO user (f_name, l_name, country, dob, job_role) VALUES ('system','admin','England','2025-03-26','admin');

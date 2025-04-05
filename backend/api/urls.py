@@ -6,7 +6,7 @@ from .views import (
     getManagers, submitClaim, deleteClaim, getSubmittedClaims, editFormData,
     addClaimImages, financeClaims, sortClaimsFinance, managerApproved,
     financeApproved, getImage, getUnsubmittedClaims, getSingularUnsubmittedClaim,
-    sortUnsubmittedClaims, rejectClaim, sortSubmittedClaims
+    sortUnsubmittedClaims, rejectClaim, sortSubmittedClaims, getManageSubmittedClaims
 )
 
 urlpatterns = [
@@ -44,4 +44,7 @@ urlpatterns = [
     path('financeApproved/', financeApproved), ## needs fixing, needs to match the new DB
     path('sortSubmittedClaims/', sortSubmittedClaims),
     path('rejectClaim/',rejectClaim),
+
+    # manager
+    path('getManageSubmittedClaims/',getManageSubmittedClaims)
 ]
