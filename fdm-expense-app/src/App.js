@@ -18,12 +18,13 @@ function App() {
     const dropdownRef = useRef(null);
 
     // Test -----------------
-    /*
+
     useEffect(() => {
-        setPage(0);
-        setNavPage(0);
+        setPage(1);
+        setNavPage(1);
+        userData.current.role = "finance";
     }, [])
-    */
+
 
     // Test end ------------------
 
