@@ -83,6 +83,11 @@ function App() {
                                 <li><button onClick={() => setNavPage(1)}>Edit User Account</button></li>
                                 <li><button onClick={() => setNavPage(2)}>Delete User</button></li>
                             </>
+                        ) : userData.current.role === "finance" ? (
+                            <>
+                                <li><button onClick={() => setNavPage(0)}>Submitted Claims</button></li>
+                                <li><button onClick={() => setNavPage(1)}>Download Claims</button></li>
+                            </>
                         ) : null}
                         <li><button onClick={Logout}>Logout</button></li>
                     </ul>
@@ -113,7 +118,7 @@ function App() {
                     ) : page === 1 ? (
                         <Admin userData={userData} colourMode={colourMode} navPage={navPage} setNavPage={setNavPage} page={page}/>
                     ) : page === 2 ? (
-                        <Finance userData={userData} colourMode={colourMode} />
+                        <Finance userData={userData} colourMode={colourMode} navPage={navPage} />
                     ) : page === 3 ? (
                         <EmployeeAndManager userData={userData} colourMode={colourMode} navPage={navPage} setNavPage={setNavPage} />
                     ) : (

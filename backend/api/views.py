@@ -2,9 +2,11 @@ import os
 import time
 
 from django.shortcuts import render
-from django.http import JsonResponse
+from django.http import JsonResponse, HttpResponse
 import MySQLdb   # Pycharm shows that this is an error but it works fine.
 import json
+import datetime
+import csv
 
 from django.views.decorators.csrf import csrf_exempt
 
@@ -1157,3 +1159,69 @@ def getImage(request):
 
     else:
         return JsonResponse([{'error': 'Only GET requests allowed'}], safe=False, status=405)
+
+
+
+
+# -----------------------------------------------------------------------------
+
+# CSV Export Functionality
+# Expected request body:
+# {
+#   "country": "UK",
+#   "start_date": "2024-01-01",
+#   "end_date": "2024-12-31"
+# }
+
+def export_csv(request):
+    if request.method == 'POST':
+        try:
+            # Parse JSON body
+            body_unicode = request.body.decode('utf-8')
+            body_data = json.loads(body_unicode)
+            country = body_data.get('country')
+            start_date = body_data.get('start_date')  # format: 'YYYY-MM-DD'
+            end_date = body_data.get('end_date')      # format: 'YYYY-MM-DD'
+
+            # Connect to database
+            db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
+            cursor = db.cursor()
+
+            # Query only finance_approved claims within date range and country
+            cursor.execute("""
+                SELECT c.id, c.title, c.claim_type, c.claim_desc, c.amount, s.claim_status,
+                       s.reimbursement_amount, u.f_name, u.l_name, c.currency
+                FROM claim c
+                JOIN submitted_claim s ON s.claim_id = c.id
+                JOIN user u ON c.user_id = u.id
+                WHERE s.claim_status = 'finance_approved'
+                  AND u.country = %s
+                  AND DATE(s.date_submitted) BETWEEN %s AND %s;
+            """, (country, start_date, end_date))
+
+            claims = cursor.fetchall()
+            db.close()
+
+            # Prepare CSV response
+            response = HttpResponse(content_type='text/csv')
+            filename = f"FinanceApprovedClaims_{country}_{start_date}_to_{end_date}_{datetime.datetime.now().strftime('%Y-%m-%d_%H-%M-%S')}.csv"
+            response['Content-Disposition'] = f'attachment; filename={filename}'
+
+            writer = csv.writer(response)
+            writer.writerow([
+                'ID', 'Title', 'Claim Type', 'Description', 'Amount',
+                'Claim Status', 'Reimbursement Amount', 'Employee Name', 'Currency'
+            ])
+
+            for row in claims:
+                writer.writerow([
+                    row[0], row[1], row[2], row[3], row[4],
+                    row[5], row[6], f"{row[7]} {row[8]}", row[9]
+                ])
+
+            return response
+
+        except Exception as e:
+            return HttpResponse(f"Error: {str(e)}", status=500)
+    else:
+        return HttpResponse("Only POST allowed", status=405)
