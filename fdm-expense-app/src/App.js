@@ -68,7 +68,7 @@ function App() {
                 <img src={logo} className="logo" alt="logo" />
                 <nav className="nav-box">
                     <ul>
-                        {userData.current.role === "manager" || userData.role === "employee" ? (
+                        {userData.current.role === "manager" || userData.current.role === "employee" ? (
                             <>
                                 <li><button onClick={() => setNavPage(0)}>Submitted Claims</button></li>
                                 <li><button onClick={() => setNavPage(1)}>Unsubmitted Claims</button></li>
