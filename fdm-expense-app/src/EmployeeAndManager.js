@@ -20,7 +20,7 @@ function EmployeeAndManager({userData,colourMode,navPage,setNavPage}) {
                 ) : navPage === 2 ? (
                     <SubmittedClaims ids={[userData.current.id]} colourMode={colourMode} role={userData.current.role} approvable={false} navPage={navPage}/>
                 ) : navPage === 3 ? (
-                    <ManageClaims ids={userData.current.employee_user_ids} colourMode={colourMode} approvable={true} navPage={navPage} navPage={navPage}/>
+                    <ManageClaims ids={userData.current.employee_user_ids} colourMode={colourMode} approvable={true} navPage={navPage}/>
                 ) : (
                     <p>Error</p>
                 )

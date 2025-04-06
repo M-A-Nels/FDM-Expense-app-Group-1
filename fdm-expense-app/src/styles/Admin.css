@@ -128,9 +128,10 @@
 .lightMode .admin-box input,
 .lightMode .admin-box select {
     background-color: transparent;
-    border-bottom: 2px solid rgba(219, 218, 224, 0.9);
-    color: var(--white);
+    border-bottom: 2px solid rgba(235, 234, 238, 0.957);
 }
+.lightMode .admin-box input,
+.lightMode .admin-box select,
 .lightMode .admin-box input::placeholder,
 .lightMode .admin-box select::placeholder {
     color: var(--white);
@@ -159,9 +160,8 @@
     box-shadow: 0 8px 18px rgba(0, 0, 0, 0.2);
 }
 .lightMode .submitBtn:active {
-    background-color: var(--dropdown-hover);
-    color: var(--dropdown-purple);
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2) inset;
+    background-color: rgba(0, 0, 0, 0.2);
+    color: var(--dropdown-hover);
 }
 .lightMode .submitBtn:focus {
     border-color: var(--dropdown-purple);
@@ -181,7 +181,7 @@
 /* labels & input */
 .darkMode .admin-box label {
     color: var(--dark-white);
-    border-left: 3px solid var(--lime);
+    border-left: 3px solid var(--light-lime);
 }
 
 .darkMode .admin-box input,
@@ -208,19 +208,18 @@
 
 /* submit button */
 .darkMode .submitBtn {
-    background-color: var(--lime);
-    border: 2px solid var(--lime);
+    background-color: var(--light-lime);
+    border: 2px solid var(--light-lime);
     color: #1f1f1f;
     box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
 }
 .darkMode .submitBtn:hover {
-    background-color: var(--light-lime);
     box-shadow: 0 8px 18px rgba(0, 0, 0, 0.2);
+    background-color: rgba(231, 255, 136, 0.9)
 }
 .darkMode .submitBtn:active {
-    background-color: var(--dropdown-hover-dark-mode);
-    color: var(--dropdown-dark-mode);
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2) inset;
+    background-color: rgba(0, 0, 0, 0.2);
+    color: var(--dropdown-hover-dark-mode);
 }
 .darkMode .submitBtn:focus {
     border-color: var(--dropdown-dark-mode);

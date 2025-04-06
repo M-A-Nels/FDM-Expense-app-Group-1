@@ -23,14 +23,14 @@ function App() {
 
     // Test -----------------
     // 0 0 "" (Login)
-    // 1 2 Admin
-    // 2 3 Finance
-    // 3 4 Employee and Manager
+    // 1 0 "admin"
+    // 2 0 "finance"
+    // 3 0 "employee" or "manager"
 
     useEffect(() => {
-        setPage(1);
-        setNavPage(2);
-        userData.current.role = "admin";
+        setPage(3);
+        setNavPage(0);
+        userData.current.role = "manager";
     }, [])
 
 
@@ -57,6 +57,7 @@ function App() {
         setNavPage(0);
         userData.current = {};
         setIsLoggedIn(false);
+        setNavbarOpen(false);
     }
 
     // Handle Dropdown Click
@@ -92,22 +93,41 @@ function App() {
                         <ul>
                             {userData.current.role === "manager" || userData.current.role === "employee" ? (
                                 <>
-                                    <li><button onClick={() => setNavPage(0)}>Submitted Claims</button></li>
-                                    <li><button onClick={() => setNavPage(1)}>Unsubmitted Claims</button></li>
-                                    {userData.role === "manager" && (
-                                        <li><button onClick={() => setNavPage(3)}>Manager Tab</button></li>
+                                    <li className={navPage === 0 ? "currentPage" : ""}>
+                                        <button onClick={() => setNavPage(0)}>Add Claim</button>
+                                    </li>
+                                    <li className={navPage === 1 ? "currentPage" : ""}>
+                                        <button onClick={() => setNavPage(1)}>Unsubmitted Claims</button>
+                                    </li>
+                                    <li className={navPage === 2 ? "currentPage" : ""}>
+                                        <button onClick={() => setNavPage(2)}>Submitted Claims</button>
+                                    </li>
+                                    {userData.current.role === "manager" && (
+                                        <li className={navPage === 3 ? "currentPage" : ""}>
+                                            <button onClick={() => setNavPage(3)}>Manager</button>
+                                        </li>
                                     )}
                                 </>
                             ) : userData.current.role === "admin" ? (
                                 <>
-                                    <li><button onClick={() => setNavPage(0)}>Add New User</button></li>
-                                    <li><button onClick={() => setNavPage(1)}>Edit User Account</button></li>
-                                    <li><button onClick={() => setNavPage(2)}>Delete User</button></li>
+                                    <li className={navPage === 0 ? "currentPage" : ""}>
+                                        <button onClick={() => setNavPage(0)}>Add New User</button>
+                                    </li>
+                                    <li className={navPage === 1 ? "currentPage" : ""}>
+                                        <button onClick={() => setNavPage(1)}>Edit User Account</button>
+                                    </li>
+                                    <li className={navPage === 2 ? "currentPage" : ""}>
+                                        <button onClick={() => setNavPage(2)}>Delete User</button>
+                                    </li>
                                 </>
                             ) : userData.current.role === "finance" ? (
                                 <>
-                                    <li><button onClick={() => setNavPage(0)}>Submitted Claims</button></li>
-                                    <li><button onClick={() => setNavPage(1)}>Download Claims</button></li>
+                                    <li className={navPage === 0 ? "currentPage" : ""}>
+                                        <button onClick={() => setNavPage(0)}>Submitted Claims</button>
+                                    </li>
+                                    <li className={navPage === 1 ? "currentPage" : ""}>
+                                        <button onClick={() => setNavPage(1)}>Download Claims</button>
+                                    </li>
                                 </>
                             ) : null}
                             <li><button onClick={Logout}>Logout</button></li>
