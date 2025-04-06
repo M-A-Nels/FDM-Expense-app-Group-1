@@ -2,6 +2,7 @@ import logo from './images/logo1.png';
 import mode from './images/mode.png';
 import menu from './images/menu.png';
 import './styles/App.css';
+import './styles/Colours.css';
 import { useState, useEffect, useRef } from "react";
 import Login from "./Login";
 import Admin from "./Admin";
@@ -27,9 +28,9 @@ function App() {
     // 3 4 Employee and Manager
 
     useEffect(() => {
-        setPage(0);
-        setNavPage(0);
-        userData.current.role = "";
+        setPage(1);
+        setNavPage(2);
+        userData.current.role = "admin";
     }, [])
 
 

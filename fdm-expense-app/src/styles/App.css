@@ -156,6 +156,7 @@ button {
     display: flex;
     height: auto;
     width: fit-content;
+    justify-self: center;;
     max-width: 100%;
     gap: 1rem;
 }
@@ -311,6 +312,10 @@ button {
     justify-self: end;
 }
 
+.menuBtn {
+    display: none;
+}
+
 /* claims */
 
 .claim-list {
@@ -404,12 +409,16 @@ button {
         left: 13.2rem;
     }
 
-    /* open close end */
-
     .menuBtn img {
         height: 2rem;
         margin: .5rem 0;
     }
+
+    .main-header.open .lang-dropdown {
+        margin: .5rem 0;
+    }
+    
+    /* open close end */
 
     .modeBtn {
         position: absolute;
@@ -425,10 +434,6 @@ button {
 
     .lang-dropdown {
         padding: 0;
-    }
-
-    .main-header.open .lang-dropdown {
-        margin: .5rem 0;
     }
 
     /* nav bar */
