@@ -16,7 +16,7 @@ function EmployeeAndManager({userData,colourMode,navPage,setNavPage}) {
                 navPage === 0 ? (
                     <AddClaim colourMode={colourMode} userData={userData} navPage={navPage} setNavPage={setNavPage} claimId={claimIdForEdit} setClaimId={setClaimIdForEdit}/>
                 ) : navPage === 1 ? (
-                    <UnsubmittedClaims colourMode={colourMode} userData={userData} setNavPage={setNavPage} setClaimIdForEdit={setClaimIdForEdit}/>
+                    <UnsubmittedClaims colourMode={colourMode} navPage={navPage} userData={userData} setNavPage={setNavPage} setClaimIdForEdit={setClaimIdForEdit}/>
                 ) : navPage === 2 ? (
                     <SubmittedClaims ids={[userData.current.id]} colourMode={colourMode} role={userData.current.role} approvable={false} navPage={navPage}/>
                 ) : navPage === 3 ? (

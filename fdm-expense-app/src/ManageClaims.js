@@ -11,7 +11,7 @@ function ManageClaims({ids,colourMode, approvable, navPage}) {
     const [dropdownOpen, setDropdownOpen] = useState(false);
     const dropdownRef = useRef(null);
     const [showEvidence, setShowEvidence] = useState(null);
-    const [img, setImg] = useState(null);
+    const img = useRef(null);
     const [amountType, setAmountType] = useState("full");
     const [customAmount, setCustomAmount] = useState("");
     const [rejectionReason, setRejectionReason] = useState("");
@@ -22,36 +22,27 @@ function ManageClaims({ids,colourMode, approvable, navPage}) {
         setSortOption("Recent");
         setDropdownOpen(false);
         setShowEvidence(null);
-        setImg(null);
+        img.current = null;
         setAmountType("full");
         setCustomAmount("");
         setRejectionReason("");
         setSelectedAction(null);
     }, [navPage]);
 
-    const getSubmittedClaims = () => {
-        axios.post("http://localhost:8000/api/getManageSubmittedClaims/", {
-            id: ids
-        }).then((response) => {
-            setClaims(response.data);
-        }).catch((error) => {console.log(error)});
-
-        setShowEvidence(null);
-    }
-
     useEffect(() => {
-        getSubmittedClaims();
+        getSortedManagerClaims(null,"recent");
     },[])
 
-    const getSortedClaims = (e) => {
-        axios.get('http://localhost:8000/api/sortSubmittedClaims/', {
+    const getSortedManagerClaims = (e,sort) => {
+        axios.post('http://localhost:8000/api/sortManageSubmittedClaims/', {
             id: ids,
-            sort: e.target.value,
+            sort: sort,
         }).then((response) => {
             setClaims(response.data);
-            setSortOption(e.target.innerText);
             setDropdownOpen(false);
         }).catch((error) => {console.log(error)});
+        setShowEvidence(null);
+        setSelectedAction(null);
     }
 
     useEffect(() => {
@@ -70,60 +61,12 @@ function ManageClaims({ids,colourMode, approvable, navPage}) {
         };
     }, [dropdownOpen]);
 
-    // Test data  ------------------------
-
-    /*
-    claims[0] = {
-        id: "1",
-        vendor: "British Airways",
-        title: "Business Trip to London",
-        type: "Travel",
-        date: "01/03/2025",
-        description: "Flight and accommodation expenses for a client meeting in London.",
-        amount: "450.00",
-        reimbursed: "0.00",
-        status: "Manager Approved",
-        currency: "£",
-        employee_name: "John Doe",
-    };
-
-    claims[1] = {
-        id: "2",
-        vendor: "Office Depot",
-        title: "Office Supplies",
-        type: "Office Expense",
-        date: "05/03/2025",
-        description: "Purchased office stationery including pens, notebooks, and printer ink.",
-        amount: "75.50",
-        reimbursed: "0.00",
-        status: "Pending",
-        currency: "£",
-        employee_name: "John Doe",
-    };
-
-    claims[2] = {
-        id: "3",
-        vendor: "Tech Conference Inc.",
-        title: "Conference Ticket",
-        type: "Professional Development",
-        date: "25/02/2025",
-        description: "Attended a tech conference to enhance skills and network with professionals.",
-        amount: "300.00",
-        reimbursed: "150.00",
-        status: "Finance Approved",
-        currency: "£",
-        employee_name: "John Doe",
-    };
-    */
-
-    // Test data end -------------------
-
     const managerApproved = (claimId) => {
         console.log(`manager approve claim ${claimId}`);
         axios.post("http://localhost:8000/api/managerApproved/", {
             claimId: claimId
         }).then(() => {
-            getSubmittedClaims();
+            getSortedManagerClaims(null,"recent");
         }).catch((error) => {console.log(error)});
     }
 
@@ -138,7 +81,7 @@ function ManageClaims({ids,colourMode, approvable, navPage}) {
             } catch (error) {
                 console.error("Error fetching image:", error);
             }
-            setImg(imageUrl);
+            img.current = imageUrl;
             setShowEvidence(index);
         }
         else {
@@ -148,37 +91,23 @@ function ManageClaims({ids,colourMode, approvable, navPage}) {
 
     const getImage = async (claimId) => {
         try {
-            const response = await axios.get("http://localhost:8000/api/getImage/", {
+            const response = await axios.post("http://localhost:8000/api/getImage/", {
                 responseType: "blob",
                 params: { id: claimId }
             });
-            return URL.createObjectURL(response.data);
+            return response.data.fileUrl.replace(/\\/g, '/');
         } catch (error) {
             console.error("Error fetching image:", error);
             return null;
         }
     };
 
-    const financeApproved = (claimId, index) => {
-        let am = amountType === 'custom' ? customAmount : 'full';
-
-        axios.post("http://localhost:8000/api/financeApproved/", {
-            claimId: claimId,
-            amount: am,
-        }).then(() => {
-            getSubmittedClaims();
-        }).catch((error) => {console.log(error)});
-
-        console.log(`finance approve claim ${claimId} with amount: ${am}`);
-        setSelectedAction(null);
-    }
-
     const rejectClaim = (claimId, index) => {
         axios.post("http://localhost:8000/api/rejectClaim/", {
             claimId: claimId,
             reason: rejectionReason
         }).then(() => {
-            getSubmittedClaims();
+            getSortedManagerClaims(null,"recent");
         }).catch((error) => {console.log(error)});
 
         console.log(`reject claim ${claimId} with reason: ${rejectionReason[claimId]}`);
@@ -209,9 +138,9 @@ function ManageClaims({ids,colourMode, approvable, navPage}) {
                 </button>
                 {dropdownOpen && (
                     <ul className="sort-dropdown-menu">
-                        <li onClick={(e) => getSortedClaims(e, "recent")}>Recent</li>
-                        <li onClick={(e) => getSortedClaims(e, "name")}>Name</li>
-                        <li onClick={(e) => getSortedClaims(e, "type")}>Type</li>
+                        <li onClick={(e) => getSortedManagerClaims(e, "recent")}>Recent</li>
+                        <li onClick={(e) => getSortedManagerClaims(e, "name")}>Name</li>
+                        <li onClick={(e) => getSortedManagerClaims(e, "type")}>Type</li>
                     </ul>
                 )}
             </div>
@@ -274,7 +203,7 @@ function ManageClaims({ids,colourMode, approvable, navPage}) {
                             <div>
                                 <p>{claim.description}</p>
                                 <p>Evidence:</p>
-                                <img src={img} alt={`Evidence ${claim.id}`} />
+                                <img src={img.current} alt={`Evidence ${claim.id}`} />
 
                             </div>
                         )}
