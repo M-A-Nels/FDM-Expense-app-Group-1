@@ -35,7 +35,7 @@ h3, p {
 .main-content {
     grid-area: main;
     box-sizing: border-box;
-    padding: 1rem 1rem 1rem 1.5rem;
+    padding: 1.9rem 1rem 1rem 1.5rem;
 }
 
 footer {
@@ -63,7 +63,7 @@ footer {
     color: var(--white);
 }
 
-.nav-box li:hover:not(.currentPage) button{
+.lightMode .nav-box li:hover:not(.currentPage) button{
     color: var(--lime);
 }
 
@@ -90,6 +90,10 @@ footer {
 
 .lightMode .nav-box ul li button {
     color: var(--white);
+}
+
+.darkMode .nav-box li:hover:not(.currentPage) button{
+    color: var(--light-lime);
 }
 
 .darkMode .main-header, .darkMode footer {
@@ -162,8 +166,7 @@ button {
     display: flex;
     height: auto;
     width: fit-content;
-    justify-self: center;;
-    max-width: 100%;
+    justify-self: center;
 }
 
 .nav-box ul {
@@ -449,8 +452,14 @@ button {
 
     .nav-box, .nav-box.open {
         align-self: start;
-        margin-top: .8rem;
+        margin: .8rem 0 0 0;
+        width: 100%;
         display: block;
+    }
+
+    .nav-box.open {
+        margin: .8rem .5rem 0 0;
+        width: 95%;
     }
 
     .lightMode .nav-box ul, .darkMode .nav-box ul {
@@ -489,7 +498,7 @@ button {
     /* main */
 
     .main-content {
-        padding-top: 6.5rem;
+        padding-top: 5.5rem;
         height: auto;
     }
 

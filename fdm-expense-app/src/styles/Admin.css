@@ -21,7 +21,6 @@
     grid-template-columns: auto auto 1fr auto;
     gap: 1rem 1rem;
     padding: 2rem 1rem;
-    margin-top: .3rem;
     align-items: center;
     justify-content: center;
     height: fit-content;
@@ -79,8 +78,26 @@
     transition: background-color 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
 }
 
-/* Responsive layout */
+/* -------------------------------
+   RESPONSIVE LAYOUT
+---------------------------------- */
+
 @media (max-width: 1024px) {
+    .admin-box form {
+        grid-template-columns: 1fr auto;
+        gap: 1.1rem;
+    }
+
+    #userSelect label{
+        grid-column: span 1;
+    }
+
+    .submitBtn {
+        grid-column: span 2;
+    }
+}
+
+@media (max-width: 655px) {
     .admin-box form {
         grid-template-columns: 1fr auto;
         gap: 1.1rem;
@@ -88,18 +105,11 @@
 
     .admin-box input,
     .admin-box select {
-        width: 12rem;
-    }
-    #userSelect label{
-        grid-column: span 1;
+        width: 9.5rem;
     }
     .admin-box #userSelect select{
         width: 8.4rem;
         padding-left: .3rem;
-    }
-
-    .submitBtn {
-        grid-column: span 2;
     }
 }
 
