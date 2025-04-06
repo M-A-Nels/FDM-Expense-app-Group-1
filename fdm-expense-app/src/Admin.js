@@ -1,4 +1,4 @@
-import './styles/App.css';
+import './styles/Admin.css';
 import axios from "axios";
 import {useEffect, useState} from "react";
 
@@ -88,15 +88,15 @@ function Admin({userData,colourMode,navPage,setNavPage,page}) {
     }
 
     return (
-        <>
+        <div className="admin-box">
             {
                 navPage === 0 ? (
                     <form onSubmit={addUser}>
                         <label>First Name</label>
-                        <input type="text" name="firstName" value={addFormData.firstName} onChange={handleAddChange} required={true}/>
+                        <input type="text" name="firstName" placeholder="First Name" value={addFormData.firstName} onChange={handleAddChange} required={true}/>
 
                         <label>Last Name</label>
-                        <input type="text" name="lastName" value={addFormData.lastName} onChange={handleAddChange} required={true}/>
+                        <input type="text" name="lastName" placeholder="Last Name" value={addFormData.lastName} onChange={handleAddChange} required={true}/>
 
                         <label>Date of Birth</label>
                         <input type="date" name="dob" value={addFormData.dob} onChange={handleAddChange} required={true}/>
@@ -134,12 +134,12 @@ function Admin({userData,colourMode,navPage,setNavPage,page}) {
                         </select>
 
                         <label>Username</label>
-                        <input type="text" name="username" value={addFormData.username} onChange={handleAddChange} required={true}/>
+                        <input type="text" name="username" placeholder="Username" value={addFormData.username} onChange={handleAddChange} required={true}/>
 
                         <label>Password</label>
-                        <input type="password" name="password" value={addFormData.password} onChange={handleAddChange} required={true}/>
+                        <input type="password" name="password" placeholder="Password" value={addFormData.password} onChange={handleAddChange} required={true}/>
 
-                        <button type="submit">Submit</button>
+                        <button className="submitBtn" type="submit">Submit</button>
                     </form>
                 ) : navPage === 1 ? (
                     <form onSubmit={editRole}>
@@ -167,27 +167,27 @@ function Admin({userData,colourMode,navPage,setNavPage,page}) {
                         </select>
 
                         <label>Username</label>
-                        <input type="text" name="username" value={editFormData.username} onChange={handleEditChange}/>
+                        <input type="text" name="username" placeholder="Username" value={editFormData.username} onChange={handleEditChange}/>
 
                         <label>Password</label>
-                        <input type="password" name="password" value={editFormData.password} onChange={handleEditChange}/>
+                        <input type="password" name="password" placeholder="Password" value={editFormData.password} onChange={handleEditChange}/>
 
-                        <button type="submit">Submit</button>
+                        <button className="submitBtn" type="submit">Submit</button>
                     </form>
                 ) : navPage === 2 ? (
-                    <form onSubmit={deleteUser}>
-                        <label>Choose User you want to delete:</label>
+                    <form id="userSelect" onSubmit={deleteUser}>
+                        <label>Select user to delete:</label>
                         <select name="id" value={deleteFormData.id} onChange={handleDeleteChange} required={true}>
                             <option value="">Select a user</option>
                             {users.map((user) => (
                                 <option key={user.id} value={user.id}>{user.id}: {user.firstName} {user.lastName}</option>
                             ))}
                         </select>
-                        <button type="submit">Delete</button>
+                        <button className="submitBtn" type="submit">Delete</button>
                     </form>
                 ) : (<p>Error</p>)
             }
-        </>
+        </div>
     );
 }
 
