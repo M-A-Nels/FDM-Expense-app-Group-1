@@ -11,7 +11,7 @@ function FinanceClaimView({ids,colourMode, approvable, navPage}) {
     const [dropdownOpen, setDropdownOpen] = useState(false);
     const dropdownRef = useRef(null);
     const [showEvidence, setShowEvidence] = useState(null);
-    const [img, setImg] = useState(null);
+    const img = useRef(null);
     const [amountType, setAmountType] = useState("full");
     const [customAmount, setCustomAmount] = useState("");
     const [rejectionReason, setRejectionReason] = useState("");
@@ -22,37 +22,28 @@ function FinanceClaimView({ids,colourMode, approvable, navPage}) {
         setSortOption("Recent");
         setDropdownOpen(false);
         setShowEvidence(null);
-        setImg(null);
+        img.current = null;
         setAmountType("full");
         setCustomAmount("");
         setRejectionReason("");
         setSelectedAction(null);
     }, [navPage]);
 
-    const getSubmittedClaims = (link) => {
-        axios.post("http://localhost:8000/api/financeClaims/", {
-            id: ids
-        }).then((response) => {
-            setClaims(response.data);
-            console.log(response.data + "response Data");
-        }).catch((error) => {console.log(error)});
-
-        setShowEvidence(null);
-    }
 
     useEffect(() => {
-        getSubmittedClaims();
+        getSortedFinanceClaims(null, "recent");
     },[])
 
-    const getSortedClaims = (e) => {
-        axios.get("http://localhost:8000/api/sortClaimsFinance/", {
+    const getSortedFinanceClaims = (e,sort) => {
+        axios.post("http://localhost:8000/api/sortClaimsFinance/", {
             id: ids,
-            sort: e.target.value,
+            sort: sort,
         }).then((response) => {
             setClaims(response.data);
-            setSortOption(e.target.innerText);
             setDropdownOpen(false);
         }).catch((error) => {console.log(error)});
+        setShowEvidence(null);
+        setSelectedAction(null);
     }
 
     useEffect(() => {
@@ -83,7 +74,7 @@ function FinanceClaimView({ids,colourMode, approvable, navPage}) {
             } catch (error) {
                 console.error("Error fetching image:", error);
             }
-            setImg(imageUrl);
+            img.current = imageUrl;
             setShowEvidence(index);
         }
         else {
@@ -93,11 +84,11 @@ function FinanceClaimView({ids,colourMode, approvable, navPage}) {
 
     const getImage = async (claimId) => {
         try {
-            const response = await axios.get("http://localhost:8000/api/getImage/", {
+            const response = await axios.post("http://localhost:8000/api/getImage/", {
                 responseType: "blob",
                 params: { id: claimId }
             });
-            return URL.createObjectURL(response.data);
+            return response.data.fileUrl.replace(/\\/g, '/');
         } catch (error) {
             console.error("Error fetching image:", error);
             return null;
@@ -111,7 +102,7 @@ function FinanceClaimView({ids,colourMode, approvable, navPage}) {
             claimId: claimId,
             amount: am,
         }).then(() => {
-            getSubmittedClaims();
+            getSortedFinanceClaims(null, "recent")
         }).catch((error) => {console.log(error)});
 
         console.log(`finance approve claim ${claimId} with amount: ${am}`);
@@ -123,7 +114,7 @@ function FinanceClaimView({ids,colourMode, approvable, navPage}) {
             claimId: claimId,
             rejection_reason: rejectionReason
         }).then(() => {
-            getSubmittedClaims();
+            getSortedFinanceClaims(null, "recent")
         }).catch((error) => {console.log(error)});
 
         console.log(`reject claim ${claimId} with reason: ${rejectionReason[claimId]}`);
@@ -154,9 +145,9 @@ function FinanceClaimView({ids,colourMode, approvable, navPage}) {
                 </button>
                 {dropdownOpen && (
                     <ul className="sort-dropdown-menu">
-                        <li onClick={(e) => getSortedClaims(e, "recent")}>Recent</li>
-                        <li onClick={(e) => getSortedClaims(e, "name")}>Name</li>
-                        <li onClick={(e) => getSortedClaims(e, "type")}>Type</li>
+                        <li onClick={(e) => getSortedFinanceClaims(e, "recent")}>Recent</li>
+                        <li onClick={(e) => getSortedFinanceClaims(e, "name")}>Name</li>
+                        <li onClick={(e) => getSortedFinanceClaims(e, "type")}>Type</li>
                     </ul>
                 )}
             </div>
@@ -236,7 +227,7 @@ function FinanceClaimView({ids,colourMode, approvable, navPage}) {
                             <div>
                                 <p>{claim.description}</p>
                                 <p>Evidence:</p>
-                                <img src={img} alt={`Evidence ${claim.id}`} />
+                                <img src={img.current} alt={`Evidence ${claim.id}`} />
 
                             </div>
                         )}

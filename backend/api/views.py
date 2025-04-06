@@ -2,7 +2,7 @@ import os
 import time
 
 from django.shortcuts import render
-from django.http import JsonResponse, HttpResponse
+from django.http import JsonResponse, HttpResponse, FileResponse
 import MySQLdb   # Pycharm shows that this is an error but it works fine.
 import json
 import datetime
@@ -298,13 +298,11 @@ def sortUnsubmittedClaims(request):
             user_id = body_data.get('id')  # Now expecting only a string
             sort = body_data.get('sort')
 
-            # Validate it's a string
-            if not isinstance(user_id, str):
-                return JsonResponse({'error': 'User ID must be a string'}, status=400)
-
             # Step 2: Determine sort criteria
-            sort_column = 'id' if sort == 'Recent' else 'title' if sort == 'name' else 'claim_type' if sort == 'type' else None
+            sort_column = 'id' if sort == 'recent' else 'title' if sort == 'name' else 'claim_type' if sort == 'type' else None
+            order = 'DESC' if sort == 'recent' or sort == 'type' else 'ASC' if sort == 'name' else 'ASC'
             if sort_column is None:
+                print('Invalid sort criteria',sort)
                 return JsonResponse({'error': 'Invalid sort criteria'}, status=400)
 
             # Step 3: Connect to DB and fetch sorted claims
@@ -318,7 +316,7 @@ def sortUnsubmittedClaims(request):
                 AND NOT EXISTS (
                     SELECT 1 FROM submitted_claim s WHERE s.claim_id = c.id
                 )
-                ORDER BY {sort_column};
+                ORDER BY {sort_column} {order};
             """
             cursor.execute(query, (user_id,))
             claims = cursor.fetchall()
@@ -341,6 +339,7 @@ def sortUnsubmittedClaims(request):
             return JsonResponse(claims_list, safe=False)
 
         except Exception as e:
+            print(e)
             return JsonResponse({'error': str(e)}, status=400)
     else:
         return JsonResponse({'message': 'Only POST allowed'}, status=405)
@@ -363,8 +362,11 @@ def sortSubmittedClaims(request):
             # For recent claims, sort by ID (auto-incrementing primary key) since higher ID means more recent claim
             # For name, sort by title (alphabetical order)
             # For type, sort by claim_type (alphabetical order)
-            sort_column = 'id' if sort == 'Recent' else 'title' if sort == 'name' else 'claim_type' if sort == 'type' else None
+            sort_column = 'id' if sort == 'recent' else 'title' if sort == 'name' else 'claim_type' if sort == 'type' else None
+            order = 'DESC' if sort == 'recent' or sort == 'type' else 'ASC' if sort == 'name' else 'ASC'
+
             if sort_column is None:
+                print("issue with sort!")
                 return JsonResponse({'error': 'Invalid sort criteria'}, status=400)
 
             # Step 3: Connect to DB and fetch sorted claims for all user IDs
@@ -379,7 +381,7 @@ def sortSubmittedClaims(request):
                     FROM claim c
                     JOIN submitted_claim s ON s.claim_id = c.id
                     WHERE c.user_id = %s
-                    ORDER BY {sort_column};
+                    ORDER BY {sort_column} {order};
                 """
                 cursor.execute(query, (user_id,))
                 claims = cursor.fetchall()
@@ -409,6 +411,73 @@ def sortSubmittedClaims(request):
     else:
         return JsonResponse({'message': 'Only POST allowed'}, status=405)
 
+@csrf_exempt
+def sortManageSubmittedClaims(request):
+    if request.method == 'POST':
+        try:
+            # Step 1: Parse user IDs and sort criteria from request
+            body_unicode = request.body.decode('utf-8')
+            body_data = json.loads(body_unicode)
+            user_ids = body_data.get('id')  # expecting string or list
+            sort = body_data.get('sort')
+
+            # Ensure user_ids is always a list
+            if isinstance(user_ids, str):
+                user_ids = [user_ids]
+
+            # Step 2: Determine sort criteria
+            # For recent claims, sort by ID (auto-incrementing primary key) since higher ID means more recent claim
+            # For name, sort by title (alphabetical order)
+            # For type, sort by claim_type (alphabetical order)
+            sort_column = 'id' if sort == 'recent' else 'title' if sort == 'name' else 'claim_type' if sort == 'type' else None
+            order = 'DESC' if sort == 'recent' or sort == 'type' else 'ASC' if sort == 'name' else 'ASC'
+
+            if sort_column is None:
+                print("issue with sort!")
+                return JsonResponse({'error': 'Invalid sort criteria'}, status=400)
+
+            # Step 3: Connect to DB and fetch sorted claims for all user IDs
+            db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="fdmdb")
+            cursor = db.cursor()
+
+            claims_list = []
+            for user_id in user_ids:
+                query = f"""
+                    SELECT c.id, c.title, c.vendor, c.claim_type, c.claim_desc, c.amount, 
+                    s.reimbursement_amount, s.claim_status, s.rejection_reason, c.currency
+                    FROM claim c
+                    JOIN submitted_claim s ON s.claim_id = c.id
+                    WHERE c.user_id = %s
+                    AND s.claim_status = 'pending'
+                    ORDER BY {sort_column} {order};
+                """
+                cursor.execute(query, (user_id,))
+                claims = cursor.fetchall()
+
+                # Step 4: Format data as JSON
+                for row in claims:
+                    claim_data = {
+                        'id': row[0],
+                        'title': row[1],
+                        'vendor': row[2],
+                        'claim_type': row[3],
+                        'claim_desc': row[4],
+                        'amount': row[5],
+                        'reimbursement_amount': row[6],
+                        'claim_status': row[7],
+                        'rejection_reason': row[8],
+                        'currency': row[9],
+                    }
+                    claims_list.append(claim_data)
+
+            db.close()
+            return JsonResponse(claims_list, safe=False)
+
+        except Exception as e:
+            print(e)
+            return JsonResponse({'error': str(e)}, status=400)
+    else:
+        return JsonResponse({'message': 'Only POST allowed'}, status=405)
 
 @csrf_exempt
 def deleteClaim(request):
@@ -886,7 +955,6 @@ def deleteAccount(request):
 def addClaimImages(request):
     if request.method == 'POST':
         try:
-            # getting the image and the id of the claim it belongs to
             proof_file = request.FILES.get('proof')
             claim_id = request.POST.get('claim_id')
 
@@ -896,8 +964,8 @@ def addClaimImages(request):
             file_ext = os.path.splitext(proof_file.name)[1]
             filename = f"proof_{claim_id}_{int(time.time())}{file_ext}"
 
-            filepath = os.path.join('proofs', filename)
-            full_path = os.path.join(settings.MEDIA_ROOT, filepath)
+            filepath = os.path.join('proofs', filename).replace('\\', '/')
+            full_path = os.path.join(settings.MEDIA_ROOT, filepath).replace('\\', '/')
 
             os.makedirs(os.path.dirname(full_path), exist_ok=True)
 
@@ -984,26 +1052,38 @@ def sortClaimsFinance(request):
         try:
             body_unicode = request.body.decode('utf-8')
             body_data = json.loads(body_unicode)
-            finance_id = body_data.get('id')
-            sort_type = body_data.get('sortType')
+            user_id = body_data.get('id')
+            sort = body_data.get('sort')
 
-            sort_criteria = 'id' if sort_type == 'Recent' else 'title' if sort_type == 'name' else 'claim_type' if sort_type == 'type' else None
+            sort_criteria = 'id' if sort == 'recent' else 'title' if sort == 'name' else 'claim_type' if sort == 'type' else None
+            order = 'DESC' if sort == 'recent' or sort == 'type' else 'ASC' if sort == 'name' else 'ASC'
+
             if sort_criteria is None:
+                print(sort_criteria)
                 return JsonResponse({'error': 'Invalid sort criteria'}, status=400)
 
             db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
             cursor = db.cursor()
 
+            cursor.execute("""
+                SELECT f.id FROM finance_account f
+                JOIN account a ON a.id = f.account_id
+                WHERE a.user_id = %s
+            """, (user_id,))
+            finance_id = cursor.fetchone()[0]
+
+            print(sort_criteria,"   ",order,"  ",finance_id)
+
             cursor.execute(
                 f"""
-                SELECT c.id, c.title, c.claim_type, c.claim_desc, c.amount, c.claim_status, 
+                SELECT c.id, c.title, c.claim_type, c.claim_desc, c.amount, s.claim_status, 
                        s.reimbursement_amount, u.f_name, u.l_name, c.currency
                 FROM claims_under_finance cf
                 JOIN claim c ON cf.claim_id = c.id
                 JOIN submitted_claim s ON s.claim_id = c.id
                 JOIN user u ON c.user_id = u.id
                 WHERE cf.finance_id = %s
-                ORDER BY {sort_criteria};
+                ORDER BY {sort_criteria} {order};
                 """,
                 (finance_id,)
             )
@@ -1027,6 +1107,7 @@ def sortClaimsFinance(request):
             db.close()
             return JsonResponse(claims_list, safe=False)
         except Exception as e:
+            print(e)
             return JsonResponse({'error': str(e)}, status=400)
     else:
         return JsonResponse({'message': 'Only POST allowed'}, status=405)
@@ -1120,42 +1201,31 @@ def financeApproved(request):
 
 @csrf_exempt
 def getImage(request):
-    if request.method == 'GET':
+    if request.method == 'POST':
         try:
-            # GET requests don't have a body - use request.GET instead
-            claim_id = request.GET.get('claimId')
+            body_unicode = request.body.decode('utf-8')
+            body_data = json.loads(body_unicode)
+            claim_id = body_data.get('params').get('id')
+            print("claimid: ",claim_id)
             if not claim_id:
-                return JsonResponse([{'error': 'Missing claimId parameter'}], safe=False, status=400)
+                return JsonResponse({'error': 'Missing claim ID'}, status=400)
 
+            # Connect to database and get the filename
             db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="fdmdb")
             cursor = db.cursor()
-
             cursor.execute("SELECT proof_url FROM proof WHERE claim_id = %s", (claim_id,))
-            data = cursor.fetchall()
-
-            image_links = []
-
-            if data:
-                image_url = os.path.join(settings.MEDIA_URL, data[0][0])
-                full_url = request.build_absolute_uri(image_url)
-
-                image_links.append({
-                    'image_url': full_url,
-                    'claim_id': claim_id
-                })
-            else:
-                image_links.append({
-                    'error': 'Image not found',
-                    'claim_id': claim_id
-                })
-
+            result = cursor.fetchone()
             db.close()
-            return JsonResponse(image_links, safe=False)
+
+            if not result or not result[0]:
+                return JsonResponse({'error': 'Image not found in database'}, status=404)
+
+            file_path = '/'+result[0]
+            return JsonResponse({'fileUrl':file_path})
 
         except Exception as e:
-            return JsonResponse([{
-                'error': f"Server error: {str(e)}",
-            }], safe=False, status=500)
+            print(e)
+            return JsonResponse({'error': str(e)}, status=500)
 
     else:
         return JsonResponse([{'error': 'Only GET requests allowed'}], safe=False, status=405)

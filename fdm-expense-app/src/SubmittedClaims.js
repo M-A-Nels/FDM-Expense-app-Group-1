@@ -4,14 +4,14 @@ import axios from "axios";
 import {useEffect, useRef, useState} from "react";
 
 
-function SubmittedClaims({ids,colourMode, role, approvable, navPage}) {
+function SubmittedClaims({ids,colourMode, navPage}) {
 
     const [claims, setClaims] = useState([]);
     const [sortOption, setSortOption] = useState("Recent");
     const [dropdownOpen, setDropdownOpen] = useState(false);
     const dropdownRef = useRef(null);
     const [showEvidence, setShowEvidence] = useState(null);
-    const [img, setImg] = useState(null);
+    const img = useRef(null);
     const [selectedAction, setSelectedAction] = useState(null); // index approve/reject
 
     useEffect(() => {
@@ -19,40 +19,24 @@ function SubmittedClaims({ids,colourMode, role, approvable, navPage}) {
         setSortOption("Recent");
         setDropdownOpen(false);
         setShowEvidence(null);
-        setImg(null);
+        img.current = null;
         setSelectedAction(null);
     }, [navPage]);
 
-    const getSubmittedClaims = (link) => {
-        axios.post("http://localhost:8000/api/submittedClaims/", {
-            id: ids
-        }).then((response) => {
-            setClaims(response.data);
-        }).catch((error) => {console.log(error)});
-
-        setShowEvidence(null);
-    }
-
     useEffect(() => {
-        getSubmittedClaims();
-    },[])
+        getSortedSubmittedClaims(null, "recent")
+    },[,navPage])
 
-    const getSortedClaims = (e) => {
-        let link = ""
-        if (role === 'finance') {
-            link = "http://localhost:8000/api/sortClaimsFinance/";
-        }
-        else {
-            link = "http://localhost:8000/api/sortSubmittedClaims/";
-        }
-        axios.post(link, {
+    const getSortedSubmittedClaims = (e,sort) => {
+        axios.post("http://localhost:8000/api/sortSubmittedClaims/", {
             id: ids,
-            sort: e.target.value,
+            sort: sort,
         }).then((response) => {
             setClaims(response.data);
-            setSortOption(e.target.innerText);
+            setSortOption('Recent');
             setDropdownOpen(false);
         }).catch((error) => {console.log(error)});
+        setShowEvidence(null);
     }
 
     useEffect(() => {
@@ -83,7 +67,7 @@ function SubmittedClaims({ids,colourMode, role, approvable, navPage}) {
             } catch (error) {
                 console.error("Error fetching image:", error);
             }
-            setImg(imageUrl);
+            img.current = imageUrl;
             setShowEvidence(index);
         }
         else {
@@ -93,16 +77,20 @@ function SubmittedClaims({ids,colourMode, role, approvable, navPage}) {
 
     const getImage = async (claimId) => {
         try {
-            const response = await axios.get("http://localhost:8000/api/getImage/", {
+            const response = await axios.post("http://localhost:8000/api/getImage/", {
                 responseType: "blob",
                 params: { id: claimId }
             });
-            return URL.createObjectURL(response.data);
+            return response.data.fileUrl.replace(/\\/g, '/');
         } catch (error) {
             console.error("Error fetching image:", error);
             return null;
         }
     };
+
+    useEffect(() => {
+        console.log(img.current + " CURRENT IMG")
+    }, [img.current]);
 
 
     return (
@@ -117,15 +105,15 @@ function SubmittedClaims({ids,colourMode, role, approvable, navPage}) {
                 </button>
                 {dropdownOpen && (
                     <ul className="sort-dropdown-menu">
-                        <li onClick={(e) => getSortedClaims(e, "recent")}>Recent</li>
-                        <li onClick={(e) => getSortedClaims(e, "name")}>Name</li>
-                        <li onClick={(e) => getSortedClaims(e, "type")}>Type</li>
+                        <li onClick={(e) => getSortedSubmittedClaims(e, "recent")}>Recent</li>
+                        <li onClick={(e) => getSortedSubmittedClaims(e, "name")}>Name</li>
+                        <li onClick={(e) => getSortedSubmittedClaims(e, "type")}>Type</li>
                     </ul>
                 )}
             </div>
             <div className="claim-list">
                 {claims.map((claim,index) => (
-                    <div className="claim-box" onClick={() => displayEvidence(index, claim.id)} key={index}>
+                    <button className="claim-box" onClick={() => displayEvidence(index, claim.id)} key={index}>
                         <div className="col-one">
                             <h3>{claim.title}</h3>
                             <p>{claim.vendor}</p>
@@ -154,11 +142,11 @@ function SubmittedClaims({ids,colourMode, role, approvable, navPage}) {
                             <div>
                                 <p>{claim.description}</p>
                                 <p>Evidence:</p>
-                                <img src={img} alt={`Evidence ${claim.id}`} />
+                                <img src={img.current} alt={`Evidence ${claim.id}`} />
 
                             </div>
                         )}
-                    </div>
+                    </button>
                 ))}
             </div>
         </>

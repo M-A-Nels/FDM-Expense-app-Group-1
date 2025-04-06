@@ -4,29 +4,18 @@ import axios from "axios";
 import {useEffect, useRef, useState} from "react";
 
 
-function UnsubmittedClaims({userData,colourMode,setNavPage,setClaimIdForEdit}) {
+function UnsubmittedClaims({userData,navPage,colourMode,setNavPage,setClaimIdForEdit}) {
     const [unsubmittedClaims, setUnsubmittedClaims] = useState([]);
     const [sortOption, setSortOption] = useState("Recent");
     const [expand, setExpand] = useState([]);
     const [showEvidence, setShowEvidence] = useState(null);
-    const [img, setImg] = useState(null);
+    const img = useRef(null);
     const dropdownRef = useRef(null);
     const [dropdownOpen, setDropdownOpen] = useState(false);
 
-    const getUnsubmittedClaims = (e) => {
-        axios.post("http://localhost:8000/api/unsubmittedClaims/", {
-            id: userData.current.id,
-        }).then((response) => {
-            setUnsubmittedClaims(response.data);
-            setSortOption(e.target.innerText); // vera was this you or me?
-            setExpand(new Array(unsubmittedClaims.length).fill(false));
-            setShowEvidence(null);
-        }).catch((error) => {console.log(error)});
-    }
-
     useEffect(() => {
-        getUnsubmittedClaims();
-    }, []);
+        getSortedUnsubmittedClaims(null,"recent");
+    }, [,navPage]);
 
     useEffect(() => {
         function handleClickOutside(event) {
@@ -45,14 +34,16 @@ function UnsubmittedClaims({userData,colourMode,setNavPage,setClaimIdForEdit}) {
     }, [dropdownOpen]);
 
     const displayEvidence = async (index, claimId) => {
+        console.log("werguvbneuiofu8i")
         if (showEvidence !== index) {
+            console.log("showEvidence", showEvidence);
             let imageUrl = `images/temp/evidence${index}.jpg`;
             try {
                 imageUrl = await getImage(claimId);
             } catch (error) {
                 console.error("Error fetching image:", error);
             }
-            setImg(imageUrl);
+            img.current = imageUrl;
             setShowEvidence(index);
         }
         else {
@@ -60,27 +51,33 @@ function UnsubmittedClaims({userData,colourMode,setNavPage,setClaimIdForEdit}) {
         }
     };
 
-    const getSortedClaims = (e) => {
+    const getSortedUnsubmittedClaims = (e, sort) => {
         axios.post("http://localhost:8000/api/sortUnsubmittedClaims/", {
             id: userData.current.id,
-            sort: e.target.value,
+            sort: sort,
         }).then((response) => {
             setUnsubmittedClaims(response.data);
+            setExpand(new Array(unsubmittedClaims.length).fill(false));
+            setShowEvidence(null);
         }).catch((error) => {console.log(error)});
     }
 
     const getImage = async (claimId) => {
         try {
-            const response = await axios.get("http://localhost:8000/api/getImage/", {
+            const response = await axios.post("http://localhost:8000/api/getImage/", {
                 responseType: "blob",
                 params: { id: claimId }
             });
-            return URL.createObjectURL(response.data);
+            return response.data.fileUrl.replace(/\\/g, '/');
         } catch (error) {
             console.error("Error fetching image:", error);
             return null;
         }
     };
+
+    useEffect(() => {
+        console.log(img.current + " CURRENT IMG")
+    }, [img.current]);
 
     const editButtonHandler = (id) => {
         console.log("Editing claim", id);
@@ -92,7 +89,7 @@ function UnsubmittedClaims({userData,colourMode,setNavPage,setClaimIdForEdit}) {
         axios.post("http://localhost:8000/api/deleteUnsubmittedClaim/", {
             id: claimId,
         }).then(() => {
-            getUnsubmittedClaims();
+            getSortedUnsubmittedClaims(null, "recent")
         }).catch((error) => {console.log(error)});
     }
 
@@ -100,7 +97,7 @@ function UnsubmittedClaims({userData,colourMode,setNavPage,setClaimIdForEdit}) {
         axios.post("http://localhost:8000/api/submitClaim/", {
             id: claimId,
         }).then(() => {
-            getUnsubmittedClaims();
+            getSortedUnsubmittedClaims(null, "recent")
         }).catch((error) => {console.log(error)});
     }
 
@@ -116,9 +113,9 @@ function UnsubmittedClaims({userData,colourMode,setNavPage,setClaimIdForEdit}) {
                 </button>
                 {dropdownOpen && (
                     <ul className="sort-dropdown-menu">
-                        <li onClick={(e) => getSortedClaims(e, "recent")}>Recent</li>
-                        <li onClick={(e) => getSortedClaims(e, "name")}>Name</li>
-                        <li onClick={(e) => getSortedClaims(e, "type")}>Type</li>
+                        <li onClick={(e) => getSortedUnsubmittedClaims(e, "recent")}>Recent</li>
+                        <li onClick={(e) => getSortedUnsubmittedClaims(e, "name")}>Name</li>
+                        <li onClick={(e) => getSortedUnsubmittedClaims(e, "type")}>Type</li>
                     </ul>
                 )}
             </div>
@@ -156,7 +153,7 @@ function UnsubmittedClaims({userData,colourMode,setNavPage,setClaimIdForEdit}) {
                             {showEvidence === index && (
                                 <div>
                                     <p>Evidence:</p>
-                                    <img src={img} alt={`Evidence ${claim.id}`} />
+                                    <img src={img.current} alt={`Evidence ${claim.id}`} />
                                 </div>
                             )}
                         </div>
