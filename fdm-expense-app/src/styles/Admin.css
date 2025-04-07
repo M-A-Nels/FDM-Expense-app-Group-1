@@ -15,6 +15,34 @@
     margin: 0 auto;
 }
 
+.lightMode .form-box  p.login-error {
+    color: var(--light-lime);
+}
+
+.lightMode .form-box  input.login-error {
+    border-bottom: 2px solid var(--light-lime);
+    color: var(--light-lime);
+}
+
+.lightMode .form-box input.login-error::placeholder{
+    color: var(--light-lime);
+    opacity: .9;
+}
+
+.darkMode .form-box p.login-error {
+    color: var(--white-lime);
+}
+
+.darkMode .form-box input.login-error {
+    border-bottom: 2px solid var(--white-lime);
+    color: var(--white-lime);
+}
+.darkMode .form-box input.login-error::placeholder{
+    color: var(--white-lime);
+    opacity: .9;
+}
+
+
 /* -------------------------------
    RESPONSIVE LAYOUT
 ---------------------------------- */

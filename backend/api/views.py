@@ -689,7 +689,7 @@ def getManagers(request):
         if not data:
             db.close()
             #return list with message if no users found
-            empty_users = [{'id': -1, 'f_name': 'No managers found', 'l_name': ''}]
+            empty_users = [{'id': '', 'firstName': 'No managers found', 'lastName': ''}]
             return JsonResponse(empty_users, safe=False)
 
         # create users list in JSON format
@@ -819,15 +819,21 @@ def login(request):
             print(str(login_data) + " Login data")
             #check if username and password match an account
             cursor.execute("SELECT user_id FROM account WHERE username = %s AND pass = %s", (login_data['username'], login_data['password']))
-            user_id = cursor.fetchone()[0]
+            user_id = cursor.fetchone()
+            print(user_id)
             if user_id is None:
                 db.close()
                 return JsonResponse({'role': 'Invalid'}, status=400)
+            
 
             #get role of user #first check if finance
             cursor.execute("SELECT id, f_name, l_name, country, job_role FROM user WHERE id = %s", (user_id,))
             user_data = cursor.fetchone()
-            if user_data[4] == 'manager':
+            print(user_data)
+            
+            if user_data[4] == 'finance' and login_data['username'].endswith('_finance'):
+                message = {'id': user_data[0], 'f_name':user_data[1], 'l_name':user_data[2], 'country':user_data[3],'role': 'finance'} #should return employee or finance
+            elif user_data[4] == 'manager':
                 #returns list of employee ids under this manager
                 cursor.execute("""
                                 SELECT manager_account.id 
@@ -835,12 +841,12 @@ def login(request):
                                 JOIN employee_account ON employee_account.id = manager_account.employee_id
                                 JOIN account ON employee_account.account_id = account.id
                                 WHERE account.user_id = %s
-                                """, (user_id,))
+                                """, (user_id[0],))
                 own_manager_id = cursor.fetchone()[0]
                 employee_user_ids = getEmployeeUserIdsForManager(own_manager_id)
-                message = {'id': user_data[0], 'f_name':user_data[1], 'l_name':user_data[2], 'country':user_data[3],'role': user_data[4], 'employee_user_ids': employee_user_ids} #should return  manager
+                message = {'id': user_data[0], 'f_name':user_data[1], 'l_name':user_data[2], 'country':user_data[3],'role': 'manager', 'employee_user_ids': employee_user_ids} #should return  manager
             else:
-                message = {'id': user_data[0], 'f_name':user_data[1], 'l_name':user_data[2], 'country':user_data[3],'role': user_data[4]} #should return employee or finance
+                message = {'id': user_data[0], 'f_name':user_data[1], 'l_name':user_data[2], 'country':user_data[3],'role': 'employee'} #should return employee
 
             db.close() # DO NOT FORGET THIS
             return JsonResponse(message,safe=False)   # Safe = false is a must otherwise you cant send arrays (by default it accepts dictonary only)
