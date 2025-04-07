@@ -1,4 +1,5 @@
 import './styles/Admin.css';
+import './styles/Forms.css';
 import axios from "axios";
 import {useEffect, useState} from "react";
 
@@ -88,7 +89,7 @@ function Admin({userData,colourMode,navPage,setNavPage,page}) {
     }
 
     return (
-        <div className="admin-box">
+        <div className="form-box">
             {
                 navPage === 0 ? (
                     <form onSubmit={addUser}>

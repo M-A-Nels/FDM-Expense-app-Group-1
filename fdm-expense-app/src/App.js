@@ -22,15 +22,15 @@ function App() {
     const dropdownRef = useRef(null);
 
     // Test -----------------
-    // 0 0 "" (Login)
-    // 1 0 "admin"
-    // 2 0 "finance"
-    // 3 0 "employee" or "manager"
+    // 0 "" (Login)
+    // 1 "admin"
+    // 2 "finance"
+    // 3 "employee" or "manager"
 
     useEffect(() => {
-        setPage(1);
         setNavPage(0);
-        userData.current.role = "admin";
+        setPage(0);
+        userData.current.role = "";
     }, [])
 
 

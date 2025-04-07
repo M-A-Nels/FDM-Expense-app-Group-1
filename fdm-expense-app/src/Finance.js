@@ -1,4 +1,5 @@
-import './styles/App.css';
+import './styles/Colours.css';
+import './styles/Forms.css';
 import axios from "axios";
 import {useEffect, useState} from "react";
 import logo from "./images/logo1.png";
@@ -70,40 +71,42 @@ function Finance({userData,colourMode,navPage}) {
                     <FinanceClaimView ids={userData.current.id} colourMode={colourMode} userData={userData} approvable={true}/>
                 ) : navPage === 1 ? (
                         /*<h2>Download Claims</h2>*/
-                        <form onSubmit={downloadClaims}>
-                            <label>Start Date</label>
-                            <input type="date" name="start_date" value={downloadformData.start_date} onChange={handleAddChange} required={true}/>
+                        <div className="form-box">
+                            <form onSubmit={downloadClaims}>
+                                <label>Start Date</label>
+                                <input type="date" name="start_date" value={downloadformData.start_date} onChange={handleAddChange} required={true}/>
 
-                            <label>End Date</label>
-                            <input type="date" name="end_date" value={downloadformData.end_date} onChange={handleAddChange} required={true}/>
+                                <label>End Date</label>
+                                <input type="date" name="end_date" value={downloadformData.end_date} onChange={handleAddChange} required={true}/>
 
-                            <label>Country</label>
-                                <select name="country" value={downloadformData.country} onChange={handleAddChange} required={true}>
-                                    <option value="United-Kingdom">United Kingdom</option>
-                                    <option value="Germany">Germany</option>
-                                    <option value="United-States">United States</option>
-                                    <option value="Canada">Canada</option>
-                                    <option value="Switzerland">Switzerland</option>
-                                    <option value="Poland">Poland</option>
-                                    <option value="South-Africa">South Africa</option>
-                                    <option value="Hong-Kong">Hong Kong</option>
-                                    <option value="Singapore">Singapore</option>
-                                    <option value="China">China</option>
-                                    <option value="Australia">Australia</option>
-                                    <option value="New-Zealand">New Zealand</option>
+                                <label>Country</label>
+                                    <select name="country" value={downloadformData.country} onChange={handleAddChange} required={true}>
+                                        <option value="United-Kingdom">United Kingdom</option>
+                                        <option value="Germany">Germany</option>
+                                        <option value="United-States">United States</option>
+                                        <option value="Canada">Canada</option>
+                                        <option value="Switzerland">Switzerland</option>
+                                        <option value="Poland">Poland</option>
+                                        <option value="South-Africa">South Africa</option>
+                                        <option value="Hong-Kong">Hong Kong</option>
+                                        <option value="Singapore">Singapore</option>
+                                        <option value="China">China</option>
+                                        <option value="Australia">Australia</option>
+                                        <option value="New-Zealand">New Zealand</option>
+                                    </select>
+
+                                <label>Claim Type</label>
+                                <select name="claim_type" value={downloadformData.claim_type} onChange={handleAddChange}>
+                                    <option value="">Select Type</option>
+                                    <option value="Travel">Travel</option>
+                                    <option value="Accommodation">Accommodation</option>
+                                    <option value="Food">Food</option>
+                                    <option value="Other">Other</option>
                                 </select>
 
-                            <label>Claim Type</label>
-                            <select name="claim_type" value={downloadformData.claim_type} onChange={handleAddChange}>
-                                <option value="">Select Type</option>
-                                <option value="Travel">Travel</option>
-                                <option value="Accommodation">Accommodation</option>
-                                <option value="Food">Food</option>
-                                <option value="Other">Other</option>
-                            </select>
-
-                            <button type="submit">Download Claims</button>
-                        </form>
+                                <button className="submitBtn" type="submit">Download Claims</button>
+                            </form>
+                        </div>
                 ) : null
             }
         </>

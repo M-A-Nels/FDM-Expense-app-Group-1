@@ -8,74 +8,11 @@
     overflow: auto;
 }
 
-.admin-box {
+.form-box {
     grid-column: span 2;
     width: fit-content;
-    justify-self: center;
-    max-width: 100%;
-}
-
-.admin-box form {
-    grid-column: span 2;
-    display: grid;
-    grid-template-columns: auto auto 1fr auto;
-    gap: 1rem 1rem;
-    padding: 2rem 1rem;
-    align-items: center;
-    justify-content: center;
     height: fit-content;
-    border-radius: 12px;
-    transition: box-shadow 0.3s ease, transform 0.2s ease;
-}
-
-/* label, input */
-.admin-box label {
-    font-weight: 500;
-    font-size: 1.1rem;
-    padding-left: 1rem;
-    margin-left: 1.5rem;
-    height: 2.35rem;
-    display: flex;
-    align-items: center;
-}
-
-.admin-box input {
-    padding: .25rem .75rem;
-}
-.admin-box select,
-.admin-box input[type="date"] {
-    padding: 0 .5rem;
-}
-.admin-box input,
-.admin-box select {
-    width: 14rem;
-    margin-right: 1.5rem;
-    height: 2.35rem;
-    border: none;
-    font-size: 0.95rem;
-    font-family: inherit;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    box-sizing: border-box;
-}
-.admin-box input:focus,
-.admin-box select:focus {
-    outline: none;
-}
-#userSelect label{
-    grid-column: span 3;
-}
-
-/* submit */
-.submitBtn {
-    grid-column: span 4;
-    padding: 0.75rem 1.5rem;
-    margin: 1rem 1.5rem 0 1.5rem;
-    font-size: 1.05rem;
-    font-weight: 600;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: background-color 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+    margin: 0 auto;
 }
 
 /* -------------------------------
@@ -83,154 +20,14 @@
 ---------------------------------- */
 
 @media (max-width: 1024px) {
-    .admin-box form {
-        grid-template-columns: 1fr auto;
-        gap: 1.1rem;
-    }
-
     #userSelect label{
         grid-column: span 1;
-    }
-
-    .submitBtn {
-        grid-column: span 2;
     }
 }
 
 @media (max-width: 655px) {
-    .admin-box form {
-        grid-template-columns: 1fr auto;
-        gap: 1.1rem;
-    }
-
-    .admin-box input,
-    .admin-box select {
-        width: 9.5rem;
-    }
     .admin-box #userSelect select{
         width: 8.4rem;
         padding-left: .3rem;
     }
-}
-
-
-/* -------------------------------
-   COLORS
----------------------------------- */
-
-/* light mode */
-
-/* form */
-.lightMode .admin-box form {
-    background-color: var(--dark-purple);
-    box-shadow: 0 0 .3rem rgba(0, 0, 0, 0.6); /* Initial shadow */
-}
-.lightMode .admin-box form:hover {
-    box-shadow: 0 .2rem .4rem rgba(0, 0, 0, 0.4); /* Hover shadow with more prominent effect */
-}
-
-/* labels & input */
-.lightMode .admin-box label {
-    color: var(--white);
-    border-left: 3px solid var(--lime);
-}
-
-.lightMode .admin-box input,
-.lightMode .admin-box select {
-    background-color: transparent;
-    border-bottom: 2px solid rgba(235, 234, 238, 0.957);
-}
-.lightMode .admin-box input,
-.lightMode .admin-box select,
-.lightMode .admin-box input::placeholder,
-.lightMode .admin-box select::placeholder {
-    color: var(--white);
-    opacity: 0.8;
-}
-.lightMode .admin-box input:focus,
-.lightMode .admin-box select:focus {
-    background-color: var(--dropdown-hover);
-    box-shadow: 0 .1rem .1rem rgba(247, 0, 140, 0.2);
-    outline: none;
-}
-.lightMode .admin-box input[type="date"]::-webkit-calendar-picker-indicator {
-    filter: invert(1);
-    -webkit-filter: invert(1);
-}
-
-/* submit button */
-.lightMode .submitBtn {
-    background-color: var(--lime);
-    border: 2px solid var(--lime);
-    color: #1f1f1f;
-    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
-}
-.lightMode .submitBtn:hover {
-    background-color: var(--light-lime);
-    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.2);
-}
-.lightMode .submitBtn:active {
-    background-color: rgba(0, 0, 0, 0.2);
-    color: var(--dropdown-hover);
-}
-.lightMode .submitBtn:focus {
-    border-color: var(--dropdown-purple);
-}
-
-/* dark mode */
-
-/* form */
-.darkMode .admin-box form {
-    background-color: var(--side-bar-dark-mode);
-    box-shadow: 0 0 .3rem rgba(0, 0, 0, 0.6); /* Initial shadow */
-}
-.darkMode .admin-box form:hover {
-    box-shadow: 0 .2rem .4rem rgba(0, 0, 0, 0.4); /* Hover shadow with more prominent effect */
-}
-
-/* labels & input */
-.darkMode .admin-box label {
-    color: var(--dark-white);
-    border-left: 3px solid var(--light-lime);
-}
-
-.darkMode .admin-box input,
-.darkMode .admin-box select {
-    background-color: transparent;
-    border-bottom: 2px solid rgba(219, 218, 224, 0.9);
-    color: var(--dark-white);
-}
-.darkMode .admin-box input::placeholder,
-.darkMode .admin-box select::placeholder {
-    color: var(--dark-white);
-    opacity: 0.8;
-}
-.darkMode .admin-box input:focus,
-.darkMode .admin-box select:focus {
-    background-color: var(--dropdown-hover-dark-mode);
-    box-shadow: 0 .1rem .1rem rgba(0, 247, 165, 0.2);
-    outline: none;
-}
-.darkMode .admin-box input[type="date"]::-webkit-calendar-picker-indicator {
-    filter: invert(.8);
-    -webkit-filter: invert(.8);
-}
-
-/* submit button */
-.darkMode .submitBtn {
-    background-color: var(--light-lime);
-    border: 2px solid var(--light-lime);
-    color: #1f1f1f;
-    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
-}
-.darkMode .submitBtn:hover {
-    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.2);
-    background-color: rgba(231, 255, 136, 0.9)
-}
-.darkMode .submitBtn:active {
-    background-color: rgba(0, 0, 0, 0.2);
-    color: var(--dropdown-hover-dark-mode);
-}
-.darkMode .submitBtn:focus {
-    border-color: var(--dropdown-dark-mode);
 }

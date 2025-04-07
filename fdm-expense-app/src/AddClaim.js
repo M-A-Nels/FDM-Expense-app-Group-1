@@ -1,4 +1,5 @@
 import './styles/App.css';
+import './styles/AddClaim.css';
 import axios from "axios";
 import {useEffect, useRef, useState} from "react";
 
@@ -23,7 +24,7 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId}) {
                 setClaimId(null);
             }).catch((error) => {console.log(error)});
         }
-    }, []);
+    }, [claimId]);
 
     const handleClaimChange = (index, e) => {
         const updatedClaims = [...claims];
@@ -127,54 +128,62 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId}) {
     }
 
     return (
-        <form>
+        <form className="addClaim">
+            <div className="all-forms">
             {claims.map((claim, index) => (
                 <div key={index}>
-                    <label>Title:</label>
-                    <input type="text" name="title" value={claim.title} onChange={(e) => handleClaimChange(index, e)} required={true} />
+                    <div className="form-box" key={index}>
+                        <form>
+                            <label>Title:</label>
+                            <input type="text" placeholder="Title" name="title" value={claim.title} onChange={(e) => handleClaimChange(index, e)} required={true} />
 
-                    <label>Type:</label>
-                    <select name="type" value={claim.type} onChange={(e) => handleClaimChange(index, e)} required={true}>
-                        <option value="">Select Type</option>
-                        <option value="travel">Travel</option>
-                        <option value="food">Food</option>
-                        <option value="accommodation">accommodation</option>
-                        <option value="other">Other</option>
-                    </select>
+                            <label>Type:</label>
+                            <select name="type" value={claim.type} onChange={(e) => handleClaimChange(index, e)} required={true}>
+                                <option value="">Select Type</option>
+                                <option value="travel">Travel</option>
+                                <option value="food">Food</option>
+                                <option value="accommodation">accommodation</option>
+                                <option value="other">Other</option>
+                            </select>
 
-                    <label>Vendors:</label>
-                    <input type="text" name="vendor" value={claim.vendor} onChange={(e) => handleClaimChange(index, e)} required={true} />
+                            <label>Vendors:</label>
+                            <input type="text" placeholder="Vendors" name="vendor" value={claim.vendor} onChange={(e) => handleClaimChange(index, e)} required={true} />
 
-                    <label>Description:</label>
-                    <textarea name="description" value={claim.description} onChange={(e) => handleClaimChange(index, e)} required={true}></textarea>
+                            <label>Description:</label>
+                            <textarea name="description" value={claim.description} onChange={(e) => handleClaimChange(index, e)} required={true}></textarea>
 
-                    <label>Currency & Amount:</label>
-                    <select name="currency" value={claim.currency} onChange={(e) => handleClaimChange(index, e)} required={true}>
-                        <option value="" disabled>Select Currency</option>
-                        <option value="GBP">GBP - £</option>
-                        <option value="EUR">EUR - €</option>
-                        <option value="USD">USD - $</option>
-                        <option value="CAD">CAD - $</option>
-                        <option value="CHF">CHF - Fr</option>
-                        <option value="PLN">PLN - zł</option>
-                        <option value="ZAR">ZAR - R</option>
-                        <option value="HKD">HKD - $</option>
-                        <option value="SGD">SGD - $</option>
-                        <option value="CNY">CNY - ¥</option>
-                        <option value="AUD">AUD - $</option>
-                        <option value="NZD">NZD - $</option>
-                    </select>
-                    <input type="text" name="amount" value={claim.amount} onChange={(e) => handleClaimChange(index, e)} required={true}/>
-
-                    <label>Proof (Image):</label>
-                    <input type="file" name="image" onChange={(e) => handleFileChange(index, e)} required={true}/>
+                            <label >Currency & Amount:</label>
+                            <div>
+                                <select id="currency" name="currency" value={claim.currency} onChange={(e) => handleClaimChange(index, e)} required={true}>
+                                    <option value="" disabled>Currency</option>
+                                    <option value="GBP">GBP - £</option>
+                                    <option value="EUR">EUR - €</option>
+                                    <option value="USD">USD - $</option>
+                                    <option value="CAD">CAD - $</option>
+                                    <option value="CHF">CHF - Fr</option>
+                                    <option value="PLN">PLN - zł</option>
+                                    <option value="ZAR">ZAR - R</option>
+                                    <option value="HKD">HKD - $</option>
+                                    <option value="SGD">SGD - $</option>
+                                    <option value="CNY">CNY - ¥</option>
+                                    <option value="AUD">AUD - $</option>
+                                    <option value="NZD">NZD - $</option>
+                                </select>
+                                <input id="amount" placeholder="Amount" type="text" name="amount" value={claim.amount} onChange={(e) => handleClaimChange(index, e)} required={true}/>
+                            </div>
+                            <label>Proof (Image):</label>
+                            <input type="file" name="image" onChange={(e) => handleFileChange(index, e)} required={true}/>
+                        </form>
+                    </div>
                 </div>
-            ))}
-
-            <button type="button" onClick={addButtonHandler}>Add Another Claim</button>
-            <button type="button" onClick={cancelButtonHandler}>cancel</button>
-            <button type="button" onClick={saveButtonHandler}>Save</button>
-            <button type="submit" onClick={submitButtonHandler}>Submit</button>
+                ))}
+            </div>
+            <div className="button-box">
+                <button className="smallPurple" type="button" onClick={addButtonHandler}>Add Another Claim</button>
+                <button className="smallRed" type="button" onClick={cancelButtonHandler}>cancel</button>
+                <button className="smallYellow" type="button" onClick={saveButtonHandler}>Save</button>
+                <button className="smallGreen" type="submit" onClick={submitButtonHandler}>Submit</button>
+            </div>
         </form>
     );
 }

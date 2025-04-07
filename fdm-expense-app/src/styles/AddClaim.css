@@ -1,0 +1,34 @@
+/* general */
+
+.addClaim {
+    grid-column: span 2;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 1rem;
+    padding-bottom: 1rem;
+}
+
+.all-forms {
+    display: grid;
+    gap: 1rem;
+    padding-bottom: 1rem;
+}
+
+.button-box {
+    display: flex;
+    flex-direction: column;
+    justify-content: start;
+    gap: 1rem;
+}
+
+/* form */
+
+#currency {
+    width: 5.7rem;
+    margin-right: 1rem;
+    padding-left: 0rem;
+}
+
+#amount {
+    width: 7.3rem;
+}
