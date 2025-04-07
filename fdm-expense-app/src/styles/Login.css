@@ -48,21 +48,9 @@
 }
 
 p.login-error {
-    color: var(--light-lime);
     margin: 0;
     font-size: .92rem;
     font-weight: 500;
-}
-.lightMode .login input.login-error {
-    border-bottom: 2px solid var(--light-lime);
-    color: var(--light-lime);
-}
-.lightMode .login input.login-error::placeholder{
-    color: var(--light-lime);
-    opacity: .9;
-}
-.darkMode .login input.login-error {
-    border-bottom: 2px solid var(--white-lime);
 }
 
 /* light mode */
@@ -103,6 +91,19 @@ p.login-error {
     color: var(--dropdown-hover);
 }
 
+.lightMode .login p.login-error {
+    color: var(--light-lime);
+}
+
+.lightMode .login input.login-error {
+    border-bottom: 2px solid var(--light-lime);
+    color: var(--light-lime);
+}
+.lightMode .login input.login-error::placeholder{
+    color: var(--light-lime);
+    opacity: .9;
+}
+
 /* dark mode */
 
 .darkMode .login {
@@ -139,4 +140,17 @@ p.login-error {
 .darkMode .login button:active {
     background-color: var(--black-shadow);
     color: var(--dropdown-hover-dark-mode);
+}
+
+.darkMode .login p.login-error {
+    color: var(--white-lime);
+}
+
+.darkMode .login input.login-error {
+    border-bottom: 2px solid var(--white-lime);
+    color: var(--white-lime);
+}
+.darkMode .login input.login-error::placeholder{
+    color: var(--white-lime);
+    opacity: .9;
 }
