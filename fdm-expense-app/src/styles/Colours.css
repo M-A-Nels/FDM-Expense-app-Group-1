@@ -1,6 +1,8 @@
 :root {
     --lime:rgb(186, 232, 61);
     --light-lime: rgb(203, 238, 109);
+    --white-lime: rgba(231, 255, 136, 0.9);
+    --black-shadow: rgba(0, 0, 0, 0.2);
     /* light mode */
     --white: rgb(249, 249, 248);
     --dark-purple: rgb(26, 22, 37);

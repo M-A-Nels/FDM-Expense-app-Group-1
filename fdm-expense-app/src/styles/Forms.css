@@ -113,10 +113,10 @@
 /* form */
 .lightMode .form-box form {
     background-color: var(--dark-purple);
-    box-shadow: 0 0 .3rem rgba(0, 0, 0, 0.6); /* Initial shadow */
+    box-shadow: 0 0 .3rem rgba(0, 0, 0, 0.6);
 }
 .lightMode .form-box form:hover {
-    box-shadow: 0 .2rem .4rem rgba(0, 0, 0, 0.4); /* Hover shadow with more prominent effect */
+    box-shadow: 0 .2rem .4rem rgba(0, 0, 0, 0.4);
 }
 
 /* labels & input */
@@ -157,10 +157,10 @@
 }
 .lightMode .submitBtn:hover {
     background-color: var(--light-lime);
-    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 8px 18px var(--black-shadow);
 }
 .lightMode .submitBtn:active {
-    background-color: rgba(0, 0, 0, 0.2);
+    background-color: var(--black-shadow);
     color: var(--dropdown-hover);
 }
 .lightMode .submitBtn:focus {
@@ -214,11 +214,11 @@
     box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
 }
 .darkMode .submitBtn:hover {
-    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.2);
-    background-color: rgba(231, 255, 136, 0.9)
+    box-shadow: 0 8px 18px var(--black-shadow);
+    background-color: var(--white-lime);
 }
 .darkMode .submitBtn:active {
-    background-color: rgba(0, 0, 0, 0.2);
+    background-color: var(--black-shadow);
     color: var(--dropdown-hover-dark-mode);
 }
 .darkMode .submitBtn:focus {

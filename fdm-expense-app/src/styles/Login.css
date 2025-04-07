@@ -39,13 +39,30 @@
     font-size: 1.2rem;
     transition: all 0.2s ease;
     color: var(--dark-purple);
-    background-color: var(--lime);
-    box-shadow: 0px 0px .5rem rgba(0, 0, 0, 0.2);
-    box-shadow: 0 0 .5rem rgba(32, 4, 108, 0.4);
+    box-shadow: 0px 0px .5rem var(--black-shadow);
+    box-shadow: inset 0 0 .5rem rgba(32, 4, 108, 0.2);
 }
 .login button:hover {
     background-color: var(--light-lime);
     color: var(--border-purple);
+}
+
+p.login-error {
+    color: var(--light-lime);
+    margin: 0;
+    font-size: .92rem;
+    font-weight: 500;
+}
+.lightMode .login input.login-error {
+    border-bottom: 2px solid var(--light-lime);
+    color: var(--light-lime);
+}
+.lightMode .login input.login-error::placeholder{
+    color: var(--light-lime);
+    opacity: .9;
+}
+.darkMode .login input.login-error {
+    border-bottom: 2px solid var(--white-lime);
 }
 
 /* light mode */
@@ -75,8 +92,15 @@
     background-color: rgba(238, 235, 239, 0.18); 
 }
 
+.lightMode .login button {
+    background-color: var(--lime);
+}
+.lightMode .login button:hover {
+    background-color: var(--light-lime);
+}
 .lightMode .login button:active {
-    background-color: var(--dropdown-hover);
+    background-color: var(--black-shadow);
+    color: var(--dropdown-hover);
 }
 
 /* dark mode */
@@ -106,7 +130,13 @@
     background-color: rgba(169, 162, 172, 0.13); 
 }
 
+.darkMode .login button {
+    background-color: var(--light-lime);
+}
+.darkMode .login button:hover {
+    background-color: var(--white-lime);
+}
 .darkMode .login button:active {
-    background-color: var(--dropdown-hover-dark-mode);
-    color: var(--dark-white);
+    background-color: var(--black-shadow);
+    color: var(--dropdown-hover-dark-mode);
 }
