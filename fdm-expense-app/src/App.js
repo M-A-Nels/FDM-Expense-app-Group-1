@@ -52,7 +52,8 @@ function App() {
     }, [userData.current.role])
 
     const Logout = () => {
-        window.confirm("Are you sure you want to logout?")
+        const logout = window.confirm("Are you sure you want to logout?")
+        if (!logout) return;
         setPage(0);
         setNavPage(0);
         userData.current = {};
