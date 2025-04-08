@@ -587,7 +587,6 @@ def addFormData(request):
             user_id = cursor.lastrowid
 
             # inserts into account table
-            # no dob or country in database tables so left out for now but in form
             cursor.execute("INSERT INTO account (username, pass, user_id) VALUES (%s, %s, %s)", (user['username'], user['password'],user_id))
             #get account_id
             account_id = cursor.lastrowid
@@ -617,7 +616,7 @@ def addFormData(request):
 
             #will need way to distinguish finance managers from regular managers/ currently no finance can be manager
             #add manager account
-            if user['role'] == 'manager':
+            if user['role'] == 'manager' or user['add_role'] == 'manager':
                 cursor.execute("INSERT INTO manager_account (employee_id) VALUES (%s)", (employee_account_id,))
 
             if user['role'] == 'finance':
@@ -626,8 +625,11 @@ def addFormData(request):
 
 
             # Creating return message
-            message = 'User ' + user['firstName'] + ' ' + user['lastName'] + ' has been added to the system. as a ' + user['role']
-
+            message = ''
+            if user['role'] == 'finance':
+                message = 'User ' + user['firstName'] + ' ' + user['lastName'] + ' has been added to the system as ' + user['role']+ ' with additional ' + user['add_role'] + ' role.'
+            else:
+                message = 'User ' + user['firstName'] + ' ' + user['lastName'] + ' has been added to the system. as ' + user['role']
             db.commit()
             db.close() # DO NOT FORGET THIS
             return JsonResponse(message,safe=False)   # Safe = false is a must otherwise you cant send arrays (by default it accepts dictonary only)
@@ -832,7 +834,26 @@ def login(request):
             print(user_data)
             
             if user_data[4] == 'finance' and login_data['username'].endswith('_finance'):
-                message = {'id': user_data[0], 'f_name':user_data[1], 'l_name':user_data[2], 'country':user_data[3],'role': 'finance'} #should return employee or finance
+                message = {'id': user_data[0], 'f_name':user_data[1], 'l_name':user_data[2], 'country':user_data[3],'role': 'finance'} #should return finance
+            elif user_data[4] == 'finance': #Finace user not logging in with finance account
+                #Get account ids of user
+                print("Heere")
+                cursor.execute("SELECT id FROM account WHERE user_id = %s", (user_id[0],))
+                account_ids = cursor.fetchall()
+                employee_account_id = account_ids[0]
+                print("Employye account id: ",employee_account_id)
+                #Check if manager accounts exist for this user
+                cursor.execute("SELECT id FROM manager_account WHERE employee_id = (SELECT id FROM employee_account WHERE account_id = %s)", (employee_account_id,))
+
+                manager_account = cursor.fetchone()
+                print(manager_account)
+
+                if manager_account is not None:
+                    own_manager_id = manager_account[0]
+                    employee_user_ids = getEmployeeUserIdsForManager(own_manager_id)
+                    message = {'id': user_data[0], 'f_name':user_data[1], 'l_name':user_data[2], 'country':user_data[3],'role': 'manager', 'employee_user_ids': employee_user_ids} #should return  manager
+                else:
+                    message = {'id': user_data[0], 'f_name':user_data[1], 'l_name':user_data[2], 'country':user_data[3],'role': 'employee'}
             elif user_data[4] == 'manager':
                 #returns list of employee ids under this manager
                 cursor.execute("""
@@ -846,7 +867,8 @@ def login(request):
                 employee_user_ids = getEmployeeUserIdsForManager(own_manager_id)
                 message = {'id': user_data[0], 'f_name':user_data[1], 'l_name':user_data[2], 'country':user_data[3],'role': 'manager', 'employee_user_ids': employee_user_ids} #should return  manager
             else:
-                message = {'id': user_data[0], 'f_name':user_data[1], 'l_name':user_data[2], 'country':user_data[3],'role': user_data[4]} #should return employee
+                #
+                message = {'id': user_data[0], 'f_name':user_data[1], 'l_name':user_data[2], 'country':user_data[3],'role': user_data[4]} #should return employee or admin
 
             db.close() # DO NOT FORGET THIS
             return JsonResponse(message,safe=False)   # Safe = false is a must otherwise you cant send arrays (by default it accepts dictonary only)
