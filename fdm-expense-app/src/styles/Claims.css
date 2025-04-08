@@ -1,4 +1,8 @@
-/* colours */
+/* -------------------------------
+   COLORS
+---------------------------------- */
+
+/* light mode */
 
 .lightMode .sort-dropdown-menu li {
     border-top: var(--border-purple) 1px solid;
@@ -14,12 +18,27 @@
 }
 
 .lightMode .claim-box {
-    background-color: rgba(183, 183, 183, 0.05);
+    background-color: var(--dark-purple);
+    color: var(--white);
+    box-shadow: 0 0 .3rem rgba(0, 0, 0, 0.6);
     border: var(--border-purple) .1rem solid;
 }
 
-.lightMode .col-two {
-    border-left: var(--border-purple) .1rem solid;
+.lightMode .col-one, .lightMode .col-two, .lightMode .description, .lightMode .rejectionReason {
+    border-left: var(--lime) .1rem solid;
+}
+
+.lightMode .rejected, .lightMode .rejectionReason {
+    color: var(--light-red);
+}
+.lightMode .approved {
+    color: var(--light-lime);
+}
+
+/* dark mode */
+
+.darkMode .sort-dropdown button{
+    color: var(--dark-white);
 }
 
 .darkMode .sort-dropdown-menu {
@@ -32,15 +51,26 @@
 
 .darkMode .claim-box {
     color: var(--dark-white);
-    background-color: rgba(0, 0, 0, 0.5);
-    border: var(--border-dark-mode) .1rem solid;
+    background-color: var(--side-bar-dark-mode);
+    border: var(--dropdown-hover-dark-mode) .1rem solid;
 }
 
-.darkMode .col-two {
-    border-left: var(--border-dark-mode) .1rem solid;
+.darkMode .col-one, .darkMode .col-two, .darkMode .description, .darkMode .rejectionReason {
+    border-left: var(--light-lime) .1rem solid;
 }
 
-/* main area layout */
+.darkMode .rejected, .darkMode .rejectionReason {
+    color: var(--white-red);
+}
+.darkMode .approved {
+    color: var(--white-lime);
+}
+
+/* -------------------------------
+   STRUCTURE & LAYOUT
+---------------------------------- */
+
+/* main content */
 
 .main-content {
     display: grid;
@@ -61,7 +91,7 @@
 
 .main-content .sort-dropdown {
     grid-area: sort;
-    justify-self: end;
+    justify-self: start;
 }
 
 .claim-list {
@@ -71,26 +101,67 @@
     gap: 1rem;
 }
 
-/* claim layout */
+/* claim */
 
 .claim-box {
     display: grid;
-    grid-template-columns: auto 1fr;
+    grid-template-columns: auto 15.8rem;
     border-radius: 2rem;
     gap: 1rem;
-    padding: 1rem;
-    width: 100%;
+    padding: 1rem 2rem;
+    width: 44rem;
     margin: 0 auto;
+    cursor: pointer;
 }
 
-.col-two {
+.col-one, .col-two {
     display: grid;
-    grid-template-columns: auto auto auto;
-    gap: 1rem;
-    padding-left: 1.4rem;
+    grid-template-columns: 1fr;
+    gap: 0;
+}
+.col-one, .col-two, .description, .rejectionReason {
+    align-items: center;
+    padding-left: 1.5rem;
+    height: fit-content;
 }
 
-/* 768px - 1024px ============================================================================================================================================================== */
+.rejectionReason {
+    margin-top: 1rem;
+}
+
+.col-two div {
+    display: grid;
+    grid-template-columns: 7.6rem auto;
+    align-items: center;
+}
+
+.details {
+    grid-column: span 2;
+    display: grid;
+    grid-template-columns: auto 14.5rem;
+}
+
+.details div p {
+    padding: .5rem 0;
+}
+
+.details img {
+    grid-row: span 2;
+    max-height: 11rem;
+    max-width: 14rem;
+}
+
+/* buttons */
+
+.actionButtons {
+    grid-column: span 2;
+    display: grid;
+    grid-template-columns: auto 7.5rem 7rem;
+}
+
+/* -------------------------------
+   RESPONSIVE LAYOUT
+---------------------------------- */
 
 @media (max-width: 1024px) {
     .col-two {
@@ -100,10 +171,6 @@
         gap: 0;
     }
 }
-
-/* Login.js */
-
-/* 767px or below ============================================================================================================================================================== */
 
 @media (max-width: 768px) {
 

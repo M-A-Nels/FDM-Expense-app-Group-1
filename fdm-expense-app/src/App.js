@@ -28,9 +28,9 @@ function App() {
     // 3 "employee" or "manager"
 
     useEffect(() => {
-        setNavPage(0);
-        setPage(0);
-        userData.current.role = "";
+        setNavPage(3);
+        setPage(3);
+        userData.current.role = "manager";
     }, [])
 
 

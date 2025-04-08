@@ -36,6 +36,7 @@ function Login({setPage,userData,colourMode}) {
             password: password,
         }).then((response) => {
             userData.current = response.data;
+            console.log(userData.current);
             if (userData.current.role === "admin") {
                 console.log("switching");
                 setPage(1);

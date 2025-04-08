@@ -174,7 +174,9 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId}) {
     }
 
     return (
-        <form className="addClaim">
+        <form className="addClaim"> {/* div? */}{/*react-dom-client.development.js:2481 In HTML,
+                                                    <form> cannot be a descendant of <form>.
+                                                    This will cause a hydration error. */}
             <div className="all-forms">
                 <button className="smallPurple" type="button" onClick={addButtonHandler}>+ Add Another Claim</button>
                 {[...claims].reverse().map((claim, reversed) => {
