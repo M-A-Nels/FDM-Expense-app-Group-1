@@ -227,4 +227,11 @@
         max-height: 13rem;
         max-width: 10rem;
     }
+
+    .actionButtons {
+        grid-template-columns: auto 6.3rem 5.7rem;
+    }
+    .actionButtons button {
+        width: 5.7rem;
+    }
 }

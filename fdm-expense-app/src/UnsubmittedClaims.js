@@ -134,10 +134,6 @@ function UnsubmittedClaims({userData,navPage,colourMode,setNavPage,setClaimIdFor
                                     <h3>Total</h3>
                                     <p>{claim.currency} {claim.amount}</p>
                                 </div>
-                                <div>
-                                    <h3>Date</h3>
-                                    <p>{claim.date}NA/NA/NANA</p>
-                                </div>
                             </div>
                             {showDetails === index && (
                                 <div className="details">
