@@ -1,0 +1,158 @@
+/* all */
+
+.bigGreen, .smallGreen, .smallYellow, .smallRed, .smallPurple{
+    transition: all 0.2s ease;
+    box-shadow: 0px 0px .5rem var(--black-shadow);
+}
+.bigGreen:hover, .smallGreen:hover, .smallYellow:hover, .smallRed:hover, .smallPurple:hover {
+    box-shadow: 0 .2rem .7rem var(--black-shadow);
+}
+.bigGreen:active, .smallGreen:active, .smallYellow:active, .smallRed:active, .smallPurple:active {
+    background-color: var(--black-shadow);
+}
+
+/* small */
+
+.smallGreen, .smallYellow, .smallRed, .smallPurple {
+    border: rgba(0, 0, 0, 0.3) solid 0.1rem;
+    box-shadow: inset 0 0 .4rem rgba(28, 20, 45, 0.2);
+}
+
+/* big green */
+
+.bigGreen {
+    color: var(--dark-purple);
+}
+.bigGreen:hover {
+    color: var(--border-purple);
+}
+
+.lightMode .bigGreen {
+    background-color: var(--lime);
+}
+.lightMode .bigGreen:hover {
+    background-color: var(--light-lime);
+}
+.lightMode .bigGreen:active {
+    color: var(--dropdown-hover);
+}
+.lightMode .bigGreen:focus {
+    border-color: var(--dropdown-purple);
+}
+
+.darkMode .bigGreen {
+    background-color: var(--light-lime);
+}
+.darkMode .bigGreen:hover {
+    background-color: var(--white-lime);
+}
+.darkMode .bigGreen:active {
+    color: var(--dropdown-hover-dark-mode);
+}
+.darkMode .bigGreen:focus {
+    border-color: var(--side-bar-dark-mode);
+}
+
+/* small green */
+
+.lightMode .smallGreen {
+    background-color: var(--green);
+}
+.lightMode .smallGreen:hover {
+    background-color: var(--light-green);
+}
+.lightMode .smallGreen:active {
+    color: var(--dropdown-hover);
+}
+.lightMode .smallGreen:focus {
+    border-color: var(--dropdown-purple);
+}
+
+.darkMode .smallGreen {
+    background-color: var(--light-green);
+}
+.darkMode .smallGreen:hover {
+    background-color: var(--white-green);
+}
+.darkMode .smallGreen:active {
+    color: var(--dropdown-hover-dark-mode);
+}
+.darkMode .smallGreen:focus {
+    border-color: var(--side-bar-dark-mode);
+}
+
+/* small yellow */
+
+.lightMode .smallYellow {
+    background-color: var(--yellow);
+}
+.lightMode .smallYellow:hover {
+    background-color: var(--light-yellow);
+}
+.lightMode .smallYellow:active {
+    color: var(--dropdown-hover);
+}
+.lightMode .smallYellow:focus {
+    border-color: var(--dropdown-purple);
+}
+
+.darkMode .smallYellow {
+    background-color: var(--light-yellow);
+}
+.darkMode .smallYellow:hover {
+    background-color: var(--white-yellow);
+}
+.darkMode .smallYellow:active {
+    color: var(--dropdown-hover-dark-mode);
+}
+.darkMode .smallYellow:focus {
+    border-color: var(--side-bar-dark-mode);
+}
+
+/* small red */
+
+.lightMode .smallRed {
+    background-color: var(--red);
+}
+.lightMode .smallRed:hover {
+    background-color: var(--light-red);
+}
+.lightMode .smallRed:active {
+    color: var(--dropdown-hover);
+}
+.lightMode .smallRed:focus {
+    border-color: var(--dropdown-purple);
+}
+
+.darkMode .smallRed {
+    background-color: var(--light-red);
+}
+.darkMode .smallRed:hover {
+    background-color: var(--white-red);
+}
+.darkMode .smallRed:active {
+    color: var(--dropdown-hover-dark-mode);
+}
+.darkMode .smallRed:focus {
+    border-color: var(--side-bar-dark-mode);
+}
+
+/* small purple */
+.lightMode .smallPurple {
+    background-color: rgb(242, 242, 242);
+    box-shadow: inset 0px 0px .5rem rgba(0, 0, 0, 0.1);
+}
+.lightMode .smallPurple:hover {
+    background-color: rgb(249, 249, 249);
+}
+
+.darkMode .smallPurple {
+    background-color: rgb(211, 215, 215);
+}
+.darkMode .smallPurple:hover {
+    background-color: rgb(223, 223, 223);
+}
+.lightMode .smallPurple:active, .darkMode .smallPurple:active {
+    color: var(--soft-hover-dark-mode);
+    background-color: rgb(230, 230, 230);
+}

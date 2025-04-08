@@ -21,14 +21,162 @@
     gap: 1rem;
 }
 
-/* form */
+/* form inputs */
 
 #currency {
     width: 5.7rem;
     margin-right: 1rem;
-    padding-left: 0rem;
 }
 
 #amount {
     width: 7.3rem;
+}
+
+#proof {
+    align-self: start;
+}
+
+#proof input {
+    margin: 1rem 0 0 2.8rem;
+    padding: 0;
+    height: 3rem;
+    width: 6.5rem;
+    border: none;
+}
+#proof input::file-selector-button {
+    color: var(--dark-purple);
+    background-color: white;
+    border-radius: .5rem;
+    padding: .5rem .7rem;
+    width: 6.5rem;
+    border: rgba(0, 0, 0, 0.3) solid 0.1rem;
+    box-shadow: inset 0 0 .4rem rgba(28, 20, 45, 0.2);
+}
+#proof input::file-selector-button:hover {
+    opacity: .8;
+}
+
+.addClaim img, .addClaim span {
+    margin: .5rem auto 0 auto;
+    padding-right: 1.5rem;
+    height: 6.7rem;
+}
+
+.lightMode .form-box span{
+    color: var(--white);
+    opacity: .8;
+}
+
+#description {
+    grid-column: span 2;
+}
+
+#description textArea {
+    width: calc(100% - 4rem);
+    height: 4rem;
+    padding: 0 .5rem;
+    margin: 1rem 0 0 2.6rem;
+    box-sizing: border-box;
+    opacity: .9;
+}
+
+/* buttons */
+
+.smallGreen, .smallYellow, .smallRed, .smallPurple {
+    padding: .5rem .7rem;
+    border-radius: .5rem;
+}
+
+.smallGreen, .smallYellow, .smallRed {
+    width: 6.5rem;
+    margin: .5rem 0 0 0;
+}
+
+.smallPurple {
+    margin: .5rem;
+    width: fit-content;
+    justify-self: center;
+}
+
+.form-box form .smallRed {
+    margin: 0 0 0 1.5rem;
+}
+
+.claim-button-box {
+    grid-column: span 3;
+    text-align: right;
+    margin-right: 1rem;
+}
+
+.claim-button-box button {
+    margin: 0 .5rem;
+}
+
+@media (max-width: 1024px) {
+
+    #currency {
+        margin-right: .8rem;
+    }
+
+    .claim-button-box {
+        grid-column: span 1;
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+        margin-right: 1.5rem;
+    }
+    .claim-button-box button {
+        margin: 0;
+    }
+}
+
+@media (max-width: 800px) {
+    .form-box form .smallGreen, .form-box form .smallYellow, .form-box form .smallRed {
+        width: fit-content;
+    }
+
+    .addClaim {
+        grid-template-areas:
+            "button-box"
+            "all-forms";
+    }
+
+    .all-forms {
+        grid-area: all-forms;
+    }
+    .button-box {
+        grid-area: button-box;
+        justify-self: center;
+    }
+    .button-box button, .all-forms .smallPurple {
+        width: 30.5rem;
+        margin: 0;
+    }
+}
+
+@media (max-width: 655px) {
+    #currency {
+        width: 3.3rem;
+        margin-right: .8rem;
+    }
+
+    .form-box input, .form-box select {
+        width: 8.8rem;
+    }
+
+    .form-box label {
+        width: 7.5rem;
+    }
+
+    #amount {
+        width: 4.7rem;
+    }
+
+    .button-box button, .all-forms .smallPurple {
+        width: 21.5rem;
+        margin-left: .6rem;
+    }
+    .form-box form .smallGreen, .form-box form .smallYellow, .form-box form .smallRed {
+        padding: .4rem .6rem;
+    }
 }

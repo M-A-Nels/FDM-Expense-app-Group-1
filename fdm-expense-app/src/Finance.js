@@ -1,8 +1,8 @@
 import './styles/Colours.css';
 import './styles/Forms.css';
+import './styles/Buttons.css';
 import axios from "axios";
 import {useEffect, useState} from "react";
-import logo from "./images/logo1.png";
 import FinanceClaimView from "./FinanceClaimView";
 const BASE_URL = "http://localhost:8000/api";
 
@@ -104,7 +104,7 @@ function Finance({userData,colourMode,navPage}) {
                                     <option value="Other">Other</option>
                                 </select>
 
-                                <button className="submitBtn" type="submit">Download Claims</button>
+                                <button className="bigGreen" type="submit">Download Claims</button>
                             </form>
                         </div>
                 ) : null
