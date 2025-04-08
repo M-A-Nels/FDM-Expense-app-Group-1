@@ -625,10 +625,11 @@ def addFormData(request):
 
 
             # Creating return message
-            message = 'User ' + user['firstName'] + ' ' + user['lastName'] + ' has been added to the system. as a ' + user['role']
+            message = ''
             if user['role'] == 'finance':
-                message += ' with ' + user['add_role'] + ' role.'
-
+                message = 'User ' + user['firstName'] + ' ' + user['lastName'] + ' has been added to the system as ' + user['role']+ ' with additional ' + user['add_role'] + ' role.'
+            else:
+                message = 'User ' + user['firstName'] + ' ' + user['lastName'] + ' has been added to the system. as ' + user['role']
             db.commit()
             db.close() # DO NOT FORGET THIS
             return JsonResponse(message,safe=False)   # Safe = false is a must otherwise you cant send arrays (by default it accepts dictonary only)

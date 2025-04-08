@@ -182,6 +182,7 @@ function Admin({userData,colourMode,navPage,setNavPage,page}) {
 
                         <button className="bigGreen" type="submit">Submit</button>
 
+                        {console.log("success: " + success)}
                         {error && <p className="error">{error}</p>}
                         {success && <p className="success">{success}</p>}
                     </form>

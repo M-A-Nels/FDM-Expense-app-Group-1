@@ -17,9 +17,10 @@
 
 .lightMode .form-box  p.error , .lightMode .form-box  p.success{
     color: var(--light-lime);
+    grid-column: span 3;
 }
 
-.lightMode .form-box  input.error, .lightMode .form-box  input.success{
+/* .lightMode .form-box  input.error, .lightMode .form-box  input.success{
     border-bottom: 2px solid var(--light-lime);
     color: var(--light-lime);
 }
@@ -27,20 +28,20 @@
 .lightMode .form-box input.error::placeholder, .lightMode .form-box input.success::placeholder{
     color: var(--light-lime);
     opacity: .9;
-}
+} */
 
 .darkMode .form-box p.error, .darkMode .form-box p.success{
     color: var(--white-lime);
 }
 
-.darkMode .form-box input.error, .darkMode .form-box input.success{
+/* .darkMode .form-box input.error, .darkMode .form-box input.success{
     border-bottom: 2px solid var(--white-lime);
     color: var(--white-lime);
 }
 .darkMode .form-box input.error::placeholder, .darkMode .form-box input.success::placeholder{
     color: var(--white-lime);
     opacity: .9;
-}
+} */
 
 
 /* -------------------------------
