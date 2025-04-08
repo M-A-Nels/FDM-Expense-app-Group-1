@@ -37,9 +37,27 @@ function Admin({userData,colourMode,navPage,setNavPage,page}) {
 
     const [users, setUsers] = useState([]);
     const [managers, setManagers] = useState([]);
+    const [error, setError] = useState("");
 
     const handleAddChange = (e) => {
+        setError("");
         console.log('Name:', e.target.name, 'Value:', e.target.value);
+        // Validate date of birth when changes - must be in the past at least 18 years
+        if (e.target.name === "dob") {
+            var dob = new Date(e.target.value);
+            var today = new Date();
+            var age = today.getFullYear() - dob.getFullYear();
+            var monthDiff = today.getMonth() - dob.getMonth();
+            if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < dob.getDate())) {
+                age--;
+            }
+            if (age < 18) {
+                setError("You must be at least 18 years old.");
+                return;
+            }
+
+        }
+
         setAddFormData({...addFormData, [e.target.name]: e.target.value});
     };
 
@@ -55,7 +73,8 @@ function Admin({userData,colourMode,navPage,setNavPage,page}) {
         e.preventDefault();
         axios.post("http://127.0.0.1:8000/api/addUser/", addFormData)
             .then(response => console.log(response.data))
-            .catch(error => console.error(error));
+            .catch(error => setError("Error: " + error.response.data.error));
+        
     };
 
     const getUsers = () => {
