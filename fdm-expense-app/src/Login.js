@@ -1,5 +1,6 @@
 import './styles/Colours.css';
 import './styles/Login.css';
+import './styles/Buttons.css';
 import axios from "axios";
 import {useEffect, useState} from "react";
 
@@ -35,6 +36,7 @@ function Login({setPage,userData,colourMode}) {
             password: password,
         }).then((response) => {
             userData.current = response.data;
+            console.log(userData.current);
             if (userData.current.role === "admin") {
                 console.log("switching");
                 setPage(1);
@@ -74,7 +76,7 @@ function Login({setPage,userData,colourMode}) {
                     value={password} 
                     placeholder="Password"
                     className={invalidFields.password ? "login-error" : ""}/>
-                <button type={"submit"}>Log In</button>
+                <button className="bigGreen" type={"submit"}>Log In</button>
                 {error && <p className="login-error">{error}</p>}
             </form>
         </div>

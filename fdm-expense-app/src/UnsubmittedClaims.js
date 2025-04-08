@@ -1,6 +1,8 @@
 import './styles/App.css';
 import './styles/Claims.css';
+import './styles/Buttons.css';
 import axios from "axios";
+import menuIcon from './images/menu.png';
 import {useEffect, useRef, useState} from "react";
 
 
@@ -8,7 +10,7 @@ function UnsubmittedClaims({userData,navPage,colourMode,setNavPage,setClaimIdFor
     const [unsubmittedClaims, setUnsubmittedClaims] = useState([]);
     const [sortOption, setSortOption] = useState("Recent");
     const [expand, setExpand] = useState([]);
-    const [showEvidence, setShowEvidence] = useState(null);
+    const [showDetails, setShowDetails] = useState(null);
     const img = useRef(null);
     const dropdownRef = useRef(null);
     const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -35,8 +37,8 @@ function UnsubmittedClaims({userData,navPage,colourMode,setNavPage,setClaimIdFor
 
     const displayEvidence = async (index, claimId) => {
         console.log("werguvbneuiofu8i")
-        if (showEvidence !== index) {
-            console.log("showEvidence", showEvidence);
+        if (showDetails !== index) {
+            console.log("showDetails", showDetails);
             let imageUrl = `images/temp/evidence${index}.jpg`;
             try {
                 imageUrl = await getImage(claimId);
@@ -44,10 +46,10 @@ function UnsubmittedClaims({userData,navPage,colourMode,setNavPage,setClaimIdFor
                 console.error("Error fetching image:", error);
             }
             img.current = imageUrl;
-            setShowEvidence(index);
+            setShowDetails(index);
         }
         else {
-            setShowEvidence(null);
+            setShowDetails(null);
         }
     };
 
@@ -58,7 +60,7 @@ function UnsubmittedClaims({userData,navPage,colourMode,setNavPage,setClaimIdFor
         }).then((response) => {
             setUnsubmittedClaims(response.data);
             setExpand(new Array(unsubmittedClaims.length).fill(false));
-            setShowEvidence(null);
+            setShowDetails(null);
         }).catch((error) => {console.log(error)});
     }
 
@@ -122,40 +124,40 @@ function UnsubmittedClaims({userData,navPage,colourMode,setNavPage,setClaimIdFor
             <div className="claim-list">
                 {unsubmittedClaims.map((claim,index) => {
                     return (
-                        <div className="claim-box" >
-                            <div className="col-one" onClick={() => displayEvidence(index, claim.id)} key={index}>
+                        <div className="claim-box" key={index}>
+                            <div className="col-one" onClick={() => displayEvidence(index, claim.id)}>
                                 <h3>{claim.title}</h3>
-                                <p>{claim.vendor}</p>
-                                <p>{claim.type}</p>
-                                <p>{claim.description}</p>
+                                <p>{`${claim.vendor} (${claim.type})`}</p>
                             </div>
-                            <div className="col-two" onClick={() => displayEvidence(index, claim.id)} key={index}>
+                            <div className="col-two" onClick={() => displayEvidence(index, claim.id)}>
                                 <div>
                                     <h3>Total</h3>
-                                    <p>{claim.currency}{claim.amount}</p>
-                                </div>
-                                <div>
-                                    <h3>Date</h3>
-                                    <p>{claim.date}</p>
+                                    <p>{claim.currency} {claim.amount}</p>
                                 </div>
                             </div>
-                            <div className="actionButtons">
-                                <button className="edit" onClick={() => {submitButtonHandler(claim.id)}}>
-                                    submit
-                                </button>
-                                <button className="edit" onClick={() => {editButtonHandler(claim.id)}}>
-                                    Edit
-                                </button>
-                                <button className="delete" onClick={() => {deleteButtonHandler(claim.id)}}>
-                                    Delete
-                                </button>
-                            </div>
-                            {showEvidence === index && (
-                                <div>
-                                    <p>Evidence:</p>
-                                    <img src={img.current} alt={`Evidence ${claim.id}`} />
+                            {showDetails === index && (
+                                <div className="details">
+                                    <div className="description">
+                                        <h3>Description</h3>
+                                        <p>{claim.description}</p>
+                                    </div>
+                                    <div>
+                                        {/* <img src={img.current} alt={`Evidence ${claim.id}`} /> */}
+                                        <img src={menuIcon} alt={`Evidence ${claim.id}`} />
+                                    </div>
                                 </div>
                             )}
+                            <div className="actionButtons">
+                                <button className="smallRed" onClick={() => {deleteButtonHandler(claim.id)}}>
+                                    Delete
+                                </button>
+                                <button className="smallYellow" onClick={() => {editButtonHandler(claim.id)}}>
+                                    Edit
+                                </button>
+                                <button className="smallGreen" onClick={() => {submitButtonHandler(claim.id)}}>
+                                    Submit
+                                </button>
+                            </div>
                         </div>
                     );
                 })}

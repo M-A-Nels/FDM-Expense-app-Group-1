@@ -1,5 +1,6 @@
 import './styles/Admin.css';
 import './styles/Forms.css';
+import './styles/Buttons.css';
 import axios from "axios";
 import {useEffect, useState} from "react";
 
@@ -159,9 +160,7 @@ function Admin({userData,colourMode,navPage,setNavPage,page}) {
                         <label>Password</label>
                         <input type="password" name="password" placeholder="Password" value={addFormData.password} onChange={handleAddChange} required={true}/>
 
-                        <button className="submitBtn" type="submit">Submit</button>
-
-                        {error && <p className="login-error">{error}</p>}
+                        <button className="bigGreen" type="submit">Submit</button>
                     </form>
                 ) : navPage === 1 ? (
                     <form onSubmit={editRole}>
@@ -194,7 +193,7 @@ function Admin({userData,colourMode,navPage,setNavPage,page}) {
                         <label>Password</label>
                         <input type="password" name="password" placeholder="Password" value={editFormData.password} onChange={handleEditChange}/>
 
-                        <button className="submitBtn" type="submit">Submit</button>
+                        <button className="bigGreen" type="submit">Submit</button>
                     </form>
                 ) : navPage === 2 ? (
                     <form id="userSelect" onSubmit={deleteUser}>
@@ -205,7 +204,7 @@ function Admin({userData,colourMode,navPage,setNavPage,page}) {
                                 <option key={user.id} value={user.id}>{user.id}: {user.firstName} {user.lastName}</option>
                             ))}
                         </select>
-                        <button className="submitBtn" type="submit">Delete</button>
+                        <button className="bigGreen" type="submit">Delete</button>
                     </form>
                 ) : (<p>Error</p>)
             }

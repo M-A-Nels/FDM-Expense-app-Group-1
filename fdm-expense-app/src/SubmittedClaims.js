@@ -1,5 +1,7 @@
 import './styles/App.css';
 import './styles/Claims.css';
+import './styles/Buttons.css';
+import menuIcon from './images/menu.png';
 import axios from "axios";
 import {useEffect, useRef, useState} from "react";
 
@@ -10,15 +12,17 @@ function SubmittedClaims({ids,colourMode, navPage}) {
     const [sortOption, setSortOption] = useState("Recent");
     const [dropdownOpen, setDropdownOpen] = useState(false);
     const dropdownRef = useRef(null);
-    const [showEvidence, setShowEvidence] = useState(null);
+    const [showDetails, setShowDetails] = useState(null);
     const img = useRef(null);
-    const [selectedAction, setSelectedAction] = useState(null); // index approve/reject
+    const [selectedAction, setSelectedAction] = useState(null);
+    const [approved, setApproved] = useState(false); /* set to approved to see what is looks like */
+    const [rejected, setRejected] = useState(true); /* set to rejected to see what it looks like */
 
     useEffect(() => {
         setClaims([]);
         setSortOption("Recent");
         setDropdownOpen(false);
-        setShowEvidence(null);
+        setShowDetails(null);
         img.current = null;
         setSelectedAction(null);
     }, [navPage]);
@@ -36,7 +40,7 @@ function SubmittedClaims({ids,colourMode, navPage}) {
             setSortOption('Recent');
             setDropdownOpen(false);
         }).catch((error) => {console.log(error)});
-        setShowEvidence(null);
+        setShowDetails(null);
     }
 
     useEffect(() => {
@@ -60,7 +64,7 @@ function SubmittedClaims({ids,colourMode, navPage}) {
         if (selectedAction && selectedAction.index !== index){
             setSelectedAction(null);
         }
-        if (showEvidence !== index) {
+        if (showDetails !== index) {
             let imageUrl = `images/temp/evidence${index}.jpg`;
             try {
                 imageUrl = await getImage(claimId);
@@ -68,10 +72,10 @@ function SubmittedClaims({ids,colourMode, navPage}) {
                 console.error("Error fetching image:", error);
             }
             img.current = imageUrl;
-            setShowEvidence(index);
+            setShowDetails(index);
         }
         else {
-            setShowEvidence(null)
+            setShowDetails(null)
         }
     };
 
@@ -113,40 +117,51 @@ function SubmittedClaims({ids,colourMode, navPage}) {
             </div>
             <div className="claim-list">
                 {claims.map((claim,index) => (
-                    <button className="claim-box" onClick={() => displayEvidence(index, claim.id)} key={index}>
+                    <div
+                        className={`claim-box ${approved ? "approved-box" : rejected ? "rejected-box" : ""}`}
+                        onClick={() => displayEvidence(index, claim.id)} key={index}>
                         <div className="col-one">
-                            <h3>{claim.title}</h3>
-                            <p>{claim.vendor}</p>
-                            <h3>{claim.type}</h3>
-                            <p>employee: {claim.employee_name}</p>
+                            <h3 className={approved ? "approved" : rejected ? "rejected" : ""}>
+                                {`${claim.title} [${claim.status} sTaTuS]`}
+                            </h3>
+                            <p>{`${claim.vendor} (${claim.type})`}</p>
+                            <p>employee: {claim.employee_name}name</p>
                         </div>
                         <div className="col-two">
+                            {approved && (
+                                <div className="approved">
+                                    <h3>Reimbursed</h3>
+                                    <p>£{claim.reimbursed}</p>
+                                </div>
+                            )}
                             <div>
                                 <h3>Total</h3>
-                                <p>{claim.currency}{claim.amount}</p>
-                            </div>
-                            <div>
-                                <h3>Reimbursed</h3>
-                                <p>£{claim.reimbursed}</p>
+                                <p>{claim.currency} {claim.amount}</p>
                             </div>
                             <div>
                                 <h3>Date</h3>
-                                <p>{claim.date}</p>
-                            </div>
-                            <div>
-                                <h3>Status</h3>
-                                <p>{claim.status}</p>
+                                <p>{claim.date}NA/NA/NANA</p>
                             </div>
                         </div>
-                        {showEvidence === index && (
-                            <div>
-                                <p>{claim.description}</p>
-                                <p>Evidence:</p>
-                                <img src={img.current} alt={`Evidence ${claim.id}`} />
-
+                        {showDetails === index && (
+                            <div className="details">
+                                <div className="description">
+                                    <h3>Description</h3>
+                                    <p>{claim.description}Description bla bla bla</p>
+                                </div>
+                                {/* <img src={img.current} alt={`Evidence ${claim.id}`} /> */}
+                                <img src={menuIcon} alt={`Evidence ${claim.id}`} />
+                                <div className="rejectionReason">
+                                    {rejected && (
+                                        <>
+                                            <h3>Reason for Rejection</h3>
+                                            <p>{claim.rejectionReason} Rejection reason bla bla bla</p>
+                                        </>
+                                    )}
+                                </div>
                             </div>
                         )}
-                    </button>
+                    </div>
                 ))}
             </div>
         </>
