@@ -171,63 +171,6 @@ def getSingularUnsubmittedClaim(request):
 
     return JsonResponse({'message': 'Only GET allowed'}, status=405)
 
-@csrf_exempt
-def getSubmittedClaims(request):
-    if request.method == 'POST':
-        try:
-            # Step 1: Parse user IDs from request
-            body_unicode = request.body.decode('utf-8')
-            body_data = json.loads(body_unicode)
-            user_ids = body_data.get('id')  # expecting string or list
-
-            # Ensure user_ids is always a list
-            if isinstance(user_ids, str):
-                user_ids = [user_ids]
-
-            # Step 2: Connect to DB
-            db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
-            cursor = db.cursor()
-
-            claims_list = []
-
-            for user_id in user_ids:
-                cursor.execute(
-                    """
-                    SELECT c.id, c.title, c.vendor, c.claim_type, c.claim_desc, c.amount, 
-                        s.reimbursement_amount, s.claim_status, s.rejection_reason, c.currency
-                    FROM claim c
-                    JOIN submitted_claim s ON s.claim_id = c.id
-                    WHERE c.user_id = %s;
-                    """,
-                    (user_id,)
-                )
-                claims = cursor.fetchall()
-
-                # Step 3: Add all claims for this user
-                for row in claims:
-                    claim_data = {
-                        'id': row[0],
-                        'title': row[1],
-                        'vendor': row[2],
-                        'claim_type': row[3],
-                        'claim_desc': row[4],
-                        'amount': row[5],
-                        'reimbursement_amount': row[6],
-                        'claim_status': row[7],
-                        'rejection_reason': row[8],
-                        'currency': row[9]
-                    }
-                    claims_list.append(claim_data)
-
-            db.close()
-
-            return JsonResponse(claims_list, safe=False)
-
-        except Exception as e:
-            print(e)
-            return JsonResponse({'error': str(e)}, status=400)
-    else:
-        return JsonResponse({'message': 'Only POST allowed'}, status=405)
 
 @csrf_exempt
 def getManageSubmittedClaims(request):
@@ -377,8 +320,10 @@ def sortSubmittedClaims(request):
             for user_id in user_ids:
                 query = f"""
                     SELECT c.id, c.title, c.vendor, c.claim_type, c.claim_desc, c.amount, 
-                    s.reimbursement_amount, s.claim_status, s.rejection_reason, c.currency
+                    s.reimbursement_amount, s.claim_status, s.rejection_reason, c.currency,
+                    u.f_name, u.l_name, s.date_submitted
                     FROM claim c
+                    JOIN user u on u.id = c.user_id
                     JOIN submitted_claim s ON s.claim_id = c.id
                     WHERE c.user_id = %s
                     ORDER BY {sort_column} {order};
@@ -399,6 +344,8 @@ def sortSubmittedClaims(request):
                         'claim_status': row[7],
                         'rejection_reason': row[8],
                         'currency': row[9],
+                        'employee_name': row[10] + " " + row[11],
+                        'date': row[12],
                     }
                     claims_list.append(claim_data)
 
@@ -987,13 +934,14 @@ def addClaimImages(request):
             claim_id = request.POST.get('claim_id')
 
             if not proof_file or not claim_id:
+                print("Image is missing?")
                 return JsonResponse({'error': 'Missing proof file or claim ID'}, status=400)
 
             file_ext = os.path.splitext(proof_file.name)[1]
             filename = f"proof_{claim_id}_{int(time.time())}{file_ext}"
 
-            filepath = os.path.join('proofs', filename).replace('\\', '/')
-            full_path = os.path.join(settings.MEDIA_ROOT, filepath).replace('\\', '/')
+            filepath = os.path.join('proofs', filename)
+            full_path = os.path.join(settings.MEDIA_ROOT, filepath)
 
             os.makedirs(os.path.dirname(full_path), exist_ok=True)
 
@@ -1234,7 +1182,7 @@ def getImage(request):
             body_unicode = request.body.decode('utf-8')
             body_data = json.loads(body_unicode)
             claim_id = body_data.get('params').get('id')
-            print("claimid: ",claim_id)
+            print("claimid: ",claim_id, " getting img")
             if not claim_id:
                 return JsonResponse({'error': 'Missing claim ID'}, status=400)
 
@@ -1249,10 +1197,11 @@ def getImage(request):
                 return JsonResponse({'error': 'Image not found in database'}, status=404)
 
             file_path = '/'+result[0]
+            print(file_path)
             return JsonResponse({'fileUrl':file_path})
 
         except Exception as e:
-            print(e)
+            print("eRORRO",e)
             return JsonResponse({'error': str(e)}, status=500)
 
     else:

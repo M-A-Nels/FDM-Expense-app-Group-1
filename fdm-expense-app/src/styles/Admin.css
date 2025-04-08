@@ -60,3 +60,17 @@
         padding-left: .3rem;
     }
 }
+
+
+.x {
+    text-align: left;
+    color: red;
+    font-weight: 300;
+    font-size: 2rem;
+}
+
+.error-text {
+    text-align: center;
+    font-size: 1.2rem;
+    padding: 2rem;
+}

@@ -3,7 +3,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 from .views import (
     get_template, addclaimData, addFormData, getUsers, deleteUser, login,
-    getManagers, submitClaim, deleteClaim, getSubmittedClaims, editFormData,
+    getManagers, submitClaim, deleteClaim, editFormData,
     addClaimImages, financeClaims, sortClaimsFinance, managerApproved,
     financeApproved, getImage, getUnsubmittedClaims, getSingularUnsubmittedClaim,
     sortUnsubmittedClaims, rejectClaim, sortSubmittedClaims, getManageSubmittedClaims, export_csv,
@@ -39,7 +39,6 @@ urlpatterns = [
 
     # submitted claims
     path('financeClaims/', financeClaims), ## cjc
-    path('submittedClaims/', getSubmittedClaims),
     path('sortClaimsFinance/', sortClaimsFinance), ## needs
     path('managerApproved/', managerApproved), ## needs fixing, needs to changed status from submitted claims table and it needs to assign this to the finance department fairly (also has to be assigned to the same country's finance teams member)
     path('financeApproved/', financeApproved), ## needs fixing, needs to match the new DB

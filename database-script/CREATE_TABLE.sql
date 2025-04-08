@@ -73,7 +73,7 @@ CREATE TABLE claim (
     vendor VARCHAR(255) NOT NULL,
     claim_type ENUM('travel', 'accommodation', 'food', 'other') NOT NULL,
     claim_desc TEXT NOT NULL,
-    amount INT NOT NULL CHECK (amount > 0),
+    amount DECIMAL(10, 2) NOT NULL CHECK (amount > 0),
     currency VARCHAR(10) DEFAULT 'GBP',
     FOREIGN KEY (user_id) REFERENCES user(id)
 );
@@ -93,7 +93,7 @@ CREATE TABLE submitted_claim (
     date_submitted TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     claim_status ENUM('manager_approved','finance_approved','rejected','pending') NOT NULL DEFAULT 'pending',
     rejection_reason TEXT DEFAULT NULL,
-    reimbursement_amount INT DEFAULT NULL,
+    reimbursement_amount DECIMAL(10, 2) DEFAULT NULL,
     FOREIGN KEY (claim_id) REFERENCES claim(id) ON DELETE CASCADE
 );
 
@@ -167,7 +167,7 @@ CREATE TABLE claim (
     vendor VARCHAR(255) NOT NULL,
     claim_type ENUM('travel', 'accommodation', 'food', 'other') NOT NULL,
     claim_desc TEXT NOT NULL,
-    amount INT NOT NULL CHECK (amount > 0),
+    amount DECIMAL(10, 2) NOT NULL CHECK (amount > 0),
     currency VARCHAR(10) DEFAULT 'GBP',
     FOREIGN KEY (user_id) REFERENCES user(id)
 );
@@ -185,7 +185,7 @@ CREATE TABLE submitted_claim (
     date_submitted TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     claim_status ENUM('manager_approved','finance_approved','rejected','pending') NOT NULL DEFAULT 'pending',
     rejection_reason TEXT DEFAULT NULL,
-    reimbursement_amount INT DEFAULT NULL,
+    reimbursement_amount DECIMAL(10, 2) DEFAULT NULL,
     FOREIGN KEY (claim_id) REFERENCES claim(id) ON DELETE CASCADE
 );
 

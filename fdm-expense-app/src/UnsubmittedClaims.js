@@ -168,44 +168,46 @@ function UnsubmittedClaims({userData,navPage,colourMode,setNavPage,setClaimIdFor
                     <div className="claim-list">
                         {unsubmittedClaims.map((claim,index) => {
                             return (
-                                <div className="claim-box" key={index}>
-                                    <div className="col-one" onClick={() => displayEvidence(index, claim.id)}>
-                                        <h3>{claim.title}</h3>
-                                        <p>{`${claim.vendor} (${claim.type})`}</p>
-                                    </div>
-                                    <div className="col-two" onClick={() => displayEvidence(index, claim.id)}>
-                                        <div>
-                                            <h3>Total</h3>
-                                            <p>{claim.currency} {claim.amount}</p>
+                                <button className={"text-left"} onClick={() => displayEvidence(index, claim.id)}>
+                                    <div className="claim-box" key={index}>
+                                        <div className="col-one" onClick={() => displayEvidence(index, claim.id)}>
+                                            <h3>{claim.title}</h3>
+                                            <p>{`${claim.vendor} (${claim.type})`}</p>
                                         </div>
-                                    </div>
-                                    {showDetails === index && (
-                                        <div className="details">
-                                            <div className="description">
-                                                <h3>Description</h3>
-                                                <p>{claim.description}</p>
-                                            </div>
+                                        <div className="col-two" onClick={() => displayEvidence(index, claim.id)}>
                                             <div>
-                                                {images[index] ? (
-                                                    <img src={images[index]} alt={`Evidence ${claim.id}`} />
-                                                ) : (
-                                                    <img src={menuIcon} alt={`Evidence ${claim.id}`} /> // Fallback if no image is found
-                                                )}
+                                                <h3>Total</h3>
+                                                <p>{claim.currency} {claim.amount}</p>
                                             </div>
                                         </div>
-                                    )}
-                                    <div className="actionButtons">
-                                        <button className="smallRed" onClick={() => {deleteButtonHandler(claim.id)}}>
-                                            Delete
-                                        </button>
-                                        <button className="smallYellow" onClick={() => {editButtonHandler(claim.id)}}>
-                                            Edit
-                                        </button>
-                                        <button className="smallGreen" onClick={() => {submitButtonHandler(claim.id)}}>
-                                            Submit
-                                        </button>
+                                        {showDetails === index && (
+                                            <div className="details">
+                                                <div className="description">
+                                                    <h3>Description</h3>
+                                                    <p>{claim.description}</p>
+                                                </div>
+                                                <div>
+                                                    {images[index] ? (
+                                                        <img src={images[index]} alt={`Evidence ${claim.id}`} />
+                                                    ) : (
+                                                        <img src={menuIcon} alt={`Evidence ${claim.id}`} /> // Fallback if no image is found
+                                                    )}
+                                                </div>
+                                            </div>
+                                        )}
+                                        <div className="actionButtons">
+                                            <button className="smallRed" onClick={() => {deleteButtonHandler(claim.id)}}>
+                                                Delete
+                                            </button>
+                                            <button className="smallYellow" onClick={() => {editButtonHandler(claim.id)}}>
+                                                Edit
+                                            </button>
+                                            <button className="smallGreen" onClick={() => {submitButtonHandler(claim.id)}}>
+                                                Submit
+                                            </button>
+                                        </div>
                                     </div>
-                                </div>
+                                </button>
                             );
                         })}
                     </div>

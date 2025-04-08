@@ -82,10 +82,10 @@ function SubmittedClaims({ids,colourMode, navPage}) {
     const getImage = async (claimId) => {
         try {
             const response = await axios.post("http://localhost:8000/api/getImage/", {
-                responseType: "blob",
+                responseType: "blob",  // To handle image as a blob
                 params: { id: claimId }
             });
-            return response.data.fileUrl.replace(/\\/g, '/');
+            return response.data.fileUrl.replace(/\\/g, '/'); // Ensure URL format is correct
         } catch (error) {
             console.error("Error fetching image:", error);
             return null;
@@ -127,16 +127,16 @@ function SubmittedClaims({ids,colourMode, navPage}) {
                             onClick={() => displayEvidence(index, claim.id)} key={index}>
                             <div className="col-one">
                                 <h3 className={approved ? "approved" : rejected ? "rejected" : ""}>
-                                    {`${claim.title} [${claim.status} sTaTuS]`}
+                                    {`${claim.title} [${claim.claim_status}]`}
                                 </h3>
-                                <p>{`${claim.vendor} (${claim.type})`}</p>
+                                <p>{`${claim.vendor} (${claim.claim_type})`}</p>
                                 <p>employee: {claim.employee_name}name</p>
                             </div>
                             <div className="col-two">
                                 {approved && (
                                     <div className="approved">
                                         <h3>Reimbursed</h3>
-                                        <p>£{claim.reimbursed}</p>
+                                        <p>£{claim.reimbursement_amount}</p>
                                     </div>
                                 )}
                                 <div>
@@ -145,22 +145,26 @@ function SubmittedClaims({ids,colourMode, navPage}) {
                                 </div>
                                 <div>
                                     <h3>Date</h3>
-                                    <p>{claim.date}NA/NA/NANA</p>
+                                    <p>{new Date(claim.date).toLocaleDateString("en-GB")}</p>
                                 </div>
                             </div>
                             {showDetails === index && (
                                 <div className="details">
                                     <div className="description">
                                         <h3>Description</h3>
-                                        <p>{claim.description}Description bla bla bla</p>
+                                        <p>{claim.claim_desc}</p>
                                     </div>
-                                    {/* <img src={img.current} alt={`Evidence ${claim.id}`} /> */}
-                                    <img src={menuIcon} alt={`Evidence ${claim.id}`} />
+                                    {img.current ?
+                                        <img src={img.current} alt={`Evidence ${claim.id}`} />
+                                        :
+                                        <img src={menuIcon} alt={`Evidence ${claim.id}`} />
+                                    }
+
                                     <div className="rejectionReason">
                                         {rejected && (
                                             <>
                                                 <h3>Reason for Rejection</h3>
-                                                <p>{claim.rejectionReason} Rejection reason bla bla bla</p>
+                                                <p>{claim.rejection_reason}</p>
                                             </>
                                         )}
                                     </div>

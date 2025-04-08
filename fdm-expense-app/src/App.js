@@ -8,6 +8,7 @@ import Login from "./Login";
 import Admin from "./Admin";
 import Finance from "./Finance";
 import EmployeeAndManager from "./EmployeeAndManager";
+import Modal from 'react-modal';
 
 function App() {
 
@@ -18,6 +19,7 @@ function App() {
     const [dropdownOpen, setDropdownOpen] = useState(false);
     const [isLoggedIn, setIsLoggedIn] = useState(false);
     const [navbarOpen, setNavbarOpen] = useState(false);
+    const [logOutPopupOpen, setLogOutPopupOpen] = useState(false);
 
     const dropdownRef = useRef(null);
 
@@ -52,12 +54,8 @@ function App() {
     }, [userData.current.role])
 
     const Logout = () => {
-        window.confirm("Are you sure you want to logout?")
-        setPage(0);
-        setNavPage(0);
-        userData.current = {};
-        setIsLoggedIn(false);
-        setNavbarOpen(false);
+        setLogOutPopupOpen(true);
+        //const logout = window.confirm("Are you sure you want to logout?");
     }
 
     // Handle Dropdown Click
@@ -78,6 +76,40 @@ function App() {
             document.removeEventListener("click", handleClickOutside);
         };
     }, []);
+
+    const logOutAnswer = (b) => {
+        setLogOutPopupOpen(false);
+        if (b) {
+            setPage(0);
+            setNavPage(0);
+            userData.current = {};
+            setIsLoggedIn(false);
+            setNavbarOpen(false);
+        }
+    }
+
+    const logOutPopupStyle = {
+        overlay: {
+            backgroundColor: 'rgba(0, 0, 0, 0.5)',
+            zIndex: 1000,
+        },
+        content: {
+            top: '30%',
+            left: '50%',
+            right: 'auto',
+            bottom: 'auto',
+            transform: 'translate(-50%, -50%)',
+            padding: '2rem',
+            border: '4px solid',
+            borderRadius: '12px',
+            borderColor: 'rgba(186, 232, 61, 1)',
+            backgroundColor: '#fff',
+            boxShadow: '0 10px 25px rgba(0, 0, 0, 0.2)',
+            maxWidth: '500px',
+            width: '100%',
+            justifyItems: 'center',
+        },
+    };
 
     return (
         <div className={`${colourMode} ${navbarOpen ? 'open' : ''}`}>
@@ -131,6 +163,11 @@ function App() {
                                 </>
                             ) : null}
                             <li><button onClick={Logout}>Logout</button></li>
+                            <Modal isOpen={logOutPopupOpen} onRequestClose={() => setLogOutPopupOpen(false)} contentLabel="Log out pop up" style={logOutPopupStyle}>
+                                <p className={'logout-txt'}>Are you sure you want to log out?</p>
+                                <button className={'logout-txt p-1'} onClick={() => logOutAnswer(true)}>Yes</button>
+                                <button className={'logout-txt p-1'} onClick={() => logOutAnswer(false)}>No</button>
+                            </Modal>
                         </ul>
                     )}
                 </nav>

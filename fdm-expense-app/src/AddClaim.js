@@ -3,6 +3,7 @@ import './styles/AddClaim.css';
 import './styles/Buttons.css';
 import axios from "axios";
 import {useEffect, useRef, useState} from "react";
+import Modal from "react-modal";
 
 
 function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId}) {
@@ -16,6 +17,7 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId}) {
     }]);
     const [images, setImages] = useState({});
     const [isSmallScreen, setIsSmallScreen] = useState(false);
+    const [errorPopUp, setErrorPopUp] = useState(false);
 
     useEffect(() => {
         const handleResize = () => {
@@ -46,9 +48,38 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId}) {
     }, [claimId]);
 
     const handleClaimChange = (index, e) => {
-        const updatedClaims = [...claims];
-        updatedClaims[index] = { ...updatedClaims[index], [e.target.name]: e.target.value };
-        setClaims(updatedClaims);
+        if (e.target.id === "amount") {
+            let val = e.target.value;
+            val*=100;
+            val = Math.round(val);
+            val/=100;
+            const updatedClaims = [...claims];
+            updatedClaims[index] = { ...updatedClaims[index], [e.target.name]: val };
+            setClaims(updatedClaims);
+        }
+        else {
+            const updatedClaims = [...claims];
+            updatedClaims[index] = { ...updatedClaims[index], [e.target.name]: e.target.value };
+            setClaims(updatedClaims);
+        }
+
+    };
+
+    const validateClaims = () => {
+        for (const claim of claims) {
+            if (!claim.title || !claim.type || !claim.vendor ||
+                !claim.amount || !claim.currency || !claim.description) {
+                return false;
+            }
+        }
+
+        for (let i = 0; i < claims.length; i++) {
+            if (!images[i]) {
+                return false;
+            }
+        }
+
+        return true;
     };
 
     const addButtonHandler = () => {
@@ -67,30 +98,34 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId}) {
         }));
     };
 
+    const deleteButtonHandler = (index) => {
+        setClaims(prev => prev.filter((_, i) => i !== index));
+        setImages(prev => {
+            const newImages = {...prev};
+            delete newImages[index];
+            return newImages;
+        });
+    }
+
     const handleFileChange = (index, e) => {
         const file = e.target.files[0];
-        if (file) {
-            const previewUrl = URL.createObjectURL(file);
-            setImages((prevImages) => ({
-                ...prevImages,
-                [index]: {file, previewUrl}
-            }));
-        }
+        setImages({ ...images, [index]: file });
     };
 
     // Here I am assuming the backend will send array of ids of the cliams submitted so send list of claims -> recieve claims id in order-> then send corresponding images
     const saveClaims = (e) => {
-        axios.post("http://127.0.0.1:8000/api/addClaimData/", {
-            user_id: userData.current.id,
-            claims: claims,
-        }).then(response => {
+        if (validateClaims()) {
+            axios.post("http://127.0.0.1:8000/api/addClaimData/", {
+                user_id: userData.current.id,
+                claims: claims,
+            }).then(response => {
                 const claimIds = response.data;
                 return Promise.all(
                     claimIds.map((id, index) => {
                         if (images[index]) {
                             const formData = new FormData();
 
-                            formData.append("proof", images[index].file);
+                            formData.append("proof", images[index]);
                             formData.append("claim_id", id);
 
                             return axios.post("http://127.0.0.1:8000/api/addClaimImages/", formData, {
@@ -100,83 +135,103 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId}) {
                     }).filter(req => req !== undefined)
                 );
             })
-            .catch(error => {
-                console.error("Error submitting claims:", error);
-            });
+                .catch(error => {
+                    console.error("Error submitting claims:", error);
+                });
+        } else {
+            setErrorPopUp(true);
+        }
+
     };
-
-    const saveAllButtonHandler = (e) => {
-        e.preventDefault();
-        saveClaims();
-        switchPages(1);
-    }
-
-    const submitAllButtonHandler = (e) => {
-        // TODO: remember to block if not all fields are filled in
-        e.preventDefault(e);
-        axios.post("http://127.0.0.1:8000/api/addClaimData/", {
-            user_id: userData.current.id,
-            claims: claims,
-        }).then(response => {
-            const claimIds = response.data;
-            return Promise.all(
-                claimIds.map((id, index) => {
-                    if (images[index]) {
-                        const formData = new FormData();
-
-                        formData.append("proof", images[index]);
-                        formData.append("claim_id", id);
-
-                        return axios.post("http://127.0.0.1:8000/api/addClaimImages/", formData, {
-                            headers: { "Content-Type": "multipart/form-data" }
-                        });
-                    }
-                }).filter(req => req !== undefined)
-            ).then(() => {
-                return Promise.all(
-                    claimIds.map(id => {
-                        return axios.post("http://127.0.0.1:8000/api/submitClaim/", {
-                            id: id
-                        });
-                    })
-                );
-            });
-        }).catch(error => {
-            console.error("Error submitting claims:", error);
-        });
-        switchPages(1);
-    }
-
-    const submitButtonHandler = (e) => {
-        e.preventDefault();
-        // sumit a single claim
-    }
 
     const saveButtonHandler = (e) => {
         e.preventDefault();
-        // save a single claim
+        saveClaims();
+        switchPages();
     }
 
-    const deleteButtonHandler = (e) => {
-        e.preventDefault();
-        // delete a single claim
+    const submitButtonHandler = (e) => {
+        e.preventDefault(e);
+        if (validateClaims()) {
+            axios.post("http://127.0.0.1:8000/api/addClaimData/", {
+                user_id: userData.current.id,
+                claims: claims,
+            }).then(response => {
+                const claimIds = response.data;
+                return Promise.all(
+                    claimIds.map((id, index) => {
+                        if (images[index]) {
+                            const formData = new FormData();
+
+                            formData.append("proof", images[index]);
+                            formData.append("claim_id", id);
+
+                            return axios.post("http://127.0.0.1:8000/api/addClaimImages/", formData, {
+                                headers: { "Content-Type": "multipart/form-data" }
+                            });
+                        }
+                    }).filter(req => req !== undefined)
+                ).then(() => {
+                    return Promise.all(
+                        claimIds.map(id => {
+                            return axios.post("http://127.0.0.1:8000/api/submitClaim/", {
+                                id: id
+                            });
+                        })
+                    );
+                });
+            }).catch(error => {
+                console.error("Error submitting claims:", error);
+            });
+            switchPages();
+        } else {
+            setErrorPopUp(true);
+        }
+
     }
 
     const cancelButtonHandler = (e) => {
         e.preventDefault();
-        switchPages(1);
+        switchPages();
     }
 
-    const switchPages = (pageNum) => {
+    const switchPages = () => {
         setClaims([{}]);
         setImages({});
-        setNavPage(pageNum);
+        setNavPage(1);
     }
 
+    const errorStyle = {
+        overlay: {
+            backgroundColor: 'rgba(0, 0, 0, 0.5)',
+            zIndex: 1000,
+        },
+        content: {
+            top: '30%',
+            left: '50%',
+            right: 'auto',
+            bottom: 'auto',
+            transform: 'translate(-50%, -50%)',
+            padding: '2rem',
+            border: '4px solid',
+            borderRadius: '12px',
+            borderColor: 'rgba(186, 232, 61, 1)',
+            backgroundColor: '#fff',
+            boxShadow: '0 10px 25px rgba(0, 0, 0, 0.2)',
+            maxWidth: '500px',
+            width: '100%',
+            justifyItems: 'left',
+        },
+    };
+
     return (
-        <form className="addClaim"> {/* div? */}{/*react-dom-client.development.js:2481 In HTML,
+        <div className="addClaim"> {/* div? */}{/*react-dom-client.development.js:2481 In HTML,
                                                     <form> cannot be a descendant of <form>.
                                                     This will cause a hydration error. */}
+            <Modal isOpen={errorPopUp} onRequestClose={() => setErrorPopUp(false)} contentLabel="add claim error pop up" style={errorStyle}>
+                <button className={'x'} onClick={() => setErrorPopUp(false)}>x</button>
+                <p className={'error-text'}>Please answer all inputs</p>
+            </Modal>
             <div className="all-forms">
                 <button className="smallPurple" type="button" onClick={addButtonHandler}>+ Add Another Claim</button>
                 {[...claims].reverse().map((claim, reversed) => {
@@ -217,7 +272,7 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId}) {
                                             <option value="AUD">AUD - $</option>
                                             <option value="NZD">NZD - $</option>
                                         </select>
-                                        <input id="amount" placeholder="Amount" type="text" name="amount" value={claim.amount} onChange={(e) => handleClaimChange(index, e)} required={true}/>
+                                        <input type="number" name="amount" min="0" step="0.01" id="amount" placeholder="Amount" value={claim.amount} onChange={(e) => handleClaimChange(index, e)} required={true}/>
                                     </div>
                                     <div id="description">
                                         <label>Description:</label>
@@ -227,16 +282,12 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId}) {
                                         <label>Proof (Image):</label>
                                         <input type="file" name="image" onChange={(e) => handleFileChange(index, e)} required={true} />
                                     </div>
-                                    {images[index]?.previewUrl ? (
-                                        <img src={images[index].previewUrl} alt="Proof Preview"/>
+                                    {images[index] ? (
+                                        <img src={URL.createObjectURL(images[index])} alt="Proof Preview"/>
                                     ) : (
                                         <span>No image selected</span>
                                     )}
-                                    <button className="smallRed" type="button" onClick={deleteButtonHandler}>Delete</button>
-                                    <div className="claim-button-box">
-                                        <button className="smallYellow" type="button" onClick={saveButtonHandler}>Save</button>
-                                        <button className="smallGreen" type="submit" onClick={submitButtonHandler}>Submit</button>
-                                    </div>
+                                    <button className="smallRed" type="button" onClick={() => {deleteButtonHandler(index)}}>Delete</button>
                                 </form>
                             </div>
                         </div>
@@ -245,10 +296,10 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId}) {
             </div>
             <div className="button-box">
                 <button className="smallRed" type="button" onClick={cancelButtonHandler}>Cancel</button>
-                <button className="smallYellow" type="button" onClick={saveAllButtonHandler}>Save All</button>
-                <button className="smallGreen" type="submit" onClick={submitAllButtonHandler}>Submit All</button>
+                <button className="smallYellow" type="button" onClick={saveButtonHandler}>Save</button>
+                <button className="smallGreen" type="submit" onClick={submitButtonHandler}>Submit</button>
             </div>
-        </form>
+        </div>
     );
 }
 

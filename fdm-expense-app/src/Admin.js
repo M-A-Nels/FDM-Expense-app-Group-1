@@ -3,6 +3,7 @@ import './styles/Forms.css';
 import './styles/Buttons.css';
 import axios from "axios";
 import {useEffect, useState} from "react";
+import Modal from "react-modal";
 
 
 function Admin({userData,colourMode,navPage,setNavPage,page}) {
@@ -28,6 +29,7 @@ function Admin({userData,colourMode,navPage,setNavPage,page}) {
     const [deleteFormData, setDeleteFormData] = useState({
         id: "",
     })
+    const [editPopupOpen, setEditPopupOpen] = useState(false);
 
     useEffect(() => {
         if (page === 1) {
@@ -100,9 +102,15 @@ function Admin({userData,colourMode,navPage,setNavPage,page}) {
 
     const editRole = (e) => {
         e.preventDefault();
-        axios.post("http://127.0.0.1:8000/api/editUser/", editFormData)
-            .then(response => console.log(response.data))
-            .catch(error => console.error(error));
+        const user = users.find(u => u.id === parseInt(editFormData.id));
+        const manager = managers.find(m => m.id === parseInt(editFormData.manager));
+        if (user.firstName === manager.firstName && user.lastName === manager.lastName) {
+            setEditPopupOpen(true);
+        } else {
+            axios.post("http://127.0.0.1:8000/api/editUser/", editFormData)
+                .then(response => console.log(response.data))
+                .catch(error => console.error(error));
+        }
     }
 
     const deleteUser = (e) => {
@@ -115,6 +123,29 @@ function Admin({userData,colourMode,navPage,setNavPage,page}) {
                 .catch(error => console.error(error));
         }
     }
+
+    const errorWithEdit = {
+        overlay: {
+            backgroundColor: 'rgba(0, 0, 0, 0.5)',
+            zIndex: 1000,
+        },
+        content: {
+            top: '30%',
+            left: '50%',
+            right: 'auto',
+            bottom: 'auto',
+            transform: 'translate(-50%, -50%)',
+            padding: '2rem',
+            border: '4px solid',
+            borderRadius: '12px',
+            borderColor: 'rgba(186, 232, 61, 1)',
+            backgroundColor: '#fff',
+            boxShadow: '0 10px 25px rgba(0, 0, 0, 0.2)',
+            maxWidth: '500px',
+            width: '100%',
+            justifyItems: 'left',
+        },
+    };
 
     return (
         <div className="form-box">
@@ -163,8 +194,7 @@ function Admin({userData,colourMode,navPage,setNavPage,page}) {
                                     <option value="manager">Manager</option>
                                 </select>
                             </>
-                        ) : ( null
-                        )}
+                        ) : null}
 
                         <label>Manager:</label>
                         <select name="manager" value={addFormData.manager} onChange={handleAddChange}>
@@ -216,7 +246,10 @@ function Admin({userData,colourMode,navPage,setNavPage,page}) {
 
                         <label>Password</label>
                         <input type="password" name="password" placeholder="Password" value={editFormData.password} onChange={handleEditChange}/>
-
+                        <Modal isOpen={editPopupOpen} onRequestClose={() => setEditPopupOpen(false)} contentLabel="Edit error pop up" style={errorWithEdit}>
+                            <button className={'x'} onClick={() => setEditPopupOpen(false)}>x</button>
+                            <p className={'error-text'}>The user and the manager can not be the same!</p>
+                        </Modal>
                         <button className="bigGreen" type="submit">Submit</button>
                     </form>
                 ) : navPage === 2 ? (
