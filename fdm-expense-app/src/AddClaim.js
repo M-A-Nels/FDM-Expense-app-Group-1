@@ -90,7 +90,7 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId}) {
                         if (images[index]) {
                             const formData = new FormData();
 
-                            formData.append("proof", images[index]);
+                            formData.append("proof", images[index].file);
                             formData.append("claim_id", id);
 
                             return axios.post("http://127.0.0.1:8000/api/addClaimImages/", formData, {
@@ -108,7 +108,7 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId}) {
     const saveAllButtonHandler = (e) => {
         e.preventDefault();
         saveClaims();
-        switchPages();
+        switchPages(1);
     }
 
     const submitAllButtonHandler = (e) => {
@@ -144,7 +144,7 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId}) {
         }).catch(error => {
             console.error("Error submitting claims:", error);
         });
-        switchPages();
+        switchPages(1);
     }
 
     const submitButtonHandler = (e) => {
@@ -164,13 +164,13 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId}) {
 
     const cancelButtonHandler = (e) => {
         e.preventDefault();
-        switchPages();
+        switchPages(1);
     }
 
-    const switchPages = () => {
+    const switchPages = (pageNum) => {
         setClaims([{}]);
         setImages({});
-        setNavPage(1);
+        setNavPage(pageNum);
     }
 
     return (
@@ -246,7 +246,7 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId}) {
             <div className="button-box">
                 <button className="smallRed" type="button" onClick={cancelButtonHandler}>Cancel</button>
                 <button className="smallYellow" type="button" onClick={saveAllButtonHandler}>Save All</button>
-                <button className="smallGreen" type="submit" onClick={submitButtonHandler}>Submit All</button>
+                <button className="smallGreen" type="submit" onClick={submitAllButtonHandler}>Submit All</button>
             </div>
         </form>
     );

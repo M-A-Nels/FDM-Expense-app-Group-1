@@ -144,72 +144,78 @@ function ManageClaims({ids,colourMode, approvable, navPage}) {
                     </ul>
                 )}
             </div>
-            <div className="claim-list">
-                {claims.map((claim,index) => (
-                    <div className="claim-box" onClick={() => displayEvidence(index, claim.id)} key={index}>
-                        <div className="col-one">
-                            <h3>{claim.title}</h3>
-                            <p>{claim.vendor}</p>
-                            <h3>{claim.type}</h3>
-                            <p>employee: {claim.employee_name}</p>
-                        </div>
-                        <div className="col-two">
-                            <div>
-                                <h3>Total</h3>
-                                <p>{claim.currency}{claim.amount}</p>
+            {claims.length === 0 ? (
+                <div className="no-claims">
+                    <h3>No claims</h3>
+                </div>
+            ) : (
+                <div className="claim-list">
+                    {claims.map((claim,index) => (
+                        <div className="claim-box" onClick={() => displayEvidence(index, claim.id)} key={index}>
+                            <div className="col-one">
+                                <h3>{claim.title}</h3>
+                                <p>{claim.vendor}</p>
+                                <h3>{claim.type}</h3>
+                                <p>employee: {claim.employee_name}</p>
                             </div>
-                            <div>
-                                <h3>Reimbursed</h3>
-                                <p>£{claim.reimbursed}</p>
+                            <div className="col-two">
+                                <div>
+                                    <h3>Total</h3>
+                                    <p>{claim.currency}{claim.amount}</p>
+                                </div>
+                                <div>
+                                    <h3>Reimbursed</h3>
+                                    <p>£{claim.reimbursed}</p>
+                                </div>
+                                <div>
+                                    <h3>Date</h3>
+                                    <p>{claim.date}</p>
+                                </div>
+                                <div>
+                                    <h3>Status</h3>
+                                    <p>{claim.status}</p>
+                                </div>
                             </div>
-                            <div>
-                                <h3>Date</h3>
-                                <p>{claim.date}</p>
-                            </div>
-                            <div>
-                                <h3>Status</h3>
-                                <p>{claim.status}</p>
-                            </div>
-                        </div>
-                        {(approvable) && (
-                            <div className="actionButtons">
-                                {(!selectedAction || selectedAction.index !== index || selectedAction.action != "approve") && (
-                                    <button className="approve" onClick={(e) => approveButtonHandler(index, e)}>
-                                        Approve
-                                    </button>
-                                )}
+                            {(approvable) && (
+                                <div className="actionButtons">
+                                    {(!selectedAction || selectedAction.index !== index || selectedAction.action != "approve") && (
+                                        <button className="approve" onClick={(e) => approveButtonHandler(index, e)}>
+                                            Approve
+                                        </button>
+                                    )}
 
-                                {(!selectedAction || selectedAction.index !== index || selectedAction.action != "reject") && (
-                                    <button onClick={() => rejectButtonHandler(index)}>Reject</button>
-                                )}
-                            </div>
-                        )}
-                        {selectedAction?.index === index && (
-                            <div className="form-box">
-                                {selectedAction.action !== "approve" && (
-                                    <>
-                                        <label>Reason for Rejection:</label>
-                                        <textarea
-                                            value={rejectionReason}
-                                            onChange={(e) => setRejectionReason(e.target.value)}
-                                            placeholder="Enter reason..."
-                                        />
-                                        <button onClick={() => rejectClaim(claim.id, index)}>Send</button>
-                                    </>
-                                )}
-                            </div>
-                        )}
-                        {showEvidence === index && (
-                            <div>
-                                <p>{claim.description}</p>
-                                <p>Evidence:</p>
-                                <img src={img.current} alt={`Evidence ${claim.id}`} />
+                                    {(!selectedAction || selectedAction.index !== index || selectedAction.action != "reject") && (
+                                        <button onClick={() => rejectButtonHandler(index)}>Reject</button>
+                                    )}
+                                </div>
+                            )}
+                            {selectedAction?.index === index && (
+                                <div className="form-box">
+                                    {selectedAction.action !== "approve" && (
+                                        <>
+                                            <label>Reason for Rejection:</label>
+                                            <textarea
+                                                value={rejectionReason}
+                                                onChange={(e) => setRejectionReason(e.target.value)}
+                                                placeholder="Enter reason..."
+                                            />
+                                            <button onClick={() => rejectClaim(claim.id, index)}>Send</button>
+                                        </>
+                                    )}
+                                </div>
+                            )}
+                            {showEvidence === index && (
+                                <div>
+                                    <p>{claim.description}</p>
+                                    <p>Evidence:</p>
+                                    <img src={img.current} alt={`Evidence ${claim.id}`} />
 
-                            </div>
-                        )}
-                    </div>
-                ))}
-            </div>
+                                </div>
+                            )}
+                        </div>
+                    ))}
+                </div>
+            )}
         </>
     );
 }

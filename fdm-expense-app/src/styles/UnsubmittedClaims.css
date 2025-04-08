@@ -1,0 +1,62 @@
+.claim-section {
+    grid-column: span 2;
+    display: grid;
+    grid-template-areas:
+        "claims submitAll";
+    grid-template-columns: auto 8rem;
+    gap: 1rem;
+}
+
+.no-claims {
+    grid-column: span 2;
+    text-align: center;
+    opacity: .7;
+}
+
+#submitAll {
+    grid-area: submitAll;
+}
+
+.smallGreen {
+    height: fit-content;
+}
+
+@media (max-width: 830px) {
+    #submitAll {
+        padding: .4rem .6rem;
+        width: 34rem;
+        margin: 1rem auto;
+    }
+
+    .claim-section {
+        display: grid;
+        grid-template-areas:
+            "submitAll"
+            "claims";
+    }
+
+    .main-content {
+        gap: 0;
+    }
+
+    #submitAll,  .claim-list{
+        grid-column: span 2;
+    }
+}
+
+@media (max-width: 768px) {
+    .claim-list{
+        margin: 0 1rem;
+    }
+
+    #submitAll {
+        margin: 1rem 1rem 0 1rem;
+        width: 95%;
+    }
+}
+
+@media (max-width: 655px) {
+    #submitAll {
+        width: 93%;
+    }
+}

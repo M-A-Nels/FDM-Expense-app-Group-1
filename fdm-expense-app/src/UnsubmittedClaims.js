@@ -1,6 +1,7 @@
 import './styles/App.css';
 import './styles/Claims.css';
 import './styles/Buttons.css';
+import './styles/UnsubmittedClaims.css';
 import axios from "axios";
 import menuIcon from './images/menu.png';
 import {useEffect, useRef, useState} from "react";
@@ -10,8 +11,8 @@ function UnsubmittedClaims({userData,navPage,colourMode,setNavPage,setClaimIdFor
     const [unsubmittedClaims, setUnsubmittedClaims] = useState([]);
     const [sortOption, setSortOption] = useState("Recent");
     const [expand, setExpand] = useState([]);
+    const [images, setImages] = useState([]);
     const [showDetails, setShowDetails] = useState(null);
-    const img = useRef(null);
     const dropdownRef = useRef(null);
     const [dropdownOpen, setDropdownOpen] = useState(false);
 
@@ -36,19 +37,21 @@ function UnsubmittedClaims({userData,navPage,colourMode,setNavPage,setClaimIdFor
     }, [dropdownOpen]);
 
     const displayEvidence = async (index, claimId) => {
-        console.log("werguvbneuiofu8i")
         if (showDetails !== index) {
-            console.log("showDetails", showDetails);
-            let imageUrl = `images/temp/evidence${index}.jpg`;
+            let imageUrl = `images/temp/evidence${index}.jpg`; // Default image if not fetched
             try {
                 imageUrl = await getImage(claimId);
+                // Store the fetched image in the images state array
+                setImages(prevImages => {
+                    const updatedImages = [...prevImages];
+                    updatedImages[index] = imageUrl; // Set image for this specific index
+                    return updatedImages;
+                });
             } catch (error) {
                 console.error("Error fetching image:", error);
             }
-            img.current = imageUrl;
             setShowDetails(index);
-        }
-        else {
+        } else {
             setShowDetails(null);
         }
     };
@@ -67,19 +70,15 @@ function UnsubmittedClaims({userData,navPage,colourMode,setNavPage,setClaimIdFor
     const getImage = async (claimId) => {
         try {
             const response = await axios.post("http://localhost:8000/api/getImage/", {
-                responseType: "blob",
+                responseType: "blob",  // To handle image as a blob
                 params: { id: claimId }
             });
-            return response.data.fileUrl.replace(/\\/g, '/');
+            return response.data.fileUrl.replace(/\\/g, '/'); // Ensure URL format is correct
         } catch (error) {
             console.error("Error fetching image:", error);
             return null;
         }
     };
-
-    useEffect(() => {
-        console.log(img.current + " CURRENT IMG")
-    }, [img.current]);
 
     const editButtonHandler = (id) => {
         console.log("Editing claim", id);
@@ -102,6 +101,45 @@ function UnsubmittedClaims({userData,navPage,colourMode,setNavPage,setClaimIdFor
             getSortedUnsubmittedClaims(null, "recent")
         }).catch((error) => {console.log(error)});
     }
+    
+    const submitAllButtonHandler = (e) => {
+        e.preventDefault();
+        // Ensure all fields are filled (you mentioned this TODO item, so consider validation here)
+        axios.post("http://127.0.0.1:8000/api/addClaimData/", {
+            user_id: userData.current.id,
+            claims: unsubmittedClaims,
+        }).then(response => {
+            const claimIds = response.data;
+            return Promise.all(
+                claimIds.map((id, index) => {
+                    if (images[index]) {
+                        const formData = new FormData();
+                        formData.append("proof", images[index]); // Add the image from the images array
+                        formData.append("claim_id", id);
+    
+                        return axios.post("http://127.0.0.1:8000/api/addClaimImages/", formData, {
+                            headers: { "Content-Type": "multipart/form-data" }
+                        });
+                    }
+                }).filter(req => req !== undefined)  // Filter out any undefined requests
+            ).then(() => {
+                return Promise.all(
+                    claimIds.map(id => {
+                        return axios.post("http://127.0.0.1:8000/api/submitClaim/", { id: id });
+                    })
+                );
+            });
+        }).catch(error => {
+            console.error("Error submitting claims:", error);
+        });
+        switchPages(1); // Assuming this switches to another page after submission
+    };
+    
+
+    const switchPages = (pageNum) => {
+        setUnsubmittedClaims([]);
+        setNavPage(pageNum);
+    }
 
     return (
         <>
@@ -121,47 +159,59 @@ function UnsubmittedClaims({userData,navPage,colourMode,setNavPage,setClaimIdFor
                     </ul>
                 )}
             </div>
-            <div className="claim-list">
-                {unsubmittedClaims.map((claim,index) => {
-                    return (
-                        <div className="claim-box" key={index}>
-                            <div className="col-one" onClick={() => displayEvidence(index, claim.id)}>
-                                <h3>{claim.title}</h3>
-                                <p>{`${claim.vendor} (${claim.type})`}</p>
-                            </div>
-                            <div className="col-two" onClick={() => displayEvidence(index, claim.id)}>
-                                <div>
-                                    <h3>Total</h3>
-                                    <p>{claim.currency} {claim.amount}</p>
-                                </div>
-                            </div>
-                            {showDetails === index && (
-                                <div className="details">
-                                    <div className="description">
-                                        <h3>Description</h3>
-                                        <p>{claim.description}</p>
+            {unsubmittedClaims.length === 0 ? (
+                <div className="no-claims">
+                    <h3>No claims</h3>
+                </div>
+            ) : (
+                <div className="claim-section">
+                    <div className="claim-list">
+                        {unsubmittedClaims.map((claim,index) => {
+                            return (
+                                <div className="claim-box" key={index}>
+                                    <div className="col-one" onClick={() => displayEvidence(index, claim.id)}>
+                                        <h3>{claim.title}</h3>
+                                        <p>{`${claim.vendor} (${claim.type})`}</p>
                                     </div>
-                                    <div>
-                                        {/* <img src={img.current} alt={`Evidence ${claim.id}`} /> */}
-                                        <img src={menuIcon} alt={`Evidence ${claim.id}`} />
+                                    <div className="col-two" onClick={() => displayEvidence(index, claim.id)}>
+                                        <div>
+                                            <h3>Total</h3>
+                                            <p>{claim.currency} {claim.amount}</p>
+                                        </div>
+                                    </div>
+                                    {showDetails === index && (
+                                        <div className="details">
+                                            <div className="description">
+                                                <h3>Description</h3>
+                                                <p>{claim.description}</p>
+                                            </div>
+                                            <div>
+                                                {images[index] ? (
+                                                    <img src={images[index]} alt={`Evidence ${claim.id}`} />
+                                                ) : (
+                                                    <img src={menuIcon} alt={`Evidence ${claim.id}`} /> // Fallback if no image is found
+                                                )}
+                                            </div>
+                                        </div>
+                                    )}
+                                    <div className="actionButtons">
+                                        <button className="smallRed" onClick={() => {deleteButtonHandler(claim.id)}}>
+                                            Delete
+                                        </button>
+                                        <button className="smallYellow" onClick={() => {editButtonHandler(claim.id)}}>
+                                            Edit
+                                        </button>
+                                        <button className="smallGreen" onClick={() => {submitButtonHandler(claim.id)}}>
+                                            Submit
+                                        </button>
                                     </div>
                                 </div>
-                            )}
-                            <div className="actionButtons">
-                                <button className="smallRed" onClick={() => {deleteButtonHandler(claim.id)}}>
-                                    Delete
-                                </button>
-                                <button className="smallYellow" onClick={() => {editButtonHandler(claim.id)}}>
-                                    Edit
-                                </button>
-                                <button className="smallGreen" onClick={() => {submitButtonHandler(claim.id)}}>
-                                    Submit
-                                </button>
-                            </div>
-                        </div>
-                    );
-                })}
-            </div>
+                            );
+                        })}
+                    </div>
+                    <button className="smallGreen" id="submitAll" type="submit" onClick={submitAllButtonHandler}>Submit All</button>
+                </div>
+            )}
         </>
     );
 }

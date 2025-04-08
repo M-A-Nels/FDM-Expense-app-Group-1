@@ -27,11 +27,11 @@ function App() {
     // 2 "finance"
     // 3 "employee" or "manager"
 
-    useEffect(() => {
-        setNavPage(3);
-        setPage(3);
-        userData.current.role = "manager";
-    }, [])
+    // useEffect(() => {
+    //     setNavPage(0);
+    //     setPage(0);
+    //     userData.current.role = "";
+    // }, [])
 
 
     // Test end ------------------

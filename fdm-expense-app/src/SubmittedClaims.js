@@ -15,7 +15,7 @@ function SubmittedClaims({ids,colourMode, navPage}) {
     const [showDetails, setShowDetails] = useState(null);
     const img = useRef(null);
     const [selectedAction, setSelectedAction] = useState(null);
-    const [approved, setApproved] = useState(false); /* set to approved to see what is looks like */
+    const [approved, setApproved] = useState(true); /* set to approved to see what is looks like */
     const [rejected, setRejected] = useState(true); /* set to rejected to see what it looks like */
 
     useEffect(() => {
@@ -115,55 +115,61 @@ function SubmittedClaims({ids,colourMode, navPage}) {
                     </ul>
                 )}
             </div>
-            <div className="claim-list">
-                {claims.map((claim,index) => (
-                    <div
-                        className={`claim-box ${approved ? "approved-box" : rejected ? "rejected-box" : ""}`}
-                        onClick={() => displayEvidence(index, claim.id)} key={index}>
-                        <div className="col-one">
-                            <h3 className={approved ? "approved" : rejected ? "rejected" : ""}>
-                                {`${claim.title} [${claim.status} sTaTuS]`}
-                            </h3>
-                            <p>{`${claim.vendor} (${claim.type})`}</p>
-                            <p>employee: {claim.employee_name}name</p>
-                        </div>
-                        <div className="col-two">
-                            {approved && (
-                                <div className="approved">
-                                    <h3>Reimbursed</h3>
-                                    <p>£{claim.reimbursed}</p>
+            {claims.length === 0 ? (
+                <div className="no-claims">
+                    <h3>No claims</h3>
+                </div>
+            ) : (
+                <div className="claim-list">
+                    {claims.map((claim,index) => (
+                        <div
+                            className={`claim-box ${approved ? "approved-box" : rejected ? "rejected-box" : ""}`}
+                            onClick={() => displayEvidence(index, claim.id)} key={index}>
+                            <div className="col-one">
+                                <h3 className={approved ? "approved" : rejected ? "rejected" : ""}>
+                                    {`${claim.title} [${claim.status} sTaTuS]`}
+                                </h3>
+                                <p>{`${claim.vendor} (${claim.type})`}</p>
+                                <p>employee: {claim.employee_name}name</p>
+                            </div>
+                            <div className="col-two">
+                                {approved && (
+                                    <div className="approved">
+                                        <h3>Reimbursed</h3>
+                                        <p>£{claim.reimbursed}</p>
+                                    </div>
+                                )}
+                                <div>
+                                    <h3>Total</h3>
+                                    <p>{claim.currency} {claim.amount}</p>
+                                </div>
+                                <div>
+                                    <h3>Date</h3>
+                                    <p>{claim.date}NA/NA/NANA</p>
+                                </div>
+                            </div>
+                            {showDetails === index && (
+                                <div className="details">
+                                    <div className="description">
+                                        <h3>Description</h3>
+                                        <p>{claim.description}Description bla bla bla</p>
+                                    </div>
+                                    {/* <img src={img.current} alt={`Evidence ${claim.id}`} /> */}
+                                    <img src={menuIcon} alt={`Evidence ${claim.id}`} />
+                                    <div className="rejectionReason">
+                                        {rejected && (
+                                            <>
+                                                <h3>Reason for Rejection</h3>
+                                                <p>{claim.rejectionReason} Rejection reason bla bla bla</p>
+                                            </>
+                                        )}
+                                    </div>
                                 </div>
                             )}
-                            <div>
-                                <h3>Total</h3>
-                                <p>{claim.currency} {claim.amount}</p>
-                            </div>
-                            <div>
-                                <h3>Date</h3>
-                                <p>{claim.date}NA/NA/NANA</p>
-                            </div>
                         </div>
-                        {showDetails === index && (
-                            <div className="details">
-                                <div className="description">
-                                    <h3>Description</h3>
-                                    <p>{claim.description}Description bla bla bla</p>
-                                </div>
-                                {/* <img src={img.current} alt={`Evidence ${claim.id}`} /> */}
-                                <img src={menuIcon} alt={`Evidence ${claim.id}`} />
-                                <div className="rejectionReason">
-                                    {rejected && (
-                                        <>
-                                            <h3>Reason for Rejection</h3>
-                                            <p>{claim.rejectionReason} Rejection reason bla bla bla</p>
-                                        </>
-                                    )}
-                                </div>
-                            </div>
-                        )}
-                    </div>
-                ))}
-            </div>
+                    ))}
+                </div>
+            )}
         </>
     );
 }
