@@ -147,7 +147,7 @@
 
 .details img {
     grid-row: span 2;
-    max-height: 11rem;
+    max-height: 17rem;
     max-width: 14rem;
 }
 
@@ -169,6 +169,20 @@
         grid-template-columns: auto;
         grid-template-rows: auto auto auto;
         gap: 0;
+    }
+
+    .claim-box {
+        width: 30rem;
+    }
+
+    .details {
+        grid-template-columns: 14rem auto;
+        gap: .5rem 2rem;
+    }
+
+    .details img{
+        max-height: 15rem;
+        max-width: 12rem;
     }
 }
 
@@ -197,5 +211,20 @@
 
     .col-two {
         padding-left: 1rem;
+    }
+
+    .col-two div {
+        grid-template-columns: 3.6rem auto;
+    }
+
+    .details {
+        grid-template-columns: calc(100% - 10rem) auto;
+        justify-content: space-between;
+        margin-right: 1.3rem;
+    }
+
+    .details img{
+        max-height: 13rem;
+        max-width: 10rem;
     }
 }

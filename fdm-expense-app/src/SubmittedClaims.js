@@ -16,7 +16,7 @@ function SubmittedClaims({ids,colourMode, navPage}) {
     const img = useRef(null);
     const [selectedAction, setSelectedAction] = useState(null);
     const [approved, setApproved] = useState(false); /* set to approved to see what is looks like */
-    const [rejected, setRejected] = useState(false); /* set to rejected to see what it looks like */
+    const [rejected, setRejected] = useState(true); /* set to rejected to see what it looks like */
 
     useEffect(() => {
         setClaims([]);
