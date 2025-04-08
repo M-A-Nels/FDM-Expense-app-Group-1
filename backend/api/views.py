@@ -587,7 +587,6 @@ def addFormData(request):
             user_id = cursor.lastrowid
 
             # inserts into account table
-            # no dob or country in database tables so left out for now but in form
             cursor.execute("INSERT INTO account (username, pass, user_id) VALUES (%s, %s, %s)", (user['username'], user['password'],user_id))
             #get account_id
             account_id = cursor.lastrowid
@@ -617,7 +616,7 @@ def addFormData(request):
 
             #will need way to distinguish finance managers from regular managers/ currently no finance can be manager
             #add manager account
-            if user['role'] == 'manager':
+            if user['role'] == 'manager' or user['add_role'] == 'manager':
                 cursor.execute("INSERT INTO manager_account (employee_id) VALUES (%s)", (employee_account_id,))
 
             if user['role'] == 'finance':
@@ -627,6 +626,8 @@ def addFormData(request):
 
             # Creating return message
             message = 'User ' + user['firstName'] + ' ' + user['lastName'] + ' has been added to the system. as a ' + user['role']
+            if user['role'] == 'finance':
+                message += ' with ' + user['add_role'] + ' role.'
 
             db.commit()
             db.close() # DO NOT FORGET THIS

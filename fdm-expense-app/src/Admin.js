@@ -13,6 +13,7 @@ function Admin({userData,colourMode,navPage,setNavPage,page}) {
         dob: "",
         country: "United-Kingdom",
         role: "employee",
+        add_role: "employee",
         manager: "",
         username: "",
         password: "",
@@ -38,6 +39,7 @@ function Admin({userData,colourMode,navPage,setNavPage,page}) {
     const [users, setUsers] = useState([]);
     const [managers, setManagers] = useState([]);
     const [error, setError] = useState("");
+    const [success, setSuccess] = useState("");
 
     const handleAddChange = (e) => {
         setError("");
@@ -46,6 +48,12 @@ function Admin({userData,colourMode,navPage,setNavPage,page}) {
         if (e.target.name === "dob") {
             var dob = new Date(e.target.value);
             var today = new Date();
+
+            if (dob > today) {
+                setError("Date of birth cannot be in the future.");
+                return;
+            }
+            //  Calculate age
             var age = today.getFullYear() - dob.getFullYear();
             var monthDiff = today.getMonth() - dob.getMonth();
             if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < dob.getDate())) {
@@ -72,7 +80,7 @@ function Admin({userData,colourMode,navPage,setNavPage,page}) {
     const addUser = (e) => {
         e.preventDefault();
         axios.post("http://127.0.0.1:8000/api/addUser/", addFormData)
-            .then(response => console.log(response.data))
+            .then(response => setSuccess(response.data))
             .catch(error => setError("Error: " + error.response.data.error));
         
     };
@@ -146,6 +154,18 @@ function Admin({userData,colourMode,navPage,setNavPage,page}) {
                             <option value="finance">Finance</option>
                         </select>
 
+                        {/* Show extra manager or employee if finance */}
+                        {addFormData.role === "finance" ? (
+                            <>
+                                <label>Employee or Manager:</label>
+                                <select name="add_role" value={addFormData.add_role} onChange={handleAddChange} required={true}>
+                                    <option value="employee">Employee</option>
+                                    <option value="manager">Manager</option>
+                                </select>
+                            </>
+                        ) : ( null
+                        )}
+
                         <label>Manager:</label>
                         <select name="manager" value={addFormData.manager} onChange={handleAddChange}>
                             <option value="">None</option>
@@ -161,6 +181,9 @@ function Admin({userData,colourMode,navPage,setNavPage,page}) {
                         <input type="password" name="password" placeholder="Password" value={addFormData.password} onChange={handleAddChange} required={true}/>
 
                         <button className="bigGreen" type="submit">Submit</button>
+
+                        {error && <p className="error">{error}</p>}
+                        {success && <p className="success">{success}</p>}
                     </form>
                 ) : navPage === 1 ? (
                     <form onSubmit={editRole}>
