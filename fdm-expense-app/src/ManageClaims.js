@@ -5,7 +5,6 @@ import './styles/ManageClaims.css';
 import './styles/PopUp.css'
 import axios from "axios";
 import {useEffect, useRef, useState} from "react";
-import menuIcon from "./images/menu.png";
 import Modal from 'react-modal';
 Modal.setAppElement('#root');
 
@@ -216,11 +215,7 @@ function ManageClaims({ids,colourMode, navPage, pageLanguage}) {
                                             <h3>{!pageLanguage ? "" : pageLanguage["Description"]}</h3>
                                             <p>{claim.claim_desc}</p>
                                         </div>
-                                        {img.current ?
                                             <img src={img.current} alt={`Evidence ${claim.id}`} />
-                                            :
-                                            <img src={menuIcon} alt={`Evidence ${claim.id}`} />
-                                        }
                                     </div>
                                 )}
                                 <div className="actionButtons SEbtns">
@@ -240,7 +235,6 @@ function ManageClaims({ids,colourMode, navPage, pageLanguage}) {
                                     </button>
                                 </div>
                             </div>
-                            {console.log("Modal condition:", selectedAction.index === index && selectedAction.action === "reject")}
                             <Modal isOpen={(selectedAction.index === index && selectedAction.action === "reject")} onRequestClose={() => setSelectedAction({ index: null, action: null })} contentLabel="Log out pop up" style={rejectPopupStyle}>
                                 <div className="popup-box">
                                     <div className="popup-header">

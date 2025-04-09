@@ -1,8 +1,9 @@
 import './styles/Colours.css';
 import './styles/Login.css';
 import './styles/Buttons.css';
+import './styles/ManageClaims.css';
 import axios from "axios";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 //import e from 'cors';
 import qrcode from './images/qrcode.png';
 
@@ -90,6 +91,11 @@ function Login({ setPage, userData, colourMode, pageLanguage }) {
         });
     };
 
+    const showQr = async (event) => {
+        setQrCode(!qrCode);
+        event.preventDefault();
+    }
+
     const handleKeyPress = (e) => {
         if (e.key === "Enter" && !OtpLogin) {
             login(e);
@@ -104,7 +110,6 @@ function Login({ setPage, userData, colourMode, pageLanguage }) {
         setError("");
         setInvalidFields({ username: false, password: false });
         setOtpLogin(false);
-        setQrCode(false);
         userData.current = null;
         setOtp("");
     };
@@ -115,10 +120,16 @@ function Login({ setPage, userData, colourMode, pageLanguage }) {
                 <div>
                     <form className="qr-form" onSubmit={OtpCheck} onKeyDown={handleKeyPress}>
                         <button className="bigGreen" onClick={() => resetLogin()}>Back to Login</button>
-                        {/* Show QR code immediately */}
-                        <div className='QrCode'>
-                            <img src={qrcode} alt="QR Code" />
-                        </div>
+                        {qrCode ? (
+                            <button className="smallPurple" onClick={(event)=>showQr(event)}>Show QR Code</button>
+                        ) : (
+                            <>
+                                <button className="smallPurple" onClick={(event)=>showQr(event)}>Hide QR Code</button>
+                                <div className='QrCode'>
+                                    <img src={qrcode} alt="QR Code" />
+                                </div>
+                            </>
+                        )}
                         <p>Please enter the OTP on the authenticator app</p>
                         <input
                             type={"number"}
