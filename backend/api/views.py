@@ -561,7 +561,7 @@ def addFormData(request):
             if user['role'] == 'finance':
                 message = 'User ' + user['firstName'] + ' ' + user['lastName'] + ' has been added to the system as ' + user['role']+ ' with additional ' + user['add_role'] + ' role.'
             else:
-                message = 'User ' + user['firstName'] + ' ' + user['lastName'] + ' has been added to the system. as ' + user['role']
+                message = 'User ' + user['firstName'] + ' ' + user['lastName'] + ' has been added to the system as ' + user['role']
             db.commit()
             db.close() # DO NOT FORGET THIS
             return JsonResponse(message,safe=False)   # Safe = false is a must otherwise you cant send arrays (by default it accepts dictonary only)
@@ -1295,22 +1295,37 @@ def export_csv(request):
             country = body_data.get('country')
             start_date = body_data.get('start_date')  # format: 'YYYY-MM-DD'
             end_date = body_data.get('end_date')      # format: 'YYYY-MM-DD'
+            claim_type = body_data.get('claim_type')
 
             # Connect to database
             db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
             cursor = db.cursor()
-
-            # Query only finance_approved claims within date range and country
-            cursor.execute("""
-                SELECT c.id, c.title, c.claim_type, c.claim_desc, c.amount, s.claim_status,
-                       s.reimbursement_amount, u.f_name, u.l_name, c.currency
-                FROM claim c
-                JOIN submitted_claim s ON s.claim_id = c.id
-                JOIN user u ON c.user_id = u.id
-                WHERE s.claim_status = 'finance_approved'
-                  AND u.country = %s
-                  AND DATE(s.date_submitted) BETWEEN %s AND %s;
-            """, (country, start_date, end_date))
+            
+            if claim_type == '':
+                # Query only finance_approved claims within date range and country
+                cursor.execute("""
+                    SELECT c.id, c.title, c.claim_type, c.claim_desc, c.amount, s.claim_status,
+                        s.reimbursement_amount, u.f_name, u.l_name, c.currency
+                    FROM claim c
+                    JOIN submitted_claim s ON s.claim_id = c.id
+                    JOIN user u ON c.user_id = u.id
+                    WHERE s.claim_status = 'finance_approved'
+                    AND u.country = %s
+                    AND DATE(s.date_submitted) BETWEEN %s AND %s;
+                """, (country, start_date, end_date))
+            else:
+                # Query only finance_approved claims within date range, country and claim type
+                cursor.execute("""
+                    SELECT c.id, c.title, c.claim_type, c.claim_desc, c.amount, s.claim_status,
+                        s.reimbursement_amount, u.f_name, u.l_name, c.currency
+                    FROM claim c
+                    JOIN submitted_claim s ON s.claim_id = c.id
+                    JOIN user u ON c.user_id = u.id
+                    WHERE s.claim_status = 'finance_approved'
+                    AND u.country = %s
+                    AND DATE(s.date_submitted) BETWEEN %s AND %s
+                    AND c.claim_type = %s;
+                """, (country, start_date, end_date, claim_type))
 
             claims = cursor.fetchall()
             db.close()

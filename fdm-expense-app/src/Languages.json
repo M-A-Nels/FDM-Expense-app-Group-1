@@ -93,9 +93,17 @@
     "Amount to be reimbursed": "Amount to be reimbursed",
     "Full": "Full",
     "Custom": "Custom",
-    "Enter amount": "Enter amount"
+    "Enter amount": "Enter amount",
+    "Menu": "Menu",
+    "Logout": "Logout",
+    "DarkMode image": "DarkMode image",
+    "An Error has Occurred!": "An Error has Occurred!"
   },
   "EN-US": {
+    "Menu": "Menu",
+    "Logout": "Logout",
+    "DarkMode image": "DarkMode image",
+    "An Error has Occurred!": "An Error has Occurred!",
     "Add Claim": "Add Claim",
     "Unsubmitted Claims": "Unsubmitted Claims",
     "Submitted Claims": "Submitted Claims",
@@ -192,6 +200,10 @@
     "Enter amount": "Enter amount"
   },
   "EN-CA": {
+    "Menu": "Menu",
+    "Logout": "Logout",
+    "DarkMode image": "DarkMode image",
+    "An Error has Occurred!": "An Error has Occurred!",
     "Add Claim": "Add Claim",
     "Unsubmitted Claims": "Unsubmitted Claims",
     "Submitted Claims": "Submitted Claims",
@@ -289,6 +301,10 @@
     "Colour": "Color"
   },
   "FR-CA": {
+    "Menu": "Menu",
+    "Logout": "Se déconnecter",
+    "DarkMode image": "Image du mode sombre",
+    "An Error has Occurred!": "Une erreur s'est produite!",
     "Add Claim": "Ajouter une réclamation",
     "Unsubmitted Claims": "Réclamations non soumises",
     "Submitted Claims": "Réclamations soumises",
@@ -385,6 +401,10 @@
     "Enter amount": "Entrez le montant"
   },
   "EN-AU": {
+    "Menu": "Menu",
+    "Logout": "Logout",
+    "DarkMode image": "DarkMode image",
+    "An Error has Occurred!": "An Error has Occurred!",
     "Add Claim": "Add Claim",
     "Unsubmitted Claims": "Unsubmitted Claims",
     "Submitted Claims": "Submitted Claims",
@@ -481,6 +501,10 @@
     "Reimbursed": "Reimbursed"
   },
   "EN-NZ": {
+    "Menu": "Menu",
+    "Logout": "Logout",
+    "DarkMode image": "DarkMode image",
+    "An Error has Occurred!": "An Error has Occurred!",
     "Add Claim": "Add Claim",
     "Unsubmitted Claims": "Unsubmitted Claims",
     "Submitted Claims": "Submitted Claims",
@@ -577,6 +601,10 @@
     "Enter amount": "Enter amount"
   },
   "EN-SG": {
+    "Menu": "Menu",
+    "Logout": "Logout",
+    "DarkMode image": "DarkMode image",
+    "An Error has Occurred!": "An Error has Occurred!",
     "Add Claim": "Add Claim",
     "Unsubmitted Claims": "Unsubmitted Claims",
     "Submitted Claims": "Submitted Claims",
@@ -673,6 +701,10 @@
     "Enter amount": "Enter amount"
   },
   "EN-MY": {
+    "Menu": "Menu",
+    "Logout": "Logout",
+    "DarkMode image": "DarkMode image",
+    "An Error has Occurred!": "An Error has Occurred!",
     "Add Claim": "Add Claim",
     "Unsubmitted Claims": "Unsubmitted Claims",
     "Submitted Claims": "Submitted Claims",
@@ -769,6 +801,10 @@
     "Enter amount": "Enter amount"
   },
   "EN-HK": {
+    "Menu": "Menu",
+    "Logout": "Logout",
+    "DarkMode image": "DarkMode image",
+    "An Error has Occurred!": "An Error has Occurred!",
     "Add Claim": "Add Claim",
     "Unsubmitted Claims": "Unsubmitted Claims",
     "Submitted Claims": "Submitted Claims",
@@ -865,6 +901,10 @@
     "Enter amount": "Enter amount"
   },
   "DE": {
+    "Menu": "Menü",
+    "Logout": "Abmelden",
+    "DarkMode image": "Dunkelmodus Bild",
+    "An Error has Occurred!": "Ein Fehler ist aufgetreten!",
     "Add Claim": "Antrag hinzufügen",
     "Unsubmitted Claims": "Nicht eingereichte Anträge",
     "Submitted Claims": "Eingereichte Anträge",
@@ -961,6 +1001,10 @@
     "Enter amount": "Betrag eingeben"
   },
   "POL": {
+    "Menu": "Menu",
+    "Logout": "Wyloguj się",
+    "DarkMode image": "Obraz trybu ciemnego",
+    "An Error has Occurred!": "Wystąpił błąd!",
     "Add Claim": "Dodaj wniosek",
     "Unsubmitted Claims": "Niezłożone wnioski",
     "Submitted Claims": "Złożone wnioski",
@@ -1057,6 +1101,10 @@
     "Enter amount": "Wprowadź kwotę"
   },
   "中文": {
+    "Menu": "菜单",
+    "Logout": "登出",
+    "DarkMode image": "暗模式图像",
+    "An Error has Occurred!": "发生错误！",
     "Add Claim": "添加报销",
     "Unsubmitted Claims": "未提交的报销",
     "Submitted Claims": "已提交的报销",
