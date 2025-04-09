@@ -749,7 +749,7 @@ def editFormData(request):
         if 'db' in locals():
             db.rollback()
             db.close()
-        return JsonResponse({'error': str(e)}, status=500)
+        return JsonResponse({'status': 'failure'}, status=500)
     
 #helper functions
 #def updateEmployeeRole(user_id, new_role):
@@ -865,25 +865,23 @@ def getEmployeeUserIdsForManager(manager_user_id):
 @csrf_exempt
 def deleteUser(request):
     #request should hold user id
-     # Connecting to MySQL
-    body_unicode = request.body.decode('utf-8')
-    data = json.loads(body_unicode)
-    user_id = data['id']
-    db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
-    cursor = db.cursor()
-    
     #delete user from user table
     try:
+        body_unicode = request.body.decode('utf-8')
+        data = json.loads(body_unicode)
+        user_id = data['id']
+        db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
+        cursor = db.cursor()
         cursor.execute("DELETE FROM user WHERE id = %s", (user_id,))
         #will test where it deletes from other tables for now just from user
         #but should delete from other tables as well
         db.commit()
     except Exception as e:
         db.close()
-        return JsonResponse({'error': str(e)}, status=400)
+        return JsonResponse({'status': 'failure'}, status=400)
 
     db.close() # DO NOT FORGET THIS
-    return JsonResponse('User has been deleted',safe=False)   # Safe = false is a must otherwise you cant send arrays (by default it accepts dictonary only)
+    return JsonResponse({'status': 'success'},safe=False)   # Safe = false is a must otherwise you cant send arrays (by default it accepts dictonary only)
 
 @csrf_exempt
 def deleteAccount(request):

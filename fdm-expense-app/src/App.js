@@ -9,6 +9,7 @@ import Admin from "./Admin";
 import Finance from "./Finance";
 import EmployeeAndManager from "./EmployeeAndManager";
 import Modal from 'react-modal';
+import LanguagePack from "./Languages.json";
 
 function App() {
 
@@ -20,23 +21,14 @@ function App() {
     const [isLoggedIn, setIsLoggedIn] = useState(false);
     const [navbarOpen, setNavbarOpen] = useState(false);
     const [logOutPopupOpen, setLogOutPopupOpen] = useState(false);
+    const [pageLanguage, setPageLanguage] = useState(LanguagePack['EN-UK']);
+    const [selectedLanguage, setSelectedLanguage] = useState("EN-UK");
 
     const dropdownRef = useRef(null);
 
-    // Test -----------------
-    // 0 "" (Login)
-    // 1 "admin"
-    // 2 "finance"
-    // 3 "employee" or "manager"
-
-    // useEffect(() => {
-    //     setNavPage(0);
-    //     setPage(0);
-    //     userData.current.role = "";
-    // }, [])
-
-
-    // Test end ------------------
+    useEffect(() => {
+        setPageLanguage(LanguagePack[selectedLanguage]);
+    },[selectedLanguage]);
 
     const changeColorMode = () => {
         if (colourMode === "lightMode") {
@@ -165,24 +157,34 @@ function App() {
                             ) : null}
                             <li onClick={Logout}><button>Logout</button></li>
                             <Modal isOpen={logOutPopupOpen} onRequestClose={() => setLogOutPopupOpen(false)} contentLabel="Log out pop up" style={logOutPopupStyle}>
-                                <p className={'logout-txt'}>Are you sure you want to log out?</p>
-                                <button className={'logout-txt p-1'} onClick={() => logOutAnswer(true)}>Yes</button>
-                                <button className={'logout-txt p-1'} onClick={() => logOutAnswer(false)}>No</button>
+                                <p className={'logout-txt'}>{!pageLanguage? "" : pageLanguage["Are you sure you want to log out?"]}</p>
+                                <button className={'logout-txt p-1'} onClick={() => logOutAnswer(true)}>{!pageLanguage? "" : pageLanguage["Yes"]}</button>
+                                <button className={'logout-txt p-1'} onClick={() => logOutAnswer(false)}>{!pageLanguage? "" : pageLanguage["No"]}</button>
                             </Modal>
                         </ul>
                     )}
                 </nav>
                 <div className={`lang-dropdown ${dropdownOpen ? "open" : ""}`} ref={dropdownRef}>
                     <button onClick={toggleDropdown}>
-                        EN-UK
+                        {selectedLanguage}
                         <svg className={`arrow ${dropdownOpen ? "rotated" : ""}`} width="14" height="14" viewBox="0 0 24 24">
                             <path d="M7 10l5 5 5-5z" fill="currentColor" />
                         </svg>
                     </button>
                     {dropdownOpen && (
                         <ul className="lang-dropdown-menu">
-                            <li data-value="EN-UK">EN-UK</li>
-                            <li data-value="EN-US">EN-US</li>
+                            <li onClick={() => {setSelectedLanguage("EN-UK")}} data-value="EN-UK">EN-UK</li>
+                            <li onClick={() => {setSelectedLanguage("EN-US")}} data-value="EN-US">EN-US</li>
+                            <li onClick={() => {setSelectedLanguage("EN-CA")}} data-value="EN-CA">EN-CA</li>
+                            <li onClick={() => {setSelectedLanguage("FR-CA")}} data-value="FR-CA">FR-CA</li>
+                            <li onClick={() => {setSelectedLanguage("EN-AU")}} data-value="EN-AU">EN-AU</li>
+                            <li onClick={() => {setSelectedLanguage("EN-NZ")}} data-value="EN-NZ">EN-NZ</li>
+                            <li onClick={() => {setSelectedLanguage("EN-SG")}} data-value="EN-SG">EN-SG</li>
+                            <li onClick={() => {setSelectedLanguage("EN-MY")}} data-value="EN-MY">EN-MY</li>
+                            <li onClick={() => {setSelectedLanguage("EN-HK")}} data-value="EN-HK">EN-HK</li>
+                            <li onClick={() => {setSelectedLanguage("DE")}} data-value="DE">DE</li>
+                            <li onClick={() => {setSelectedLanguage("POL")}} data-value="POL">POL</li>
+                            <li onClick={() => {setSelectedLanguage("中文")}} data-value="中文">中文</li>
                         </ul>
                     )}
                 </div>
@@ -194,13 +196,13 @@ function App() {
             <main className='main-content'>
                 {
                     page === 0 ? (
-                        <Login setPage={setPage} userData={userData} colourMode={colourMode} />
+                        <Login setPage={setPage} userData={userData} colourMode={colourMode} pageLanguage={pageLanguage}/>
                     ) : page === 1 ? (
-                        <Admin userData={userData} colourMode={colourMode} navPage={navPage} setNavPage={setNavPage} page={page}/>
+                        <Admin userData={userData} colourMode={colourMode} navPage={navPage} setNavPage={setNavPage} page={page} pageLanguage={pageLanguage}/>
                     ) : page === 2 ? (
-                        <Finance userData={userData} colourMode={colourMode} navPage={navPage} />
+                        <Finance userData={userData} colourMode={colourMode} navPage={navPage} pageLanguage={pageLanguage}/>
                     ) : page === 3 ? (
-                        <EmployeeAndManager userData={userData} colourMode={colourMode} navPage={navPage} setNavPage={setNavPage} />
+                        <EmployeeAndManager userData={userData} colourMode={colourMode} navPage={navPage} setNavPage={setNavPage} pageLanguage={pageLanguage}/>
                     ) : (
                         <div>
                             An Error has Occurred!

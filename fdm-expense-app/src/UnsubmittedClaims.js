@@ -7,7 +7,7 @@ import menuIcon from './images/menu.png';
 import {useEffect, useRef, useState} from "react";
 
 
-function UnsubmittedClaims({userData,navPage,colourMode,setNavPage,setClaimIdForEdit}) {
+function UnsubmittedClaims({userData,navPage,colourMode,setNavPage,setClaimIdForEdit,pageLanguage}) {
     const [unsubmittedClaims, setUnsubmittedClaims] = useState([]);
     const [sortOption, setSortOption] = useState("Recent");
     const [expand, setExpand] = useState([]);
@@ -64,6 +64,13 @@ function UnsubmittedClaims({userData,navPage,colourMode,setNavPage,setClaimIdFor
             setUnsubmittedClaims(response.data);
             setExpand(new Array(unsubmittedClaims.length).fill(false));
             setShowDetails(null);
+            if (sort === "recent") {
+                setSortOption(pageLanguage["Recent"]);
+            } else if (sort === "name") {
+                setSortOption(pageLanguage["Name"]);
+            } else if (sort === "type") {
+                setSortOption(pageLanguage["Type"]);
+            }
         }).catch((error) => {console.log(error)});
     }
 
@@ -132,7 +139,7 @@ function UnsubmittedClaims({userData,navPage,colourMode,setNavPage,setClaimIdFor
         }).catch(error => {
             console.error("Error submitting claims:", error);
         });
-        switchPages(1); // Assuming this switches to another page after submission
+        switchPages(2); // Assuming this switches to another page after submission
     };
     
 
@@ -143,8 +150,8 @@ function UnsubmittedClaims({userData,navPage,colourMode,setNavPage,setClaimIdFor
 
     return (
         <>
-            <h2>Unsubmitted Claims:</h2>
-            <div className={`sort-dropdown ${dropdownOpen ? "open" : ""}` } ref={dropdownRef}>
+            <h2>{!pageLanguage ? "" : pageLanguage["Unsubmitted Claims"]}</h2>
+            <div className={`sort-dropdown ${dropdownOpen ? "open" : ""}`} ref={dropdownRef}>
                 <button onClick={() => setDropdownOpen(!dropdownOpen)}>
                     {sortOption}
                     <svg className={`arrow ${dropdownOpen ? "rotated" : ""}`} width="14" height="14" viewBox="0 0 24 24">
@@ -153,20 +160,26 @@ function UnsubmittedClaims({userData,navPage,colourMode,setNavPage,setClaimIdFor
                 </button>
                 {dropdownOpen && (
                     <ul className="sort-dropdown-menu">
-                        <li onClick={(e) => getSortedUnsubmittedClaims(e, "recent")}>Recent</li>
-                        <li onClick={(e) => getSortedUnsubmittedClaims(e, "name")}>Name</li>
-                        <li onClick={(e) => getSortedUnsubmittedClaims(e, "type")}>Type</li>
+                        <li onClick={(e) => getSortedUnsubmittedClaims(e, "recent")}>
+                            {!pageLanguage ? "" : pageLanguage["Recent"]}
+                        </li>
+                        <li onClick={(e) => getSortedUnsubmittedClaims(e, "name")}>
+                            {!pageLanguage ? "" : pageLanguage["Name"]}
+                        </li>
+                        <li onClick={(e) => getSortedUnsubmittedClaims(e, "type")}>
+                            {!pageLanguage ? "" : pageLanguage["Type"]}
+                        </li>
                     </ul>
                 )}
             </div>
             {unsubmittedClaims.length === 0 ? (
                 <div className="no-claims">
-                    <h3>No claims</h3>
+                    <h3>{!pageLanguage ? "" : pageLanguage["No claims"]}</h3>
                 </div>
             ) : (
                 <div className="claim-section">
                     <div className="claim-list">
-                        {unsubmittedClaims.map((claim,index) => {
+                        {unsubmittedClaims.map((claim, index) => {
                             return (
                                 <button className={"text-left"} onClick={() => displayEvidence(index, claim.id)}>
                                     <div className="claim-box" key={index}>
@@ -176,34 +189,34 @@ function UnsubmittedClaims({userData,navPage,colourMode,setNavPage,setClaimIdFor
                                         </div>
                                         <div className="col-two" onClick={() => displayEvidence(index, claim.id)}>
                                             <div>
-                                                <h3>Total</h3>
+                                                <h3>{!pageLanguage ? "" : pageLanguage["Total"]}</h3>
                                                 <p>{claim.currency} {claim.amount}</p>
                                             </div>
                                         </div>
                                         {showDetails === index && (
                                             <div className="details">
                                                 <div className="description">
-                                                    <h3>Description</h3>
+                                                    <h3>{!pageLanguage ? "" : pageLanguage["Description"]}</h3>
                                                     <p>{claim.description}</p>
                                                 </div>
                                                 <div>
                                                     {images[index] ? (
                                                         <img src={images[index]} alt={`Evidence ${claim.id}`} />
                                                     ) : (
-                                                        <img src={menuIcon} alt={`Evidence ${claim.id}`} /> // Fallback if no image is found
+                                                        <img src={menuIcon} alt={`Evidence ${claim.id}`} />
                                                     )}
                                                 </div>
                                             </div>
                                         )}
                                         <div className="actionButtons">
-                                            <button className="smallRed" onClick={() => {deleteButtonHandler(claim.id)}}>
-                                                Delete
+                                            <button className="smallRed" onClick={() => { deleteButtonHandler(claim.id) }}>
+                                                {!pageLanguage ? "" : pageLanguage["Delete"]}
                                             </button>
-                                            <button className="smallYellow" onClick={() => {editButtonHandler(claim.id)}}>
-                                                Edit
+                                            <button className="smallYellow" onClick={() => { editButtonHandler(claim.id) }}>
+                                                {!pageLanguage ? "" : pageLanguage["Edit"]}
                                             </button>
-                                            <button className="smallGreen" onClick={() => {submitButtonHandler(claim.id)}}>
-                                                Submit
+                                            <button className="smallGreen" onClick={() => { submitButtonHandler(claim.id) }}>
+                                                {!pageLanguage ? "" : pageLanguage["Submit"]}
                                             </button>
                                         </div>
                                     </div>
@@ -211,7 +224,9 @@ function UnsubmittedClaims({userData,navPage,colourMode,setNavPage,setClaimIdFor
                             );
                         })}
                     </div>
-                    <button className="smallGreen" id="submitAll" type="submit" onClick={submitAllButtonHandler}>Submit All</button>
+                    <button className="smallGreen" id="submitAll" type="submit" onClick={submitAllButtonHandler}>
+                        {!pageLanguage ? "" : pageLanguage["Submit All"]}
+                    </button>
                 </div>
             )}
         </>

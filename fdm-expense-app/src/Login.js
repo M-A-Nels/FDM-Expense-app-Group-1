@@ -5,7 +5,7 @@ import axios from "axios";
 import {useEffect, useState} from "react";
 
 
-function Login({setPage,userData,colourMode}) {
+function Login({setPage,userData,colourMode,pageLanguage}) {
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
@@ -68,15 +68,15 @@ function Login({setPage,userData,colourMode}) {
                     type={"text"} 
                     onChange={(e) => setUsername(e.target.value)} 
                     value={username} 
-                    placeholder="Username"
+                    placeholder={!pageLanguage? "" : pageLanguage["Username"]}
                     className={invalidFields.username ? "login-error" : ""}/>
                 <input 
                     type={"password"} 
                     onChange={(e) => setPassword(e.target.value)} 
                     value={password} 
-                    placeholder="Password"
+                    placeholder={!pageLanguage? "" : pageLanguage["Password"]}
                     className={invalidFields.password ? "login-error" : ""}/>
-                <button className="bigGreen" type={"submit"}>Log In</button>
+                <button className="bigGreen" type={"submit"}>{!pageLanguage? "" : pageLanguage["Log In"]}</button>
                 {error && <p className="login-error">{error}</p>}
             </form>
         </div>
