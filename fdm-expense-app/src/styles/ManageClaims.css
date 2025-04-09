@@ -1,0 +1,42 @@
+.button-temp.smallRed {
+    margin-right: auto;
+    grid-column: 2;
+}
+
+.button-temp.smallGreen {
+    margin-left: auto;
+    grid-column: 3;
+}
+
+.actionButtons.SEbtns {
+    display: grid;
+    grid-template-columns: auto 8rem 7rem;
+    margin-right: 1rem;
+}
+
+@media (max-width: 1024px) {
+    .actionButtons.SEbtns {
+        grid-template-columns: auto 7.5rem 7rem;
+    }
+}
+
+@media (max-width: 830px) {
+    h2.unsub {
+        height: 5rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .actionButtons.SEbtns {
+        grid-template-columns: auto auto;
+        margin-right: 0;
+    }
+
+    .button-temp.smallRed {
+        grid-column: 1;
+    }
+
+    .button-temp.smallGreen {
+        grid-column: 2;
+    }
+}

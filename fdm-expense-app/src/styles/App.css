@@ -1,24 +1,5 @@
 /* universal ============================================================================================================================================================== */
 
-.button-temp {
-    background: red;
-    color: orange;
-}
-
-.logout-txt {
-    color: var(--white);
-    font-size: 1.5rem;
-}
-
-.p-1 {
-    color: var(--light-lime);
-    padding: 1rem 2rem;
-}
-
-.text-left {
-    text-align: left;
-}
-
 /* colours */
 
 .lightMode footer {
@@ -70,6 +51,13 @@ footer {
 
 .hide {
     display: none;
+}
+
+textArea {
+    font-family: inherit;
+}
+textArea:focus {
+    outline: none;
 }
 
 /* header ============================================================================================================================================================== */

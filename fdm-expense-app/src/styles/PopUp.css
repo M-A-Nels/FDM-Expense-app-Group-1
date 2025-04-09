@@ -1,0 +1,41 @@
+.popup-txt {
+    color: var(--white);
+    font-size: 1.5rem;
+}
+
+.p-1 {
+    color: var(--light-lime);
+    padding: 1rem 2rem;
+}
+
+.text-left {
+    text-align: left;
+}
+
+.popup-header {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: end;
+}
+
+.popup-box button {
+    color: var(--lime);
+    font-size: 1.1rem;
+}
+
+.popup-box {
+    width: 100%;
+}
+
+.popup-box textArea {
+    width: 100%;
+    margin-top: 1rem;
+    height: 4rem;
+    padding: .5rem;
+    border-radius: .5rem;
+    border: none;
+    font-size: 1.1rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    box-sizing: border-box;
+}

@@ -3,6 +3,7 @@ import mode from './images/mode.png';
 import menu from './images/menu.png';
 import './styles/App.css';
 import './styles/Colours.css';
+import './styles/PopUp.css'
 import { useState, useEffect, useRef } from "react";
 import Login from "./Login";
 import Admin from "./Admin";
@@ -157,9 +158,9 @@ function App() {
                             ) : null}
                             <li onClick={Logout}><button>Logout</button></li>
                             <Modal isOpen={logOutPopupOpen} onRequestClose={() => setLogOutPopupOpen(false)} contentLabel="Log out pop up" style={logOutPopupStyle}>
-                                <p className={'logout-txt'}>{!pageLanguage? "" : pageLanguage["Are you sure you want to log out?"]}</p>
-                                <button className={'logout-txt p-1'} onClick={() => logOutAnswer(true)}>{!pageLanguage? "" : pageLanguage["Yes"]}</button>
-                                <button className={'logout-txt p-1'} onClick={() => logOutAnswer(false)}>{!pageLanguage? "" : pageLanguage["No"]}</button>
+                                <p className={'popup-txt'}>{!pageLanguage? "" : pageLanguage["Are you sure you want to log out?"]}</p>
+                                <button className={'popup-txt p-1'} onClick={() => logOutAnswer(true)}>{!pageLanguage? "" : pageLanguage["Yes"]}</button>
+                                <button className={'popup-txt p-1'} onClick={() => logOutAnswer(false)}>{!pageLanguage? "" : pageLanguage["No"]}</button>
                             </Modal>
                         </ul>
                     )}

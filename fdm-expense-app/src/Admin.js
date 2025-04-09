@@ -51,6 +51,24 @@ function Admin({userData,colourMode,navPage,setNavPage,page,pageLanguage}) {
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
 
+    useEffect(() => {
+        if (success) {
+            const timer = setTimeout(() => {
+                setSuccess("");
+            }, 5000);
+            return () => clearTimeout(timer); // clean up
+        }
+    }, [success]);
+    
+    useEffect(() => {
+        if (error) {
+            const timer = setTimeout(() => {
+                setError("");
+            }, 5000);
+            return () => clearTimeout(timer);
+        }
+    }, [error]);
+
     const handleAddChange = (e) => {
         setError("");
         console.log('Name:', e.target.name, 'Value:', e.target.value);

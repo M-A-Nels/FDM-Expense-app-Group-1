@@ -17,7 +17,6 @@
 
 .lightMode .form-box  p.error , .lightMode .form-box  p.success{
     color: var(--light-lime);
-    grid-column: span 3;
 }
 
 /* .lightMode .form-box  input.error, .lightMode .form-box  input.success{
