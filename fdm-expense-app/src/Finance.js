@@ -6,7 +6,7 @@ import {useEffect, useState} from "react";
 import FinanceClaimView from "./FinanceClaimView";
 const BASE_URL = "http://localhost:8000/api";
 
-function Finance({userData,colourMode,navPage}) {
+function Finance({userData,colourMode,navPage,pageLanguage}) {
 
     const currentDate = new Date().toISOString().split("T")[0];
     const [downloadformData, setDownloadFormData] = useState({
@@ -58,55 +58,83 @@ function Finance({userData,colourMode,navPage}) {
 
     const downloadClaims = (e) => {
         e.preventDefault();
-        axios.post("http://localhost:8000/api/export_csv", downloadformData)
-            .then(response => console.log(response.data))
-            .catch(error => console.error(error));
+        axios.post("http://localhost:8000/api/export_csv/", downloadformData, {
+            responseType: 'blob' // Important for file downloads
+        })
+            .then(response => {
+                // Create a URL for the blob
+                const url = window.URL.createObjectURL(new Blob([response.data]));
+
+                // Create a temporary anchor element to trigger download
+                const link = document.createElement('a');
+                link.href = url;
+
+                // Extract filename from Content-Disposition header (if available)
+                const contentDisposition = response.headers['content-disposition'];
+                let fileName = 'FinanceApprovedClaims.csv'; // Default name
+
+                if (contentDisposition) {
+                    const fileNameMatch = contentDisposition.match(/filename="(.+)"/);
+                    if (fileNameMatch && fileNameMatch[1]) {
+                        fileName = fileNameMatch[1];
+                    }
+                }
+
+                link.setAttribute('download', fileName);
+                document.body.appendChild(link);
+
+                // Trigger download
+                link.click();
+
+                // Clean up
+                window.URL.revokeObjectURL(url);
+                link.remove();
+            })
+            .catch(error => console.error('Error downloading CSV:', error));
     };
 
     return (
         <>
-            
-            { 
+            {
                 navPage === 0 ? (
-                    <FinanceClaimView ids={userData.current.id} colourMode={colourMode} userData={userData} approvable={true}/>
+                    <FinanceClaimView ids={userData.current.id} colourMode={colourMode} userData={userData} approvable={true} pageLanguage={pageLanguage}/>
                 ) : navPage === 1 ? (
-                        /*<h2>Download Claims</h2>*/
-                        <div className="form-box">
-                            <form onSubmit={downloadClaims}>
-                                <label>Start Date</label>
-                                <input type="date" name="start_date" value={downloadformData.start_date} onChange={handleAddChange} required={true}/>
+                    <div className="form-box">
+                        <form onSubmit={downloadClaims}>
+                            <label>{!pageLanguage ? "" : pageLanguage["Start Date"]}</label>
+                            <input type="date" name="start_date" value={downloadformData.start_date} onChange={handleAddChange} required={true}/>
 
-                                <label>End Date</label>
-                                <input type="date" name="end_date" value={downloadformData.end_date} onChange={handleAddChange} required={true}/>
+                            <label>{!pageLanguage ? "" : pageLanguage["End Date"]}</label>
+                            <input type="date" name="end_date" value={downloadformData.end_date} onChange={handleAddChange} required={true}/>
 
-                                <label>Country</label>
-                                    <select name="country" value={downloadformData.country} onChange={handleAddChange} required={true}>
-                                        <option value="United-Kingdom">United Kingdom</option>
-                                        <option value="Germany">Germany</option>
-                                        <option value="United-States">United States</option>
-                                        <option value="Canada">Canada</option>
-                                        <option value="Switzerland">Switzerland</option>
-                                        <option value="Poland">Poland</option>
-                                        <option value="South-Africa">South Africa</option>
-                                        <option value="Hong-Kong">Hong Kong</option>
-                                        <option value="Singapore">Singapore</option>
-                                        <option value="China">China</option>
-                                        <option value="Australia">Australia</option>
-                                        <option value="New-Zealand">New Zealand</option>
-                                    </select>
+                            <label>{!pageLanguage ? "" : pageLanguage["Country"]}</label>
+                            <select name="country" value={downloadformData.country} onChange={handleAddChange} required={true}>
+                                <option value="United-Kingdom">{!pageLanguage ? "" : pageLanguage["United Kingdom"]}</option>
+                                <option value="Germany">{!pageLanguage ? "" : pageLanguage["Germany"]}</option>
+                                <option value="United-States">{!pageLanguage ? "" : pageLanguage["United States"]}</option>
+                                <option value="Canada">{!pageLanguage ? "" : pageLanguage["Canada"]}</option>
+                                <option value="Switzerland">{!pageLanguage ? "" : pageLanguage["Switzerland"]}</option>
+                                <option value="Poland">{!pageLanguage ? "" : pageLanguage["Poland"]}</option>
+                                <option value="South-Africa">{!pageLanguage ? "" : pageLanguage["South Africa"]}</option>
+                                <option value="Hong-Kong">{!pageLanguage ? "" : pageLanguage["Hong Kong"]}</option>
+                                <option value="Singapore">{!pageLanguage ? "" : pageLanguage["Singapore"]}</option>
+                                <option value="China">{!pageLanguage ? "" : pageLanguage["China"]}</option>
+                                <option value="Australia">{!pageLanguage ? "" : pageLanguage["Australia"]}</option>
+                                <option value="New-Zealand">{!pageLanguage ? "" : pageLanguage["New Zealand"]}</option>
+                            </select>
 
-                                <label>Claim Type</label>
-                                <select name="claim_type" value={downloadformData.claim_type} onChange={handleAddChange}>
-                                    <option value="">Select Type</option>
-                                    <option value="Travel">Travel</option>
-                                    <option value="Accommodation">Accommodation</option>
-                                    <option value="Food">Food</option>
-                                    <option value="Other">Other</option>
-                                </select>
+                            <label>{!pageLanguage ? "" : pageLanguage["Claim Type"]}</label>
+                            <select name="claim_type" value={downloadformData.claim_type} onChange={handleAddChange}>
+                                <option value="">{!pageLanguage ? "" : pageLanguage["Select Type"]}</option>
+                                <option value="Travel">{!pageLanguage ? "" : pageLanguage["Travel"]}</option>
+                                <option value="Accommodation">{!pageLanguage ? "" : pageLanguage["Accommodation"]}</option>
+                                <option value="Food">{!pageLanguage ? "" : pageLanguage["Food"]}</option>
+                                <option value="Other">{!pageLanguage ? "" : pageLanguage["Other"]}</option>
+                            </select>
 
-                                <button className="bigGreen" type="submit">Download Claims</button>
-                            </form>
-                        </div>
+                            <button className="bigGreen" type="submit">{!pageLanguage ? "" : pageLanguage["Download Claims"]}</button>
+                        </form>
+                    </div>
                 ) : null
             }
         </>

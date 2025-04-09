@@ -6,7 +6,7 @@ import axios from "axios";
 import {useEffect, useRef, useState} from "react";
 
 
-function SubmittedClaims({ids,colourMode, navPage}) {
+function SubmittedClaims({ids,colourMode, navPage, pageLanguage}) {
 
     const [claims, setClaims] = useState([]);
     const [sortOption, setSortOption] = useState("Recent");
@@ -29,6 +29,10 @@ function SubmittedClaims({ids,colourMode, navPage}) {
         getSortedSubmittedClaims(null, "recent")
     },[,navPage])
 
+    useEffect(() => {
+        setSortOption(!pageLanguage ? "" : pageLanguage["Recent"]);
+    },[,pageLanguage]);
+
     const getSortedSubmittedClaims = (e,sort) => {
         axios.post("http://localhost:8000/api/sortSubmittedClaims/", {
             id: ids,
@@ -36,11 +40,11 @@ function SubmittedClaims({ids,colourMode, navPage}) {
         }).then((response) => {
             setClaims(response.data);
             if (sort === "recent") {
-                setSortOption("Recent");
+                setSortOption(pageLanguage["Recent"]);
             } else if (sort === "name") {
-                setSortOption("Name");
+                setSortOption(pageLanguage["Name"]);
             } else if (sort === "type") {
-                setSortOption("Type");
+                setSortOption(pageLanguage["Type"]);
             }
             setDropdownOpen(false);
         }).catch((error) => {console.log(error)});
@@ -100,8 +104,8 @@ function SubmittedClaims({ids,colourMode, navPage}) {
 
     return (
         <>
-            <h2>Submitted Claims</h2>
-            <div className={`sort-dropdown ${dropdownOpen ? "open" : ""}` } ref={dropdownRef}>
+            <h2>{!pageLanguage ? "" : pageLanguage["Submitted Claims"]}</h2>
+            <div className={`sort-dropdown ${dropdownOpen ? "open" : ""}`} ref={dropdownRef}>
                 <button onClick={() => setDropdownOpen(!dropdownOpen)}>
                     {sortOption}
                     <svg className={`arrow ${dropdownOpen ? "rotated" : ""}`} width="14" height="14" viewBox="0 0 24 24">
@@ -110,15 +114,15 @@ function SubmittedClaims({ids,colourMode, navPage}) {
                 </button>
                 {dropdownOpen && (
                     <ul className="sort-dropdown-menu">
-                        <li onClick={(e) => getSortedSubmittedClaims(e, "recent")}>Recent</li>
-                        <li onClick={(e) => getSortedSubmittedClaims(e, "name")}>Name</li>
-                        <li onClick={(e) => getSortedSubmittedClaims(e, "type")}>Type</li>
+                        <li onClick={(e) => getSortedSubmittedClaims(e, "recent")}>{!pageLanguage ? "" : pageLanguage["Recent"]}</li>
+                        <li onClick={(e) => getSortedSubmittedClaims(e, "name")}>{!pageLanguage ? "" : pageLanguage["Name"]}</li>
+                        <li onClick={(e) => getSortedSubmittedClaims(e, "type")}>{!pageLanguage ? "" : pageLanguage["Type"]}</li>
                     </ul>
                 )}
             </div>
             {claims.length === 0 ? (
                 <div className="no-claims">
-                    <h3>No claims</h3>
+                    <h3>{!pageLanguage ? "" : pageLanguage["No claims"]}</h3>
                 </div>
             ) : (
                 <div className="claim-list">
@@ -131,40 +135,40 @@ function SubmittedClaims({ids,colourMode, navPage}) {
                                     {`${claim.title} [${claim.claim_status}]`}
                                 </h3>
                                 <p>{`${claim.vendor} (${claim.claim_type})`}</p>
-                                <p>employee: {claim.employee_name}</p>
+                                <p>{!pageLanguage ? "" : pageLanguage["employee"]}: {claim.employee_name}</p>
                             </div>
                             <div className="col-two">
                                 {approved && (
                                     <div className="approved">
-                                        <h3>Reimbursed</h3>
+                                        <h3>{!pageLanguage ? "" : pageLanguage["Reimbursed"]}</h3>
                                         <p>{claim.currency} {claim.claim_status === "finance_approved" ? claim.reimbursement_amount : '0.00'}</p>
                                     </div>
                                 )}
                                 <div>
-                                    <h3>Total</h3>
+                                    <h3>{!pageLanguage ? "" : pageLanguage["Total"]}</h3>
                                     <p>{claim.currency} {claim.amount}</p>
                                 </div>
                                 <div>
-                                    <h3>Date</h3>
+                                    <h3>{!pageLanguage ? "" : pageLanguage["Date"]}</h3>
                                     <p>{new Date(claim.date).toLocaleDateString("en-GB")}</p>
                                 </div>
                             </div>
                             {showDetails === index && (
                                 <div className="details">
                                     <div className="description">
-                                        <h3>Description</h3>
+                                        <h3>{!pageLanguage ? "" : pageLanguage["Description"]}</h3>
                                         <p>{claim.claim_desc}</p>
                                     </div>
                                     {img.current ?
-                                        <img src={img.current} alt={`Evidence ${claim.id}`} />
+                                        <img src={img.current} alt={`${!pageLanguage ? "" : pageLanguage["Evidence"]} ${claim.id}`} />
                                         :
-                                        <img src={menuIcon} alt={`Evidence ${claim.id}`} />
+                                        <img src={menuIcon} alt={`${!pageLanguage ? "" : pageLanguage["Evidence"]} ${claim.id}`} />
                                     }
 
                                     <div className="rejectionReason">
                                         {rejected && (
                                             <>
-                                                <h3>Reason for Rejection</h3>
+                                                <h3>{!pageLanguage ? "" : pageLanguage["Reason for Rejection"]}</h3>
                                                 <p>{claim.rejection_reason}</p>
                                             </>
                                         )}

@@ -6,11 +6,13 @@
 }
 
 .logout-txt {
+    color: var(--white);
     font-size: 1.5rem;
 }
 
 .p-1 {
-    padding: 1rem;
+    color: var(--light-lime);
+    padding: 1rem 2rem;
 }
 
 .text-left {
@@ -270,7 +272,7 @@ button {
 }
 
 .darkMode .logo {
-    opacity: 0.85;
+    opacity: 0.9;
 }
 
 .darkMode .modeImg {
@@ -579,5 +581,3 @@ button {
 
 
 }
-
-/* Login.js */

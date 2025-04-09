@@ -30,6 +30,12 @@ function App() {
         setPageLanguage(LanguagePack[selectedLanguage]);
     },[selectedLanguage]);
 
+    useEffect(() => {
+        setTimeout(() => {
+            setPageLanguage(LanguagePack[selectedLanguage]);
+        },1000)
+    },[selectedLanguage]);
+
     const changeColorMode = () => {
         if (colourMode === "lightMode") {
             setColourMode("darkMode");
@@ -86,7 +92,7 @@ function App() {
             zIndex: 1000,
         },
         content: {
-            top: '30%',
+            top: '12rem',
             left: '50%',
             right: 'auto',
             bottom: 'auto',
@@ -94,8 +100,9 @@ function App() {
             padding: '2rem',
             border: '4px solid',
             borderRadius: '12px',
-            borderColor: 'rgba(186, 232, 61, 1)',
-            backgroundColor: '#fff',
+            borderColor: 'var(--dark-white)',
+            backgroundColor: 'var(--black)',
+            opacity: '0.96',
             boxShadow: '0 10px 25px rgba(0, 0, 0, 0.2)',
             maxWidth: '500px',
             width: '100%',
@@ -117,44 +124,44 @@ function App() {
                         <ul>
                             {userData.current.role === "manager" || userData.current.role === "employee" ? (
                                 <>
-                                    <li className={navPage === 0 ? "currentPage" : ""}>
-                                        <button onClick={() => setNavPage(0)}>{!pageLanguage? "" : pageLanguage["Add Claim"]}</button>
+                                    <li onClick={() => setNavPage(0)} className={navPage === 0 ? "currentPage" : ""}>
+                                        <button>Add Claim</button>
                                     </li>
-                                    <li className={navPage === 1 ? "currentPage" : ""}>
-                                        <button onClick={() => setNavPage(1)}>{!pageLanguage? "" : pageLanguage["Unsubmitted Claims"]}</button>
+                                    <li onClick={() => setNavPage(1)} className={navPage === 1 ? "currentPage" : ""}>
+                                        <button>Unsubmitted Claims</button>
                                     </li>
-                                    <li className={navPage === 2 ? "currentPage" : ""}>
-                                        <button onClick={() => setNavPage(2)}>{!pageLanguage? "" : pageLanguage["Submitted Claims"]}</button>
+                                    <li onClick={() => setNavPage(2)} className={navPage === 2 ? "currentPage" : ""}>
+                                        <button>Submitted Claims</button>
                                     </li>
                                     {userData.current.role === "manager" && (
-                                        <li className={navPage === 3 ? "currentPage" : ""}>
-                                            <button onClick={() => setNavPage(3)}>{!pageLanguage? "" : pageLanguage["Manager"]}</button>
+                                        <li onClick={() => setNavPage(3)} className={navPage === 3 ? "currentPage" : ""}>
+                                            <button>Manager</button>
                                         </li>
                                     )}
                                 </>
                             ) : userData.current.role === "admin" ? (
                                 <>
-                                    <li className={navPage === 0 ? "currentPage" : ""}>
-                                        <button onClick={() => setNavPage(0)}>{!pageLanguage? "" : pageLanguage["Add New User"]}</button>
+                                    <li onClick={() => setNavPage(0)} className={navPage === 0 ? "currentPage" : ""}>
+                                        <button>Add New User</button>
                                     </li>
-                                    <li className={navPage === 1 ? "currentPage" : ""}>
-                                        <button onClick={() => setNavPage(1)}>{!pageLanguage? "" : pageLanguage["Edit User Account"]}</button>
+                                    <li onClick={() => setNavPage(1)} className={navPage === 1 ? "currentPage" : ""}>
+                                        <button>Edit User Account</button>
                                     </li>
-                                    <li className={navPage === 2 ? "currentPage" : ""}>
-                                        <button onClick={() => setNavPage(2)}>{!pageLanguage? "" : pageLanguage["Delete User"]}</button>
+                                    <li onClick={() => setNavPage(2)} className={navPage === 2 ? "currentPage" : ""}>
+                                        <button>Delete User</button>
                                     </li>
                                 </>
                             ) : userData.current.role === "finance" ? (
                                 <>
-                                    <li className={navPage === 0 ? "currentPage" : ""}>
-                                        <button onClick={() => setNavPage(0)}>{!pageLanguage? "" : pageLanguage["Submitted Claims"]}</button>
+                                    <li onClick={() => setNavPage(0)} className={navPage === 0 ? "currentPage" : ""}>
+                                        <button>Submitted Claims</button>
                                     </li>
-                                    <li className={navPage === 1 ? "currentPage" : ""}>
-                                        <button onClick={() => setNavPage(1)}>{!pageLanguage? "" : pageLanguage["Download Claims"]}</button>
+                                    <li onClick={() => setNavPage(1)} className={navPage === 1 ? "currentPage" : ""}>
+                                        <button>Download Claims</button>
                                     </li>
                                 </>
                             ) : null}
-                            <li><button onClick={Logout}>Logout</button></li>
+                            <li onClick={Logout}><button>Logout</button></li>
                             <Modal isOpen={logOutPopupOpen} onRequestClose={() => setLogOutPopupOpen(false)} contentLabel="Log out pop up" style={logOutPopupStyle}>
                                 <p className={'logout-txt'}>{!pageLanguage? "" : pageLanguage["Are you sure you want to log out?"]}</p>
                                 <button className={'logout-txt p-1'} onClick={() => logOutAnswer(true)}>{!pageLanguage? "" : pageLanguage["Yes"]}</button>

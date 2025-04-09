@@ -6,7 +6,7 @@ import {useEffect, useRef, useState} from "react";
 import Modal from "react-modal";
 
 
-function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId}) {
+function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId, pageLanguage}) {
     const [claims, setClaims] = useState([{
         vendor: "",
         title: "",
@@ -147,7 +147,7 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId}) {
     const saveButtonHandler = (e) => {
         e.preventDefault();
         saveClaims();
-        switchPages();
+        switchPages(1);
     }
 
     const submitButtonHandler = (e) => {
@@ -183,7 +183,7 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId}) {
             }).catch(error => {
                 console.error("Error submitting claims:", error);
             });
-            switchPages();
+            switchPages(2);
         } else {
             setErrorPopUp(true);
         }
@@ -192,13 +192,13 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId}) {
 
     const cancelButtonHandler = (e) => {
         e.preventDefault();
-        switchPages();
+        switchPages(2);
     }
 
-    const switchPages = () => {
+    const switchPages = (num) => {
         setClaims([{}]);
         setImages({});
-        setNavPage(1);
+        setNavPage(num);
     }
 
     const errorStyle = {
@@ -225,40 +225,38 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId}) {
     };
 
     return (
-        <div className="addClaim"> {/* div? */}{/*react-dom-client.development.js:2481 In HTML,
-                                                    <form> cannot be a descendant of <form>.
-                                                    This will cause a hydration error. */}
-            <Modal isOpen={errorPopUp} onRequestClose={() => setErrorPopUp(false)} contentLabel="add claim error pop up" style={errorStyle}>
+        <div className="addClaim">
+            <Modal isOpen={errorPopUp} onRequestClose={() => setErrorPopUp(false)} contentLabel={!pageLanguage ? "" : pageLanguage["Add Claim Error Popup"]} style={errorStyle}>
                 <button className={'x'} onClick={() => setErrorPopUp(false)}>x</button>
-                <p className={'error-text'}>Please answer all inputs</p>
+                <p className={'error-text'}>{!pageLanguage ? "" : pageLanguage["Please answer all inputs"]}</p>
             </Modal>
             <div className="all-forms">
-                <button className="smallPurple" type="button" onClick={addButtonHandler}>+ Add Another Claim</button>
+                <button className="smallPurple" type="button" onClick={addButtonHandler}>+ {!pageLanguage ? "" : pageLanguage["Add Another Claim"]}</button>
                 {[...claims].reverse().map((claim, reversed) => {
                     const index = claims.length - 1 - reversed;
                     return (
                         <div key={index}>
                             <div className="form-box" key={index}>
                                 <form>
-                                    <label>Title:</label>
-                                    <input type="text" placeholder="Title" name="title" value={claim.title} onChange={(e) => handleClaimChange(index, e)} required={true} />
+                                    <label>{!pageLanguage ? "" : pageLanguage["Title"]}:</label>
+                                    <input type="text" placeholder={!pageLanguage ? "" : pageLanguage["Title"]} name="title" value={claim.title} onChange={(e) => handleClaimChange(index, e)} required={true} />
 
-                                    <label>Type:</label>
+                                    <label>{!pageLanguage ? "" : pageLanguage["Type"]}:</label>
                                     <select name="type" value={claim.type} onChange={(e) => handleClaimChange(index, e)} required={true}>
-                                        <option value="">Select Type</option>
-                                        <option value="travel">Travel</option>
-                                        <option value="food">Food</option>
-                                        <option value="accommodation">accommodation</option>
-                                        <option value="other">Other</option>
+                                        <option value="">{!pageLanguage ? "" : pageLanguage["Select Type"]}</option>
+                                        <option value="travel">{!pageLanguage ? "" : pageLanguage["Travel"]}</option>
+                                        <option value="food">{!pageLanguage ? "" : pageLanguage["Food"]}</option>
+                                        <option value="accommodation">{!pageLanguage ? "" : pageLanguage["Accommodation"]}</option>
+                                        <option value="other">{!pageLanguage ? "" : pageLanguage["Other"]}</option>
                                     </select>
 
-                                    <label>Vendors:</label>
-                                    <input type="text" placeholder="Vendors" name="vendor" value={claim.vendor} onChange={(e) => handleClaimChange(index, e)} required={true} />
+                                    <label>{!pageLanguage ? "" : pageLanguage["Vendors"]}:</label>
+                                    <input type="text" placeholder={!pageLanguage ? "" : pageLanguage["Vendors"]} name="vendor" value={claim.vendor} onChange={(e) => handleClaimChange(index, e)} required={true} />
 
-                                    <label >Currency, Amount:</label>
+                                    <label>{!pageLanguage ? "" : pageLanguage["Currency, Amount"]}:</label>
                                     <div>
                                         <select id="currency" name="currency" value={claim.currency} onChange={(e) => handleClaimChange(index, e)} required={true}>
-                                            <option value="" disabled>{isSmallScreen ? 'CUR' : 'Currency'}</option>
+                                            <option value="" disabled>{!pageLanguage ? "" : (isSmallScreen ? pageLanguage["CUR"] : pageLanguage["Currency"])}</option>
                                             <option value="GBP">GBP - £</option>
                                             <option value="EUR">EUR - €</option>
                                             <option value="USD">USD - $</option>
@@ -272,22 +270,22 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId}) {
                                             <option value="AUD">AUD - $</option>
                                             <option value="NZD">NZD - $</option>
                                         </select>
-                                        <input type="number" name="amount" min="0" step="0.01" id="amount" placeholder="Amount" value={claim.amount} onChange={(e) => handleClaimChange(index, e)} required={true}/>
+                                        <input type="number" name="amount" min="0" step="0.01" id="amount" placeholder={!pageLanguage ? "" : pageLanguage["Amount"]} value={claim.amount} onChange={(e) => handleClaimChange(index, e)} required={true}/>
                                     </div>
                                     <div id="description">
-                                        <label>Description:</label>
+                                        <label>{!pageLanguage ? "" : pageLanguage["Description"]}:</label>
                                         <textarea name="description" value={claim.description} onChange={(e) => handleClaimChange(index, e)} required={true}></textarea>
                                     </div>
                                     <div id="proof">
-                                        <label>Proof (Image):</label>
+                                        <label>{!pageLanguage ? "" : pageLanguage["Proof (Image)"]}:</label>
                                         <input type="file" name="image" onChange={(e) => handleFileChange(index, e)} required={true} />
                                     </div>
                                     {images[index] ? (
-                                        <img src={URL.createObjectURL(images[index])} alt="Proof Preview"/>
+                                        <img src={URL.createObjectURL(images[index])} alt={!pageLanguage ? "" : pageLanguage["Proof Preview"]}/>
                                     ) : (
-                                        <span>No image selected</span>
+                                        <span>{!pageLanguage ? "" : pageLanguage["No image selected"]}</span>
                                     )}
-                                    <button className="smallRed" type="button" onClick={() => {deleteButtonHandler(index)}}>Delete</button>
+                                    <button className="smallRed" type="button" onClick={() => {deleteButtonHandler(index)}}>{!pageLanguage ? "" : pageLanguage["Delete"]}</button>
                                 </form>
                             </div>
                         </div>
@@ -295,9 +293,9 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId}) {
                 })}
             </div>
             <div className="button-box">
-                <button className="smallRed" type="button" onClick={cancelButtonHandler}>Cancel</button>
-                <button className="smallYellow" type="button" onClick={saveButtonHandler}>Save</button>
-                <button className="smallGreen" type="submit" onClick={submitButtonHandler}>Submit</button>
+                <button className="smallRed" type="button" onClick={cancelButtonHandler}>{!pageLanguage ? "" : pageLanguage["Cancel"]}</button>
+                <button className="smallYellow" type="button" onClick={saveButtonHandler}>{!pageLanguage ? "" : pageLanguage["Save"]}</button>
+                <button className="smallGreen" type="submit" onClick={submitButtonHandler}>{!pageLanguage ? "" : pageLanguage["Submit"]}</button>
             </div>
         </div>
     );

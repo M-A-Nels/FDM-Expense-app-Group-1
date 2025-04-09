@@ -1300,6 +1300,7 @@ def getImage(request):
 #   "end_date": "2024-12-31"
 # }
 
+@csrf_exempt
 def export_csv(request):
     if request.method == 'POST':
         try:
@@ -1349,6 +1350,8 @@ def export_csv(request):
             return response
 
         except Exception as e:
+            print(e)
             return HttpResponse(f"Error: {str(e)}", status=500)
     else:
+        print("POST ONLY")
         return HttpResponse("Only POST allowed", status=405)

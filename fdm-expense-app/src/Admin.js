@@ -36,7 +36,7 @@ function Admin({userData,colourMode,navPage,setNavPage,page,pageLanguage}) {
     useEffect(() => {
         setTimeout(() => {
             setEditResult({status: ""});
-        },5000)
+        }, 5000)
     }, [editResult]);
 
     useEffect(() => {
@@ -44,7 +44,7 @@ function Admin({userData,colourMode,navPage,setNavPage,page,pageLanguage}) {
             getUsers();
             getManagers();
         }
-    }, [navPage,page]);
+    }, [navPage, page]);
 
     const [users, setUsers] = useState([]);
     const [managers, setManagers] = useState([]);
@@ -116,7 +116,7 @@ function Admin({userData,colourMode,navPage,setNavPage,page,pageLanguage}) {
         axios.get("http://127.0.0.1:8000/api/getManagers/")
             .then(response => setManagers(response.data))
             .catch(error => console.error(error));
-        console.log("manafgers:"+managers);
+        console.log("manafgers:" + managers);
     }
 
     const editRole = (e) => {
@@ -188,65 +188,73 @@ function Admin({userData,colourMode,navPage,setNavPage,page,pageLanguage}) {
             {
                 navPage === 0 ? (
                     <form onSubmit={addUser}>
-                        <label>{!pageLanguage? "" : pageLanguage["First Name"]}</label>
-                        <input type="text" name="firstName" placeholder="First Name" value={addFormData.firstName} onChange={handleAddChange} required={true}/>
+                        <label>{!pageLanguage ? "" : pageLanguage["First Name"]}</label>
+                        <input type="text" name="firstName"
+                               placeholder={!pageLanguage ? "" : pageLanguage["First Name"]}
+                               value={addFormData.firstName} onChange={handleAddChange} required={true}/>
 
-                        <label>{!pageLanguage? "" : pageLanguage["Last Name"]}</label>
-                        <input type="text" name="lastName" placeholder="Last Name" value={addFormData.lastName} onChange={handleAddChange} required={true}/>
+                        <label>{!pageLanguage ? "" : pageLanguage["Last Name"]}</label>
+                        <input type="text" name="lastName" placeholder={!pageLanguage ? "" : pageLanguage["Last Name"]}
+                               value={addFormData.lastName} onChange={handleAddChange} required={true}/>
 
-                        <label>{!pageLanguage? "" : pageLanguage["Date of Birth"]}</label>
-                        <input type="date" name="dob" value={addFormData.dob} onChange={handleAddChange} required={true}/>
+                        <label>{!pageLanguage ? "" : pageLanguage["Date of Birth"]}</label>
+                        <input type="date" name="dob" value={addFormData.dob} onChange={handleAddChange}
+                               required={true}/>
 
-                        <label>{!pageLanguage? "" : pageLanguage["Country"]}</label>
+                        <label>{!pageLanguage ? "" : pageLanguage["Country"]}</label>
                         <select name="country" value={addFormData.country} onChange={handleAddChange} required={true}>
-                            <option value="UnitedKingdom">United Kingdom</option>
-                            <option value="Germany">Germany</option>
-                            <option value="UnitedStates">United States</option>
-                            <option value="Canada">Canada</option>
-                            <option value="Switzerland">Switzerland</option>
-                            <option value="Poland">Poland</option>
-                            <option value="SouthAfrica">South Africa</option>
-                            <option value="HongKong">Hong Kong</option>
-                            <option value="Singapore">Singapore</option>
-                            <option value="China">China</option>
-                            <option value="Australia">Australia</option>
-                            <option value="NewZealand">New Zealand</option>
+                            <option value="UnitedKingdom">{!pageLanguage ? "" : pageLanguage["United Kingdom"]}</option>
+                            <option value="Germany">{!pageLanguage ? "" : pageLanguage["Germany"]}</option>
+                            <option value="UnitedStates">{!pageLanguage ? "" : pageLanguage["United States"]}</option>
+                            <option value="Canada">{!pageLanguage ? "" : pageLanguage["Canada"]}</option>
+                            <option value="Switzerland">{!pageLanguage ? "" : pageLanguage["Switzerland"]}</option>
+                            <option value="Poland">{!pageLanguage ? "" : pageLanguage["Poland"]}</option>
+                            <option value="SouthAfrica">{!pageLanguage ? "" : pageLanguage["South Africa"]}</option>
+                            <option value="HongKong">{!pageLanguage ? "" : pageLanguage["Hong Kong"]}</option>
+                            <option value="Singapore">{!pageLanguage ? "" : pageLanguage["Singapore"]}</option>
+                            <option value="China">{!pageLanguage ? "" : pageLanguage["China"]}</option>
+                            <option value="Australia">{!pageLanguage ? "" : pageLanguage["Australia"]}</option>
+                            <option value="NewZealand">{!pageLanguage ? "" : pageLanguage["New Zealand"]}</option>
                         </select>
 
-
-                        <label>Role:</label>
+                        <label>{!pageLanguage ? "" : pageLanguage["Role"]}:</label>
                         <select name="role" value={addFormData.role} onChange={handleAddChange} required={true}>
-                            <option value="employee">Employee</option>
-                            <option value="manager">Manager</option>
-                            <option value="finance">Finance</option>
+                            <option value="employee">{!pageLanguage ? "" : pageLanguage["Employee"]}</option>
+                            <option value="manager">{!pageLanguage ? "" : pageLanguage["Manager"]}</option>
+                            <option value="finance">{!pageLanguage ? "" : pageLanguage["Finance"]}</option>
                         </select>
 
-                        {/* Show extra manager or employee if finance */}
                         {addFormData.role === "finance" ? (
                             <>
-                                <label>Employee or Manager:</label>
-                                <select name="add_role" value={addFormData.add_role} onChange={handleAddChange} required={true}>
-                                    <option value="employee">Employee</option>
-                                    <option value="manager">Manager</option>
+                                <label>{!pageLanguage ? "" : pageLanguage["Employee or Manager"]}:</label>
+                                <select name="add_role" value={addFormData.add_role} onChange={handleAddChange}
+                                        required={true}>
+                                    <option value="employee">{!pageLanguage ? "" : pageLanguage["Employee"]}</option>
+                                    <option value="manager">{!pageLanguage ? "" : pageLanguage["Manager"]}</option>
                                 </select>
                             </>
                         ) : null}
 
-                        <label>Manager:</label>
+                        <label>{!pageLanguage ? "" : pageLanguage["Manager"]}:</label>
                         <select name="manager" value={addFormData.manager} onChange={handleAddChange}>
-                            <option value="">None</option>
+                            <option value="">{!pageLanguage ? "" : pageLanguage["None"]}</option>
                             {managers.map((manager) => (
-                                <option key={manager.id} value={manager.id}>ID:{manager.id} - {manager.firstName} {manager.lastName}</option>
+                                <option key={manager.id}
+                                        value={manager.id}>ID:{manager.id} - {manager.firstName} {manager.lastName}</option>
                             ))}
                         </select>
 
-                        <label>Username</label>
-                        <input type="text" name="username" placeholder="Username" value={addFormData.username} onChange={handleAddChange} required={true}/>
+                        <label>{!pageLanguage ? "" : pageLanguage["Username"]}</label>
+                        <input type="text" name="username" placeholder={!pageLanguage ? "" : pageLanguage["Username"]}
+                               value={addFormData.username} onChange={handleAddChange} required={true}/>
 
-                        <label>Password</label>
-                        <input type="password" name="password" placeholder="Password" value={addFormData.password} onChange={handleAddChange} required={true}/>
+                        <label>{!pageLanguage ? "" : pageLanguage["Password"]}</label>
+                        <input type="password" name="password"
+                               placeholder={!pageLanguage ? "" : pageLanguage["Password"]} value={addFormData.password}
+                               onChange={handleAddChange} required={true}/>
 
-                        <button className="bigGreen" type="submit">Submit</button>
+                        <button className="bigGreen"
+                                type="submit">{!pageLanguage ? "" : pageLanguage["Submit"]}</button>
 
                         {console.log("success: " + success)}
                         {error && <p className="error">{error}</p>}
@@ -254,56 +262,69 @@ function Admin({userData,colourMode,navPage,setNavPage,page,pageLanguage}) {
                     </form>
                 ) : navPage === 1 ? (
                     <form onSubmit={editRole}>
-                        <label>Choose User:</label>
+                        <label>{!pageLanguage ? "" : pageLanguage["Choose User"]}:</label>
                         <select name="id" value={editFormData.id} onChange={handleEditChange} required={true}>
-                            <option value="">Select a user</option>
+                            <option value="">{!pageLanguage ? "" : pageLanguage["Select a user"]}</option>
                             {users.map((user) => (
-                                <option key={user.id} value={user.id}>ID:{user.id} - {user.firstName} {user.lastName}</option>
+                                <option key={user.id}
+                                        value={user.id}>ID:{user.id} - {user.firstName} {user.lastName}</option>
                             ))}
                         </select>
 
-                        <label>Change Role to:</label>
+                        <label>{!pageLanguage ? "" : pageLanguage["Change Role to"]}:</label>
                         <select name="role" value={editFormData.role} onChange={handleEditChange} required={true}>
-                            <option value="employee">Employee</option>
-                            <option value="manager">Manager</option>
-                            <option value="finance">Finance Team</option>
+                            <option value="employee">{!pageLanguage ? "" : pageLanguage["Employee"]}</option>
+                            <option value="manager">{!pageLanguage ? "" : pageLanguage["Manager"]}</option>
+                            <option value="finance">{!pageLanguage ? "" : pageLanguage["Finance Team"]}</option>
                         </select>
 
-                        <label>Manager</label>
+                        <label>{!pageLanguage ? "" : pageLanguage["Manager"]}</label>
                         <select name="manager" value={editFormData.manager} onChange={handleEditChange}>
-                            <option value="">Select a Manager</option>
+                            <option value="">{!pageLanguage ? "" : pageLanguage["Select a Manager"]}</option>
                             {managers.map((manager) => (
-                                <option key={manager.id} value={manager.id}>ID:{manager.id} - {manager.firstName} {manager.lastName}</option>
+                                <option key={manager.id}
+                                        value={manager.id}>ID:{manager.id} - {manager.firstName} {manager.lastName}</option>
                             ))}
                         </select>
 
-                        <label>Username</label>
-                        <input type="text" name="username" placeholder="Username" value={editFormData.username} onChange={handleEditChange}/>
+                        <label>{!pageLanguage ? "" : pageLanguage["Username"]}</label>
+                        <input type="text" name="username" placeholder={!pageLanguage ? "" : pageLanguage["Username"]}
+                               value={editFormData.username} onChange={handleEditChange}/>
 
-                        <label>Password</label>
-                        <input type="password" name="password" placeholder="Password" value={editFormData.password} onChange={handleEditChange}/>
-                        <Modal isOpen={editPopupOpen} onRequestClose={() => setEditPopupOpen(false)} contentLabel="Edit error pop up" style={errorWithEdit}>
+                        <label>{!pageLanguage ? "" : pageLanguage["Password"]}</label>
+                        <input type="password" name="password"
+                               placeholder={!pageLanguage ? "" : pageLanguage["Password"]} value={editFormData.password}
+                               onChange={handleEditChange}/>
+                        <Modal isOpen={editPopupOpen} onRequestClose={() => setEditPopupOpen(false)}
+                               contentLabel="Edit error pop up" style={errorWithEdit}>
                             <button className={'x'} onClick={() => setEditPopupOpen(false)}>x</button>
-                            <p className={'error-text'}>The user and the manager can not be the same!</p>
+                            <p className={'error-text'}>{!pageLanguage ? "" : pageLanguage["The user and the manager can not be the same!"]}</p>
                         </Modal>
-                        <button className="bigGreen" type="submit">Submit</button>
-                        {editResult.status === "failure" && <p className="error">Error editing User!</p>}
-                        {editResult.status === "success" && <p className="success">User has been edited successfully!</p>}
+                        <button className="bigGreen"
+                                type="submit">{!pageLanguage ? "" : pageLanguage["Submit"]}</button>
+                        {editResult.status === "failure" &&
+                            <p className="error">{!pageLanguage ? "" : pageLanguage["Error editing User!"]}</p>}
+                        {editResult.status === "success" &&
+                            <p className="success">{!pageLanguage ? "" : pageLanguage["User has been edited successfully!"]}</p>}
                     </form>
                 ) : navPage === 2 ? (
                     <form id="userSelect" onSubmit={deleteUser}>
-                        <label>Select user to delete:</label>
+                        <label>{!pageLanguage ? "" : pageLanguage["Select user to delete"]}:</label>
                         <select name="id" value={deleteFormData.id} onChange={handleDeleteChange} required={true}>
-                            <option value="">Select a user</option>
+                            <option value="">{!pageLanguage ? "" : pageLanguage["Select a user"]}</option>
                             {users.map((user) => (
-                                <option key={user.id} value={user.id}>{user.id}: {user.firstName} {user.lastName}</option>
+                                <option key={user.id}
+                                        value={user.id}>{user.id}: {user.firstName} {user.lastName}</option>
                             ))}
                         </select>
-                        <button className="bigGreen" type="submit">Delete</button>
-                        {editResult.status === "failure" && <p className="error">Error Deleting User!</p>}
-                        {editResult.status === "success" && <p className="success">User has been deleted successfully!</p>}
+                        <button className="bigGreen"
+                                type="submit">{!pageLanguage ? "" : pageLanguage["Delete"]}</button>
+                        {editResult.status === "failure" &&
+                            <p className="error">{!pageLanguage ? "" : pageLanguage["Error Deleting User!"]}</p>}
+                        {editResult.status === "success" &&
+                            <p className="success">{!pageLanguage ? "" : pageLanguage["User has been deleted successfully!"]}</p>}
                     </form>
-                ) : (<p>Error</p>)
+                ) : (<p>{!pageLanguage ? "" : pageLanguage["Error"]}</p>)
             }
         </div>
     );
