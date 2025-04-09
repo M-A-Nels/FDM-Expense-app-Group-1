@@ -2,7 +2,7 @@ from django.urls import path
 from django.conf import settings
 from django.conf.urls.static import static
 from .views import (
-    get_template, addclaimData, addFormData, getUsers, deleteUser, login,
+    addclaimData, addFormData, getUsers, deleteUser, login,
     getManagers, submitClaim, deleteClaim, editFormData,
     addClaimImages, financeClaims, sortClaimsFinance, managerApproved,
     financeApproved, getImage, getUnsubmittedClaims, getSingularUnsubmittedClaim,
@@ -11,7 +11,6 @@ from .views import (
 )
 
 urlpatterns = [
-    path('temp/', get_template), # now frontend can use Http://LocalHost/8000/temp to use the method
 
     # admin
     path('addUser/', addFormData),

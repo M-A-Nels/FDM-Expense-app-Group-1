@@ -15,35 +15,6 @@ from django.views.decorators.csrf import csrf_exempt
 from backend import settings
 
 
-# Create your views here.
-
-#  everytime you make a new method please add the path to api/urls.py (this gives the frontend a path to use the method)
-@csrf_exempt
-def get_template(request):
-    # Connecting to MySQL
-    db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="fdmdb")
-
-    # the middle man that runs mysql commands
-    cursor = db.cursor()
-
-    # command that we want to execute
-    cursor.execute("SELECT * FROM items")
-
-    # data from the table. it should be like a 2D array: data[rows][cols]
-    data = cursor.fetchall()
-
-    # here you would manipulate the data essentially just like ADS. Please ensure the data is in JSON format (like below)
-    modified_data = []
-
-    data_to_be_added = {
-        'key1' : data[0][0],
-        'key2' : data[0][1],
-    }
-    modified_data.append(data_to_be_added)
-
-    db.close() # DO NOT FORGET THIS
-    return JsonResponse(modified_data,safe=False)   # Safe = false is a must otherwise you cant send arrays (by default it accepts dictonary only)
-
 
 @csrf_exempt
 def addclaimData(request):
@@ -535,7 +506,10 @@ def addFormData(request):
 
             # inserts into table user
             # #country should be separate table like role to match design
-            cursor.execute("INSERT INTO user (f_name, l_name, country, dob, job_role, key) VALUES (%s, %s, %s, %s, %s)", (user['firstName'], user['lastName'], user['country'], user['dob'], user['role']), key)
+            cursor.execute("""
+                INSERT INTO user (f_name, l_name, country, dob, job_role, qr_key) 
+                VALUES (%s, %s, %s, %s, %s, %s)
+            """, (user['firstName'], user['lastName'], user['country'], user['dob'], user['role'], key))
 
             # get the last row id from the user table to preserve created user_id
             user_id = cursor.lastrowid
@@ -784,7 +758,7 @@ def login(request):
             
 
             #get role of user #first check if finance
-            cursor.execute("SELECT id, f_name, l_name, country, job_role, `key` FROM user WHERE id = %s", (user_id,))
+            cursor.execute("SELECT id, f_name, l_name, country, job_role, qr_key FROM user WHERE id = %s", (user_id,))
             user_data = cursor.fetchone()
             print(user_data)
             
@@ -852,7 +826,7 @@ def generate_qrcode(request):
             # Connecting to MySQL
             db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
             cursor = db.cursor()
-            cursor.execute("UPDATE user SET `key` = %s WHERE id = %s", (data['key'], data['id']))   
+            cursor.execute("UPDATE user SET qr_key = %s WHERE id = %s", (data['key'], data['id']))
             db.commit()
             db.close() # DO NOT FORGET THIS
             
