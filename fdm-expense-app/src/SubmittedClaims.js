@@ -130,13 +130,15 @@ function SubmittedClaims({ids,colourMode, navPage, pageLanguage}) {
                     {claims.map((claim,index) => {
                         const approved = claim.claim_status === "finance_approved";
                         const rejected = claim.claim_status === "rejected";
+                        // remove _ from claim_type
+                        const claim_status = claim.claim_type.replace(/_/g, " ");
                         return (
                         <div
                             className={`claim-box ${approved ? "approved-box" : rejected ? "rejected-box" : ""}`}
                             onClick={() => displayEvidence(index, claim.id)} key={index}>
                             <div className="col-one">
                                 <h3 className={approved ? "approved" : rejected ? "rejected" : ""}>
-                                    {`${claim.title} [${claim.claim_status}]`}
+                                    {`${claim.title} [${claim_status}]`}
                                 </h3>
                                 <p>{`${claim.vendor} (${claim.claim_type})`}</p>
                                 <p>{!pageLanguage ? "" : pageLanguage["employee"]}: {claim.employee_name}</p>
