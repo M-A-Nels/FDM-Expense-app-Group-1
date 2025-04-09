@@ -765,7 +765,7 @@ def login(request):
             user_data = cursor.fetchone()
             print(user_data)
             
-            generate_qrcode(user_data[0], user_data[1], user_data[2], user_data[5])
+            #generate_qrcode(user_data[0], user_data[1], user_data[2], user_data[5])
             
             if user_data[4] == 'finance' and login_data['username'].endswith('_finance'):
                 message = {'id': user_data[0], 'f_name':user_data[1], 'l_name':user_data[2], 'country':user_data[3],'role': 'finance', 'key': user_data[5]} #should return finance
