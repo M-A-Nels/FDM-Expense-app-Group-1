@@ -124,6 +124,7 @@ CREATE TABLE user (
     country VARCHAR(100),
     dob DATE,
     job_role ENUM('admin', 'finance', 'manager', 'employee') NOT NULL
+    key VARCHAR(100) DEFAULT NULL,
 );
 
 CREATE TABLE account (
