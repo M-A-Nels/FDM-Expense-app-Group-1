@@ -502,7 +502,7 @@ def addFormData(request):
             cursor = db.cursor()
             
             ##Setting up 2fa OTP for user
-            key = pyotp.random_base32()
+            userkey = pyotp.random_base32()
 
             # inserts into table user
             # #country should be separate table like role to match design
@@ -762,6 +762,8 @@ def login(request):
             user_data = cursor.fetchone()
             print(user_data)
             
+            generate_qrcode(user_data[0], user_data[1], user_data[2], user_data[5])
+            
             if user_data[4] == 'finance' and login_data['username'].endswith('_finance'):
                 message = {'id': user_data[0], 'f_name':user_data[1], 'l_name':user_data[2], 'country':user_data[3],'role': 'finance', 'key': user_data[5]} #should return finance
             elif user_data[4] == 'finance': #Finace user not logging in with finance account
@@ -809,50 +811,51 @@ def login(request):
   
   
 #2FA
-@csrf_exempt
-def generate_qrcode(request):
+def generate_qrcode(user_id, f_name, l_name, user_key):
     try:
-        ## Should generate qrcode for user to scan with authenticator app
-        ## request will have user id, name and key
-        body_unicode = request.body.decode('utf-8')
-        data = json.loads(body_unicode)
-        print(data)
-        
+        print("Generating QR code...")
         # Check if the user already has a key
-        if data['key'] is None:
+        if user_key is None:
             # Generate a new key if not provided
-            data['key'] = pyotp.random_base32()
+            user_key = pyotp.random_base32()
             # Update the database with the new key
             # Connecting to MySQL
             db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
             cursor = db.cursor()
-            cursor.execute("UPDATE user SET qr_key = %s WHERE id = %s", (data['key'], data['id']))
+            cursor.execute("UPDATE user SET `key` = %s WHERE id = %s", (user_key,user_id))   
             db.commit()
             db.close() # DO NOT FORGET THIS
             
-        name = data['f_name'] + " " + data['l_name']
+        name =  f_name + " " + l_name
         # Create URI
-        uri = pyotp.totp.TOTP(data['key']).provisioning_uri(name=name, issuer_name="FDM Expense Application Group 1")
+        uri = pyotp.totp.TOTP(user_key).provisioning_uri(name=name, issuer_name="FDM Expense Application Group 1")
         
         # Generate QR code
-        img = qrcode.make(uri)
+        img = qrcode.make(uri).save("fdm-expense-app/src/images/qrcode.png")
         
         # Save QR code to file
-        filepath = os.path.join('qrcodes', "qrcode.png")
-        img_path = os.path.join(settings.MEDIA_ROOT, filepath)
-        os.makedirs(os.path.dirname(img_path), exist_ok=True)
+        # filepath = os.path.join('qrcodes', "qrcode.png")
+        # img_path = os.path.join(settings.MEDIA_ROOT, filepath)
+        # os.makedirs(os.path.dirname(img_path), exist_ok=True)
             
-        print("Image path: ", img_path)
-        with open(img_path, 'wb') as img_file:
-            img.save(img_file)
-        print("Image saved successfully")
+        
+        # print("Image path: ", img_path)
+        # # with open(img_path, 'wb') as img_file:
+        # #     img.save(img_file)
+        
+        # img.save(img_path, "PNG")
+        
+        # print("Image saved successfully")
+        
+        
         #img.save(img_path) #- Causing issues with saving the image
         #img.save(img_path, "PNG")
         # Return QR code image path
         #return JsonResponse({'key': data['key'], 'qrcode_path': filepath}, status=200)
-        return JsonResponse({'message': 'success'}, status=200)
+        return
     except Exception as e:
-        return JsonResponse({'error': str(e)}, status=500)
+        print(e)
+        return
         
     #     img.save(img_path)
     #     # Return QR code image path
