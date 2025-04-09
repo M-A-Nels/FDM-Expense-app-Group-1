@@ -6,7 +6,7 @@ import {useEffect, useState} from "react";
 import Modal from "react-modal";
 
 
-function Admin({userData,colourMode,navPage,setNavPage,page}) {
+function Admin({userData,colourMode,navPage,setNavPage,page,pageLanguage}) {
 
     const [addFormData, setAddFormData] = useState({
         firstName: "",
@@ -30,6 +30,14 @@ function Admin({userData,colourMode,navPage,setNavPage,page}) {
         id: "",
     })
     const [editPopupOpen, setEditPopupOpen] = useState(false);
+    const [editResult, setEditResult] = useState({status: ""})
+    const [deleteResult, setDeleteResult] = useState({status: ""})
+
+    useEffect(() => {
+        setTimeout(() => {
+            setEditResult({status: ""});
+        },5000)
+    }, [editResult]);
 
     useEffect(() => {
         if (page === 1) {
@@ -48,16 +56,16 @@ function Admin({userData,colourMode,navPage,setNavPage,page}) {
         console.log('Name:', e.target.name, 'Value:', e.target.value);
         // Validate date of birth when changes - must be in the past at least 18 years
         if (e.target.name === "dob") {
-            var dob = new Date(e.target.value);
-            var today = new Date();
+            let dob = new Date(e.target.value);
+            let today = new Date();
 
             if (dob > today) {
                 setError("Date of birth cannot be in the future.");
                 return;
             }
             //  Calculate age
-            var age = today.getFullYear() - dob.getFullYear();
-            var monthDiff = today.getMonth() - dob.getMonth();
+            let age = today.getFullYear() - dob.getFullYear();
+            let monthDiff = today.getMonth() - dob.getMonth();
             if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < dob.getDate())) {
                 age--;
             }
@@ -119,9 +127,16 @@ function Admin({userData,colourMode,navPage,setNavPage,page}) {
             setEditPopupOpen(true);
         } else {
             axios.post("http://127.0.0.1:8000/api/editUser/", editFormData)
-                .then(response => console.log(response.data))
+                .then(response => setEditResult(response.data))
                 .catch(error => console.error(error));
         }
+        setEditFormData({
+            id: "",
+            role: "",
+            manager: "",
+            username: "",
+            password: "",
+        })
     }
 
     const deleteUser = (e) => {
@@ -130,9 +145,12 @@ function Admin({userData,colourMode,navPage,setNavPage,page}) {
             axios.post("http://127.0.0.1:8000/api/deleteUser/", {
                 id: deleteFormData.id,
             })
-                .then(response => console.log(response.data))
+                .then(response => setDeleteResult(response.data))
                 .catch(error => console.error(error));
         }
+        setDeleteFormData({
+            id: "",
+        })
     }
 
     const errorWithEdit = {
@@ -163,29 +181,29 @@ function Admin({userData,colourMode,navPage,setNavPage,page}) {
             {
                 navPage === 0 ? (
                     <form onSubmit={addUser}>
-                        <label>First Name</label>
+                        <label>{!pageLanguage? "" : pageLanguage["First Name"]}</label>
                         <input type="text" name="firstName" placeholder="First Name" value={addFormData.firstName} onChange={handleAddChange} required={true}/>
 
-                        <label>Last Name</label>
+                        <label>{!pageLanguage? "" : pageLanguage["Last Name"]}</label>
                         <input type="text" name="lastName" placeholder="Last Name" value={addFormData.lastName} onChange={handleAddChange} required={true}/>
 
-                        <label>Date of Birth</label>
+                        <label>{!pageLanguage? "" : pageLanguage["Date of Birth"]}</label>
                         <input type="date" name="dob" value={addFormData.dob} onChange={handleAddChange} required={true}/>
 
-                        <label>Country</label>
+                        <label>{!pageLanguage? "" : pageLanguage["Country"]}</label>
                         <select name="country" value={addFormData.country} onChange={handleAddChange} required={true}>
-                            <option value="United-Kingdom">United Kingdom</option>
+                            <option value="UnitedKingdom">United Kingdom</option>
                             <option value="Germany">Germany</option>
-                            <option value="United-States">United States</option>
+                            <option value="UnitedStates">United States</option>
                             <option value="Canada">Canada</option>
                             <option value="Switzerland">Switzerland</option>
                             <option value="Poland">Poland</option>
-                            <option value="South-Africa">South Africa</option>
-                            <option value="Hong-Kong">Hong Kong</option>
+                            <option value="SouthAfrica">South Africa</option>
+                            <option value="HongKong">Hong Kong</option>
                             <option value="Singapore">Singapore</option>
                             <option value="China">China</option>
                             <option value="Australia">Australia</option>
-                            <option value="New-Zealand">New Zealand</option>
+                            <option value="NewZealand">New Zealand</option>
                         </select>
 
 
@@ -262,6 +280,8 @@ function Admin({userData,colourMode,navPage,setNavPage,page}) {
                             <p className={'error-text'}>The user and the manager can not be the same!</p>
                         </Modal>
                         <button className="bigGreen" type="submit">Submit</button>
+                        {editResult.status === "failure" && <p className="error">Error editing User!</p>}
+                        {editResult.status === "success" && <p className="success">User has been edited successfully!</p>}
                     </form>
                 ) : navPage === 2 ? (
                     <form id="userSelect" onSubmit={deleteUser}>
@@ -273,6 +293,8 @@ function Admin({userData,colourMode,navPage,setNavPage,page}) {
                             ))}
                         </select>
                         <button className="bigGreen" type="submit">Delete</button>
+                        {editResult.status === "failure" && <p className="error">Error Deleting User!</p>}
+                        {editResult.status === "success" && <p className="success">User has been deleted successfully!</p>}
                     </form>
                 ) : (<p>Error</p>)
             }

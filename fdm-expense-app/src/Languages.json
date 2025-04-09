@@ -1,0 +1,33 @@
+{
+  "EN-UK": {
+    "Add Claim": "Add Claim",
+    "Unsubmitted Claims": "Unsubmitted Claims",
+    "Submitted Claims": "Submitted Claims",
+    "Manager": "Manager",
+    "Add New User": "Add New User",
+    "Edit User Account": "Edit User Account",
+    "Delete User": "Delete User",
+    "Download Claims": "Download Claims",
+    "Are you sure you want to log out?": "Are you sure you want to log out?",
+    "Yes": "Yes",
+    "No": "No",
+    "Username": "Username",
+    "Password": "Password",
+    "Log In": "Log In",
+    "First Name": "First Name",
+    "Last Name": "Last Name",
+    "Date of Birth": "Date of Birth",
+    "Country": "Country"
+  },
+  "EN-US": {},
+  "EN-CA": {},
+  "FR-CA": {},
+  "EN-AU": {},
+  "EN-NZ": {},
+  "EN-SG": {},
+  "EN-MY": {},
+  "EN-HK": {},
+  "DE": {},
+  "POL": {},
+  "中文": {}
+}

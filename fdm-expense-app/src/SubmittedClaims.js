@@ -35,7 +35,13 @@ function SubmittedClaims({ids,colourMode, navPage}) {
             sort: sort,
         }).then((response) => {
             setClaims(response.data);
-            setSortOption('Recent');
+            if (sort === "recent") {
+                setSortOption("Recent");
+            } else if (sort === "name") {
+                setSortOption("Name");
+            } else if (sort === "type") {
+                setSortOption("Type");
+            }
             setDropdownOpen(false);
         }).catch((error) => {console.log(error)});
         setShowDetails(null);

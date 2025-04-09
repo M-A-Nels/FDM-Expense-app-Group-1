@@ -64,6 +64,13 @@ function UnsubmittedClaims({userData,navPage,colourMode,setNavPage,setClaimIdFor
             setUnsubmittedClaims(response.data);
             setExpand(new Array(unsubmittedClaims.length).fill(false));
             setShowDetails(null);
+            if (sort === "recent") {
+                setSortOption("Recent");
+            } else if (sort === "name") {
+                setSortOption("Name");
+            } else if (sort === "type") {
+                setSortOption("Type");
+            }
         }).catch((error) => {console.log(error)});
     }
 
@@ -132,7 +139,7 @@ function UnsubmittedClaims({userData,navPage,colourMode,setNavPage,setClaimIdFor
         }).catch(error => {
             console.error("Error submitting claims:", error);
         });
-        switchPages(1); // Assuming this switches to another page after submission
+        switchPages(2); // Assuming this switches to another page after submission
     };
     
 

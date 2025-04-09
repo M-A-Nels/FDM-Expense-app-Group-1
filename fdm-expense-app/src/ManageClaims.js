@@ -38,6 +38,13 @@ function ManageClaims({ids,colourMode, navPage}) {
         }).then((response) => {
             setClaims(response.data);
             setDropdownOpen(false);
+            if (sort === "recent") {
+                setSortOption("Recent");
+            } else if (sort === "name") {
+                setSortOption("Name");
+            } else if (sort === "type") {
+                setSortOption("Type");
+            }
         }).catch((error) => {console.log(error)});
         setShowEvidence(null);
         setSelectedAction({index:null, action: null});
