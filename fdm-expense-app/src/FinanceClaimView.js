@@ -6,7 +6,7 @@ import menuIcon from "./images/menu.png";
 import Modal from "react-modal";
 
 
-function FinanceClaimView({ids,colourMode, approvable, navPage}) {
+function FinanceClaimView({ids,colourMode, approvable, navPage, pageLanguage}) {
 
     const [claims, setClaims] = useState([]);
     const [sortOption, setSortOption] = useState("Recent");
@@ -44,11 +44,11 @@ function FinanceClaimView({ids,colourMode, approvable, navPage}) {
             setClaims(response.data);
             setDropdownOpen(false);
             if (sort === "recent") {
-                setSortOption("Recent");
+                setSortOption(pageLanguage["Recent"]);
             } else if (sort === "name") {
-                setSortOption("Name");
+                setSortOption(pageLanguage["Name"]);
             } else if (sort === "type") {
-                setSortOption("Type");
+                setSortOption(pageLanguage["Type"]);
             }
         }).catch((error) => {console.log(error)});
         setShowEvidence(null);
@@ -174,8 +174,8 @@ function FinanceClaimView({ids,colourMode, approvable, navPage}) {
 
     return (
         <>
-            <h2>Manager Approved Claims</h2>
-            <div className={`sort-dropdown ${dropdownOpen ? "open" : ""}` } ref={dropdownRef}>
+            <h2>{!pageLanguage ? "" : pageLanguage["Manager Approved Claims"]}</h2>
+            <div className={`sort-dropdown ${dropdownOpen ? "open" : ""}`} ref={dropdownRef}>
                 <button onClick={() => setDropdownOpen(!dropdownOpen)}>
                     {sortOption}
                     <svg className={`arrow ${dropdownOpen ? "rotated" : ""}`} width="14" height="14" viewBox="0 0 24 24">
@@ -184,19 +184,19 @@ function FinanceClaimView({ids,colourMode, approvable, navPage}) {
                 </button>
                 {dropdownOpen && (
                     <ul className="sort-dropdown-menu">
-                        <li onClick={(e) => getSortedFinanceClaims(e, "recent")}>Recent</li>
-                        <li onClick={(e) => getSortedFinanceClaims(e, "name")}>Name</li>
-                        <li onClick={(e) => getSortedFinanceClaims(e, "type")}>Type</li>
+                        <li onClick={(e) => getSortedFinanceClaims(e, "recent")}>{!pageLanguage ? "" : pageLanguage["Recent"]}</li>
+                        <li onClick={(e) => getSortedFinanceClaims(e, "name")}>{!pageLanguage ? "" : pageLanguage["Name"]}</li>
+                        <li onClick={(e) => getSortedFinanceClaims(e, "type")}>{!pageLanguage ? "" : pageLanguage["Type"]}</li>
                     </ul>
                 )}
             </div>
             {claims.length === 0 ? (
                 <div className="no-claims">
-                    <h3>No claims</h3>
+                    <h3>{!pageLanguage ? "" : pageLanguage["No claims"]}</h3>
                 </div>
             ) : (
                 <div className="claim-list">
-                    {claims.map((claim,index) => (
+                    {claims.map((claim, index) => (
                         <>
                             <div className="claim-box" onClick={() => displayEvidence(index, claim.id)} key={index}>
                                 <div className="col-one">
@@ -204,26 +204,26 @@ function FinanceClaimView({ids,colourMode, approvable, navPage}) {
                                         {`${claim.title} [${claim.claim_status}]`}
                                     </h3>
                                     <p>{`${claim.vendor} (${claim.claim_type})`}</p>
-                                    <p>employee: {claim.employee_name}</p>
+                                    <p>{!pageLanguage ? "" : pageLanguage["employee"]}: {claim.employee_name}</p>
                                 </div>
                                 <div className="col-two">
                                     <div>
-                                        <h3>Total</h3>
+                                        <h3>{!pageLanguage ? "" : pageLanguage["Total"]}</h3>
                                         <p>{claim.currency} {claim.amount}</p>
                                     </div>
                                     <div>
-                                        <h3>Reimbursed</h3>
+                                        <h3>{!pageLanguage ? "" : pageLanguage["Reimbursed"]}</h3>
                                         <p>{claim.currency} {claim.claim_status === "finance_approved" ? claim.reimbursement_amount : '0.00'}</p>
                                     </div>
                                     <div>
-                                        <h3>Date</h3>
+                                        <h3>{!pageLanguage ? "" : pageLanguage["Date"]}</h3>
                                         <p>{new Date(claim.date).toLocaleDateString("en-GB")}</p>
                                     </div>
                                 </div>
                                 {showEvidence === index && (
                                     <div className="details">
                                         <div className="description">
-                                            <h3>Description</h3>
+                                            <h3>{!pageLanguage ? "" : pageLanguage["Description"]}</h3>
                                             <p>{claim.claim_desc}</p>
                                         </div>
                                         {img.current ?
@@ -233,18 +233,17 @@ function FinanceClaimView({ids,colourMode, approvable, navPage}) {
                                         }
                                     </div>
                                 )}
-
                             </div>
                             <div className="actionButtons">
-                                <button className="approve button-temp" onClick={() => approveButtonHandler(index)}>Approve</button>
-                                <button className={"button-temp"} onClick={() => rejectButtonHandler(index)}>Reject</button>
+                                <button className="approve button-temp" onClick={() => approveButtonHandler(index)}>{!pageLanguage ? "" : pageLanguage["Approve"]}</button>
+                                <button className={"button-temp"} onClick={() => rejectButtonHandler(index)}>{!pageLanguage ? "" : pageLanguage["Reject"]}</button>
                             </div>
-                            <Modal isOpen={(selectedAction.index === index && selectedAction.action === "approve")} onRequestClose={() => setSelectedAction({index:null, action: null})} contentLabel="Log out pop up" style={rejectPopupStyle}>
+                            <Modal isOpen={(selectedAction.index === index && selectedAction.action === "approve")} onRequestClose={() => setSelectedAction({ index: null, action: null })} contentLabel="Log out pop up" style={rejectPopupStyle}>
                                 <div className="form-box">
-                                    <label>Amount to be reimbursed:</label>
+                                    <label>{!pageLanguage ? "" : pageLanguage["Amount to be reimbursed"]}:</label>
                                     <select onChange={(e) => setAmountType(e.target.value)} value={amountType}>
-                                        <option value="full">Full</option>
-                                        <option value="custom">Custom:</option>
+                                        <option value="full">{!pageLanguage ? "" : pageLanguage["Full"]}</option>
+                                        <option value="custom">{!pageLanguage ? "" : pageLanguage["Custom"]}:</option>
                                     </select>
                                     {amountType === "custom" && (
                                         <input
@@ -252,27 +251,27 @@ function FinanceClaimView({ids,colourMode, approvable, navPage}) {
                                             type="number"
                                             value={customAmount}
                                             onChange={(e) => changeReimbursmentAmount(e.target.value)}
-                                            placeholder="Enter amount"
+                                            placeholder={!pageLanguage ? "" : pageLanguage["Enter amount"]}
                                         />
                                     )}
-                                    <button onClick={() => financeApproved(claims[index].id, index)}>Send</button>
+                                    <button onClick={() => financeApproved(claims[index].id, index)}>{!pageLanguage ? "" : pageLanguage["Send"]}</button>
                                 </div>
                             </Modal>
-                            <Modal isOpen={(selectedAction.index === index && selectedAction.action === "reject")} onRequestClose={() => setSelectedAction({index:null, action: null})} contentLabel="Log out pop up" style={rejectPopupStyle}>
+                            <Modal isOpen={(selectedAction.index === index && selectedAction.action === "reject")} onRequestClose={() => setSelectedAction({ index: null, action: null })} contentLabel="Log out pop up" style={rejectPopupStyle}>
                                 <div className="form-box">
-                                    <label>Reason for Rejection:</label>
+                                    <label>{!pageLanguage ? "" : pageLanguage["Reason for Rejection"]}:</label>
                                     <textarea
                                         value={rejectionReason}
                                         onChange={(e) => setRejectionReason(e.target.value)}
-                                        placeholder="Enter reason..."
+                                        placeholder={!pageLanguage ? "" : pageLanguage["Enter reason..."]}
                                     />
-                                    <button onClick={() => rejectClaim(claim.id, index)}>Send</button>
+                                    <button onClick={() => rejectClaim(claim.id, index)}>{!pageLanguage ? "" : pageLanguage["Send"]}</button>
                                 </div>
                             </Modal>
                         </>
                     ))}
                 </div>
-                )}
+            )}
         </>
     );
 }

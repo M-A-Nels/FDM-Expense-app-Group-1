@@ -6,7 +6,7 @@ import menuIcon from "./images/menu.png";
 import Modal from 'react-modal';
 
 
-function ManageClaims({ids,colourMode, navPage}) {
+function ManageClaims({ids,colourMode, navPage, pageLanguage}) {
 
     const [claims, setClaims] = useState([]);
     const [sortOption, setSortOption] = useState("Recent");
@@ -39,11 +39,11 @@ function ManageClaims({ids,colourMode, navPage}) {
             setClaims(response.data);
             setDropdownOpen(false);
             if (sort === "recent") {
-                setSortOption("Recent");
+                setSortOption(pageLanguage["Recent"]);
             } else if (sort === "name") {
-                setSortOption("Name");
+                setSortOption(pageLanguage["Name"]);
             } else if (sort === "type") {
-                setSortOption("Type");
+                setSortOption(pageLanguage["Type"]);
             }
         }).catch((error) => {console.log(error)});
         setShowEvidence(null);
@@ -156,8 +156,8 @@ function ManageClaims({ids,colourMode, navPage}) {
 
     return (
         <>
-            <h2>Manage Employee claims</h2>
-            <div className={`sort-dropdown ${dropdownOpen ? "open" : ""}` } ref={dropdownRef}>
+            <h2>{!pageLanguage ? "" : pageLanguage["Manage Employee claims"]}</h2>
+            <div className={`sort-dropdown ${dropdownOpen ? "open" : ""}`} ref={dropdownRef}>
                 <button onClick={() => setDropdownOpen(!dropdownOpen)}>
                     {sortOption}
                     <svg className={`arrow ${dropdownOpen ? "rotated" : ""}`} width="14" height="14" viewBox="0 0 24 24">
@@ -166,72 +166,71 @@ function ManageClaims({ids,colourMode, navPage}) {
                 </button>
                 {dropdownOpen && (
                     <ul className="sort-dropdown-menu">
-                        <li onClick={(e) => getSortedManagerClaims(e, "recent")}>Recent</li>
-                        <li onClick={(e) => getSortedManagerClaims(e, "name")}>Name</li>
-                        <li onClick={(e) => getSortedManagerClaims(e, "type")}>Type</li>
+                        <li onClick={(e) => getSortedManagerClaims(e, "recent")}>{!pageLanguage ? "" : pageLanguage["Recent"]}</li>
+                        <li onClick={(e) => getSortedManagerClaims(e, "name")}>{!pageLanguage ? "" : pageLanguage["Name"]}</li>
+                        <li onClick={(e) => getSortedManagerClaims(e, "type")}>{!pageLanguage ? "" : pageLanguage["Type"]}</li>
                     </ul>
                 )}
             </div>
             {claims.length === 0 ? (
                 <div className="no-claims">
-                    <h3>No claims</h3>
+                    <h3>{!pageLanguage ? "" : pageLanguage["No claims"]}</h3>
                 </div>
             ) : (
                 <div className="claim-list">
-                    {claims.map((claim,index) => (
+                    {claims.map((claim, index) => (
                         <>
-                        <div className="claim-box" onClick={() => displayEvidence(index, claim.id)} key={index}>
-                            <div className="col-one">
-                                <h3>
-                                    {`${claim.title} [${claim.claim_status}]`}
-                                </h3>
-                                <p>{`${claim.vendor} (${claim.claim_type})`}</p>
-                                <p>employee: {claim.employee_name}</p>
-                            </div>
-                            <div className="col-two">
-                                <div>
-                                    <h3>Total</h3>
-                                    <p>{claim.currency} {claim.amount}</p>
+                            <div className="claim-box" onClick={() => displayEvidence(index, claim.id)} key={index}>
+                                <div className="col-one">
+                                    <h3>
+                                        {`${claim.title} [${claim.claim_status}]`}
+                                    </h3>
+                                    <p>{`${claim.vendor} (${claim.claim_type})`}</p>
+                                    <p>{!pageLanguage ? "" : pageLanguage["employee"]}: {claim.employee_name}</p>
                                 </div>
-                                <div>
-                                    <h3>Reimbursed</h3>
-                                    <p>{claim.currency} {claim.claim_status === "finance_approved" ? claim.reimbursement_amount : '0.00'}</p>
-                                </div>
-                                <div>
-                                    <h3>Date</h3>
-                                    <p>{new Date(claim.date).toLocaleDateString("en-GB")}</p>
-                                </div>
-                            </div>
-                            {showEvidence === index && (
-                                <div className="details">
-                                    <div className="description">
-                                        <h3>Description</h3>
-                                        <p>{claim.claim_desc}</p>
+                                <div className="col-two">
+                                    <div>
+                                        <h3>{!pageLanguage ? "" : pageLanguage["Total"]}</h3>
+                                        <p>{claim.currency} {claim.amount}</p>
                                     </div>
-                                    {img.current ?
-                                        <img src={img.current} alt={`Evidence ${claim.id}`} />
-                                        :
-                                        <img src={menuIcon} alt={`Evidence ${claim.id}`} />
-                                    }
+                                    <div>
+                                        <h3>{!pageLanguage ? "" : pageLanguage["Reimbursed"]}</h3>
+                                        <p>{claim.currency} {claim.claim_status === "finance_approved" ? claim.reimbursement_amount : '0.00'}</p>
+                                    </div>
+                                    <div>
+                                        <h3>{!pageLanguage ? "" : pageLanguage["Date"]}</h3>
+                                        <p>{new Date(claim.date).toLocaleDateString("en-GB")}</p>
+                                    </div>
                                 </div>
-                            )}
-
-                        </div>
-                        <div className="actionButtons">
-                            <button className="approve button-temp" onClick={() => approveButtonHandler(index)}>Approve</button>
-                            <button className={"button-temp"} onClick={() => rejectButtonHandler(index)}>Reject</button>
-                        </div>
-                        <Modal isOpen={(selectedAction.index === index && selectedAction.action === "reject")} onRequestClose={() => setSelectedAction({index:null, action: null})} contentLabel="Log out pop up" style={rejectPopupStyle}>
-                            <div className="form-box">
-                                <label>Reason for Rejection:</label>
-                                <textarea
-                                    value={rejectionReason}
-                                    onChange={(e) => setRejectionReason(e.target.value)}
-                                    placeholder="Enter reason..."
-                                />
-                                <button onClick={() => rejectClaim(claim.id, index)}>Send</button>
+                                {showEvidence === index && (
+                                    <div className="details">
+                                        <div className="description">
+                                            <h3>{!pageLanguage ? "" : pageLanguage["Description"]}</h3>
+                                            <p>{claim.claim_desc}</p>
+                                        </div>
+                                        {img.current ?
+                                            <img src={img.current} alt={`Evidence ${claim.id}`} />
+                                            :
+                                            <img src={menuIcon} alt={`Evidence ${claim.id}`} />
+                                        }
+                                    </div>
+                                )}
                             </div>
-                        </Modal>
+                            <div className="actionButtons">
+                                <button className="approve button-temp" onClick={() => approveButtonHandler(index)}>{!pageLanguage ? "" : pageLanguage["Approve"]}</button>
+                                <button className={"button-temp"} onClick={() => rejectButtonHandler(index)}>{!pageLanguage ? "" : pageLanguage["Reject"]}</button>
+                            </div>
+                            <Modal isOpen={(selectedAction.index === index && selectedAction.action === "reject")} onRequestClose={() => setSelectedAction({ index: null, action: null })} contentLabel="Log out pop up" style={rejectPopupStyle}>
+                                <div className="form-box">
+                                    <label>{!pageLanguage ? "" : pageLanguage["Reason for Rejection"]}:</label>
+                                    <textarea
+                                        value={rejectionReason}
+                                        onChange={(e) => setRejectionReason(e.target.value)}
+                                        placeholder={!pageLanguage ? "" : pageLanguage["Enter reason..."]}
+                                    />
+                                    <button onClick={() => rejectClaim(claim.id, index)}>{!pageLanguage ? "" : pageLanguage["Send"]}</button>
+                                </div>
+                            </Modal>
                         </>
                     ))}
                 </div>
