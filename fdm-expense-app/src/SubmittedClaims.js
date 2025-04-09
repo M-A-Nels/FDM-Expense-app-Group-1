@@ -14,7 +14,6 @@ function SubmittedClaims({ids,colourMode, navPage}) {
     const dropdownRef = useRef(null);
     const [showDetails, setShowDetails] = useState(null);
     const img = useRef(null);
-    const [selectedAction, setSelectedAction] = useState(null);
     const [approved, setApproved] = useState(true); /* set to approved to see what is looks like */
     const [rejected, setRejected] = useState(true); /* set to rejected to see what it looks like */
 
@@ -24,7 +23,6 @@ function SubmittedClaims({ids,colourMode, navPage}) {
         setDropdownOpen(false);
         setShowDetails(null);
         img.current = null;
-        setSelectedAction(null);
     }, [navPage]);
 
     useEffect(() => {
@@ -61,9 +59,6 @@ function SubmittedClaims({ids,colourMode, navPage}) {
 
 
     const displayEvidence = async (index, claimId) => {
-        if (selectedAction && selectedAction.index !== index){
-            setSelectedAction(null);
-        }
         if (showDetails !== index) {
             let imageUrl = `images/temp/evidence${index}.jpg`;
             try {
@@ -130,13 +125,13 @@ function SubmittedClaims({ids,colourMode, navPage}) {
                                     {`${claim.title} [${claim.claim_status}]`}
                                 </h3>
                                 <p>{`${claim.vendor} (${claim.claim_type})`}</p>
-                                <p>employee: {claim.employee_name}name</p>
+                                <p>employee: {claim.employee_name}</p>
                             </div>
                             <div className="col-two">
                                 {approved && (
                                     <div className="approved">
                                         <h3>Reimbursed</h3>
-                                        <p>£{claim.reimbursement_amount}</p>
+                                        <p>{claim.currency} {claim.claim_status === "finance_approved" ? claim.reimbursement_amount : '0.00'}</p>
                                     </div>
                                 )}
                                 <div>

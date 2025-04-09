@@ -2,9 +2,11 @@ import './styles/App.css';
 import './styles/Claims.css';
 import axios from "axios";
 import {useEffect, useRef, useState} from "react";
+import menuIcon from "./images/menu.png";
+import Modal from 'react-modal';
 
 
-function ManageClaims({ids,colourMode, approvable, navPage}) {
+function ManageClaims({ids,colourMode, navPage}) {
 
     const [claims, setClaims] = useState([]);
     const [sortOption, setSortOption] = useState("Recent");
@@ -12,10 +14,8 @@ function ManageClaims({ids,colourMode, approvable, navPage}) {
     const dropdownRef = useRef(null);
     const [showEvidence, setShowEvidence] = useState(null);
     const img = useRef(null);
-    const [amountType, setAmountType] = useState("full");
-    const [customAmount, setCustomAmount] = useState("");
     const [rejectionReason, setRejectionReason] = useState("");
-    const [selectedAction, setSelectedAction] = useState(null); // index approve/reject
+    const [selectedAction, setSelectedAction] = useState({index:null, action: null}); // index approve/reject
 
     useEffect(() => {
         setClaims([]);
@@ -23,10 +23,8 @@ function ManageClaims({ids,colourMode, approvable, navPage}) {
         setDropdownOpen(false);
         setShowEvidence(null);
         img.current = null;
-        setAmountType("full");
-        setCustomAmount("");
         setRejectionReason("");
-        setSelectedAction(null);
+        setSelectedAction({index:null, action: null});
     }, [navPage]);
 
     useEffect(() => {
@@ -42,7 +40,7 @@ function ManageClaims({ids,colourMode, approvable, navPage}) {
             setDropdownOpen(false);
         }).catch((error) => {console.log(error)});
         setShowEvidence(null);
-        setSelectedAction(null);
+        setSelectedAction({index:null, action: null});
     }
 
     useEffect(() => {
@@ -72,7 +70,7 @@ function ManageClaims({ids,colourMode, approvable, navPage}) {
 
     const displayEvidence = async (index, claimId) => {
         if (selectedAction && selectedAction.index !== index){
-            setSelectedAction(null);
+            setSelectedAction({index:null, action: null});
         }
         if (showEvidence !== index) {
             let imageUrl = `images/temp/evidence${index}.jpg`;
@@ -111,11 +109,11 @@ function ManageClaims({ids,colourMode, approvable, navPage}) {
         }).catch((error) => {console.log(error)});
 
         console.log(`reject claim ${claimId} with reason: ${rejectionReason[claimId]}`);
-        setSelectedAction(null);
+        setSelectedAction({index:null, action: null});
         setRejectionReason("");
     }
 
-    const approveButtonHandler = (index, e) => {
+    const approveButtonHandler = (index) => {
         console.log(`approve claim ${claims[index].id}`);
         setSelectedAction({index, action: "approve"});
         managerApproved(claims[index].id);
@@ -124,6 +122,29 @@ function ManageClaims({ids,colourMode, approvable, navPage}) {
     const rejectButtonHandler = (index) => {
         console.log(`reject claim ${claims[index].id}`);
         setSelectedAction({index, action: "reject"});
+    };
+
+    const rejectPopupStyle = {
+        overlay: {
+            backgroundColor: 'rgba(0, 0, 0, 0.5)',
+            zIndex: 1000,
+        },
+        content: {
+            top: '30%',
+            left: '50%',
+            right: 'auto',
+            bottom: 'auto',
+            transform: 'translate(-50%, -50%)',
+            padding: '2rem',
+            border: '4px solid',
+            borderRadius: '12px',
+            borderColor: 'rgba(186, 232, 61, 1)',
+            backgroundColor: '#fff',
+            boxShadow: '0 10px 25px rgba(0, 0, 0, 0.2)',
+            maxWidth: '500px',
+            width: '100%',
+            justifyItems: 'center',
+        },
     };
 
     return (
@@ -151,68 +172,60 @@ function ManageClaims({ids,colourMode, approvable, navPage}) {
             ) : (
                 <div className="claim-list">
                     {claims.map((claim,index) => (
+                        <>
                         <div className="claim-box" onClick={() => displayEvidence(index, claim.id)} key={index}>
                             <div className="col-one">
-                                <h3>{claim.title}</h3>
-                                <p>{claim.vendor}</p>
-                                <h3>{claim.type}</h3>
+                                <h3>
+                                    {`${claim.title} [${claim.claim_status}]`}
+                                </h3>
+                                <p>{`${claim.vendor} (${claim.claim_type})`}</p>
                                 <p>employee: {claim.employee_name}</p>
                             </div>
                             <div className="col-two">
                                 <div>
                                     <h3>Total</h3>
-                                    <p>{claim.currency}{claim.amount}</p>
+                                    <p>{claim.currency} {claim.amount}</p>
                                 </div>
                                 <div>
                                     <h3>Reimbursed</h3>
-                                    <p>£{claim.reimbursed}</p>
+                                    <p>{claim.currency} {claim.claim_status === "finance_approved" ? claim.reimbursement_amount : '0.00'}</p>
                                 </div>
                                 <div>
                                     <h3>Date</h3>
-                                    <p>{claim.date}</p>
-                                </div>
-                                <div>
-                                    <h3>Status</h3>
-                                    <p>{claim.status}</p>
+                                    <p>{new Date(claim.date).toLocaleDateString("en-GB")}</p>
                                 </div>
                             </div>
-                            {(approvable) && (
-                                <div className="actionButtons">
-                                    {(!selectedAction || selectedAction.index !== index || selectedAction.action != "approve") && (
-                                        <button className="approve" onClick={(e) => approveButtonHandler(index, e)}>
-                                            Approve
-                                        </button>
-                                    )}
-
-                                    {(!selectedAction || selectedAction.index !== index || selectedAction.action != "reject") && (
-                                        <button onClick={() => rejectButtonHandler(index)}>Reject</button>
-                                    )}
-                                </div>
-                            )}
-                            {selectedAction?.index === index && (
-                                <div className="form-box">
-                                    {selectedAction.action !== "approve" && (
-                                        <>
-                                            <label>Reason for Rejection:</label>
-                                            <textarea
-                                                value={rejectionReason}
-                                                onChange={(e) => setRejectionReason(e.target.value)}
-                                                placeholder="Enter reason..."
-                                            />
-                                            <button onClick={() => rejectClaim(claim.id, index)}>Send</button>
-                                        </>
-                                    )}
-                                </div>
-                            )}
                             {showEvidence === index && (
-                                <div>
-                                    <p>{claim.description}</p>
-                                    <p>Evidence:</p>
-                                    <img src={img.current} alt={`Evidence ${claim.id}`} />
-
+                                <div className="details">
+                                    <div className="description">
+                                        <h3>Description</h3>
+                                        <p>{claim.claim_desc}</p>
+                                    </div>
+                                    {img.current ?
+                                        <img src={img.current} alt={`Evidence ${claim.id}`} />
+                                        :
+                                        <img src={menuIcon} alt={`Evidence ${claim.id}`} />
+                                    }
                                 </div>
                             )}
+
                         </div>
+                        <div className="actionButtons">
+                            <button className="approve button-temp" onClick={() => approveButtonHandler(index)}>Approve</button>
+                            <button className={"button-temp"} onClick={() => rejectButtonHandler(index)}>Reject</button>
+                        </div>
+                        <Modal isOpen={(selectedAction.index === index && selectedAction.action === "reject")} onRequestClose={() => setSelectedAction({index:null, action: null})} contentLabel="Log out pop up" style={rejectPopupStyle}>
+                            <div className="form-box">
+                                <label>Reason for Rejection:</label>
+                                <textarea
+                                    value={rejectionReason}
+                                    onChange={(e) => setRejectionReason(e.target.value)}
+                                    placeholder="Enter reason..."
+                                />
+                                <button onClick={() => rejectClaim(claim.id, index)}>Send</button>
+                            </div>
+                        </Modal>
+                        </>
                     ))}
                 </div>
             )}

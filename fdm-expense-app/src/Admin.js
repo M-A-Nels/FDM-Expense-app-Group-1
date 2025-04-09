@@ -84,7 +84,18 @@ function Admin({userData,colourMode,navPage,setNavPage,page}) {
         axios.post("http://127.0.0.1:8000/api/addUser/", addFormData)
             .then(response => setSuccess(response.data))
             .catch(error => setError("Error: " + error.response.data.error));
-        
+        setAddFormData({
+            firstName: "",
+            lastName: "",
+            dob: "",
+            country: "United-Kingdom",
+            role: "employee",
+            add_role: "employee",
+            manager: "",
+            username: "",
+            password: "",
+        })
+        getManagers();
     };
 
     const getUsers = () => {

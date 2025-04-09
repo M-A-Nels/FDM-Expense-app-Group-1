@@ -62,7 +62,7 @@ def addclaimData(request):
             vendor = claim.get('vendor', '')
             claim_type = claim.get('type', '').lower()
             description = claim.get('description', '')
-            amount = int(claim.get('amount', ''))
+            amount = float(claim.get('amount', ''))
             currency = claim.get('currency','')
 
             # Claim'id, claim_status, currency are auto-generated/default in database sql so we don't need to add them here
@@ -391,7 +391,7 @@ def sortManageSubmittedClaims(request):
             for user_id in user_ids:
                 query = f"""
                     SELECT c.id, c.title, c.vendor, c.claim_type, c.claim_desc, c.amount, 
-                    s.reimbursement_amount, s.claim_status, s.rejection_reason, c.currency
+                    s.reimbursement_amount, s.claim_status, s.rejection_reason, c.currency, s.date_submitted
                     FROM claim c
                     JOIN submitted_claim s ON s.claim_id = c.id
                     WHERE c.user_id = %s
@@ -414,6 +414,7 @@ def sortManageSubmittedClaims(request):
                         'claim_status': row[7],
                         'rejection_reason': row[8],
                         'currency': row[9],
+                        'date': row[10],
                     }
                     claims_list.append(claim_data)
 
@@ -1052,8 +1053,9 @@ def sortClaimsFinance(request):
 
             cursor.execute(
                 f"""
-                SELECT c.id, c.title, c.claim_type, c.claim_desc, c.amount, s.claim_status, 
-                       s.reimbursement_amount, u.f_name, u.l_name, c.currency
+                SELECT c.id, c.title, c.claim_type, c.claim_desc, c.amount, s.claim_status,
+                       s.reimbursement_amount, u.f_name, u.l_name, c.currency, s.date_submitted,
+                       c.vendor
                 FROM claims_under_finance cf
                 JOIN claim c ON cf.claim_id = c.id
                 JOIN submitted_claim s ON s.claim_id = c.id
@@ -1077,6 +1079,8 @@ def sortClaimsFinance(request):
                     'reimbursement_amount': row[6],
                     'employee_name': f"{row[7]} {row[8]}",
                     'currency': row[9],
+                    'date' : row[10],
+                    'vendor': row[11],
                 }
                 claims_list.append(claim_data)
 
