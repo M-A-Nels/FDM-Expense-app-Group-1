@@ -7,40 +7,14 @@ import MySQLdb   # Pycharm shows that this is an error but it works fine.
 import json
 import datetime
 import csv
+import pyotp
+import qrcode
 
 from django.views.decorators.csrf import csrf_exempt
 
 from backend import settings
 
 
-# Create your views here.
-
-#  everytime you make a new method please add the path to api/urls.py (this gives the frontend a path to use the method)
-@csrf_exempt
-def get_template(request):
-    # Connecting to MySQL
-    db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="fdmdb")
-
-    # the middle man that runs mysql commands
-    cursor = db.cursor()
-
-    # command that we want to execute
-    cursor.execute("SELECT * FROM items")
-
-    # data from the table. it should be like a 2D array: data[rows][cols]
-    data = cursor.fetchall()
-
-    # here you would manipulate the data essentially just like ADS. Please ensure the data is in JSON format (like below)
-    modified_data = []
-
-    data_to_be_added = {
-        'key1' : data[0][0],
-        'key2' : data[0][1],
-    }
-    modified_data.append(data_to_be_added)
-
-    db.close() # DO NOT FORGET THIS
-    return JsonResponse(modified_data,safe=False)   # Safe = false is a must otherwise you cant send arrays (by default it accepts dictonary only)
 
 @csrf_exempt
 def addclaimData(request):
@@ -139,8 +113,9 @@ def getSingularUnsubmittedClaim(request):
             cursor = db.cursor()
 
             cursor.execute("""
-                SELECT c.vendor, c.title, c.claim_type, c.claim_desc, c.amount, c.currency 
+                SELECT c.vendor, c.title, c.claim_type, c.claim_desc, c.amount, c.currency, p.proof_url
                 FROM claim c
+                JOIN proof p ON c.id = p.claim_id
                 WHERE c.id = %s 
                 AND NOT EXISTS (
                     SELECT 1 FROM submitted_claim s WHERE s.claim_id = c.id);
@@ -160,6 +135,7 @@ def getSingularUnsubmittedClaim(request):
                 "description": claim_data[3] or "",
                 "amount": str(claim_data[4]) if claim_data[4] is not None else "",
                 "currency": claim_data[5] or "",
+                "image": "/"+claim_data[6],
             }
 
             # Return as a list with one claim to match your frontend pattern
@@ -526,10 +502,16 @@ def addFormData(request):
 
             # the middle man that runs mysql commands
             cursor = db.cursor()
+            
+            ##Setting up 2fa OTP for user
+            userkey = pyotp.random_base32()
 
             # inserts into table user
             # #country should be separate table like role to match design
-            cursor.execute("INSERT INTO user (f_name, l_name, country, dob, job_role) VALUES (%s, %s, %s, %s, %s)", (user['firstName'], user['lastName'], user['country'], user['dob'], user['role']))
+            cursor.execute("""
+                INSERT INTO user (f_name, l_name, country, dob, job_role, `key`) 
+                VALUES (%s, %s, %s, %s, %s, %s)
+            """, (user['firstName'], user['lastName'], user['country'], user['dob'], user['role'], userkey))
 
             # get the last row id from the user table to preserve created user_id
             user_id = cursor.lastrowid
@@ -539,7 +521,8 @@ def addFormData(request):
             #get account_id
             account_id = cursor.lastrowid
 
-            #finance account should have different login details
+            #finance account should have different 
+            # details
             if user['role'] == 'finance':
                 finance_username = user['username'] + '_finance'
                 cursor.execute("INSERT INTO account (username, pass, user_id) VALUES (%s, %s, %s)", (finance_username, user['password'],user_id))
@@ -771,18 +754,20 @@ def login(request):
             cursor.execute("SELECT user_id FROM account WHERE username = %s AND pass = %s", (login_data['username'], login_data['password']))
             user_id = cursor.fetchone()
             print(user_id)
-            if user_id is None:
+            if user_id is None: #user not found
                 db.close()
                 return JsonResponse({'role': 'Invalid'}, status=400)
             
 
             #get role of user #first check if finance
-            cursor.execute("SELECT id, f_name, l_name, country, job_role FROM user WHERE id = %s", (user_id,))
+            cursor.execute("SELECT id, f_name, l_name, country, job_role, `key` FROM user WHERE id = %s", (user_id,))
             user_data = cursor.fetchone()
             print(user_data)
             
+            generate_qrcode(user_data[0], user_data[1], user_data[2], user_data[5])
+            
             if user_data[4] == 'finance' and login_data['username'].endswith('_finance'):
-                message = {'id': user_data[0], 'f_name':user_data[1], 'l_name':user_data[2], 'country':user_data[3],'role': 'finance'} #should return finance
+                message = {'id': user_data[0], 'f_name':user_data[1], 'l_name':user_data[2], 'country':user_data[3],'role': 'finance', 'key': user_data[5]} #should return finance
             elif user_data[4] == 'finance': #Finace user not logging in with finance account
                 #Get account ids of user
                 print("Heere")
@@ -799,9 +784,9 @@ def login(request):
                 if manager_account is not None:
                     own_manager_id = manager_account[0]
                     employee_user_ids = getEmployeeUserIdsForManager(own_manager_id)
-                    message = {'id': user_data[0], 'f_name':user_data[1], 'l_name':user_data[2], 'country':user_data[3],'role': 'manager', 'employee_user_ids': employee_user_ids} #should return  manager
+                    message = {'id': user_data[0], 'f_name':user_data[1], 'l_name':user_data[2], 'country':user_data[3],'role': 'manager', 'employee_user_ids': employee_user_ids, 'key': user_data[5]} #should return  manager
                 else:
-                    message = {'id': user_data[0], 'f_name':user_data[1], 'l_name':user_data[2], 'country':user_data[3],'role': 'employee'}
+                    message = {'id': user_data[0], 'f_name':user_data[1], 'l_name':user_data[2], 'country':user_data[3],'role': 'employee', 'key': user_data[5]}
             elif user_data[4] == 'manager':
                 #returns list of employee ids under this manager
                 cursor.execute("""
@@ -813,10 +798,10 @@ def login(request):
                                 """, (user_id[0],))
                 own_manager_id = cursor.fetchone()[0]
                 employee_user_ids = getEmployeeUserIdsForManager(own_manager_id)
-                message = {'id': user_data[0], 'f_name':user_data[1], 'l_name':user_data[2], 'country':user_data[3],'role': 'manager', 'employee_user_ids': employee_user_ids} #should return  manager
+                message = {'id': user_data[0], 'f_name':user_data[1], 'l_name':user_data[2], 'country':user_data[3],'role': 'manager', 'employee_user_ids': employee_user_ids, 'key': user_data[5]} #should return  manager
             else:
                 #
-                message = {'id': user_data[0], 'f_name':user_data[1], 'l_name':user_data[2], 'country':user_data[3],'role': user_data[4]} #should return employee or admin
+                message = {'id': user_data[0], 'f_name':user_data[1], 'l_name':user_data[2], 'country':user_data[3],'role': user_data[4], 'key': user_data[5]} #should return employee or admin
 
             db.close() # DO NOT FORGET THIS
             return JsonResponse(message,safe=False)   # Safe = false is a must otherwise you cant send arrays (by default it accepts dictonary only)
@@ -826,6 +811,83 @@ def login(request):
     else:
         return JsonResponse([{'error': 'Only POST requests allowed'}], safe=False, status=405)
   
+  
+#2FA
+def generate_qrcode(user_id, f_name, l_name, user_key):
+    try:
+        print("Generating QR code...")
+        # Check if the user already has a key
+        if user_key is None:
+            # Generate a new key if not provided
+            user_key = pyotp.random_base32()
+            # Update the database with the new key
+            # Connecting to MySQL
+            db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
+            cursor = db.cursor()
+            cursor.execute("UPDATE user SET `key` = %s WHERE id = %s", (user_key,user_id))
+            db.commit()
+            db.close() # DO NOT FORGET THIS
+
+        name =  f_name + " " + l_name
+        # Create URI
+        uri = pyotp.totp.TOTP(user_key).provisioning_uri(name=name, issuer_name="FDM Expense Application Group 1")
+
+        # Generate QR code
+        img = qrcode.make(uri)
+        file_path = os.path.join(settings.BASE_DIR.parent, 'fdm-expense-app','src', 'images', 'qrcode.png')
+        print(settings.BASE_DIR.parent)
+        os.makedirs(os.path.dirname(file_path), exist_ok=True)
+        img.save(file_path, "PNG")
+        print("QR code generated and saved successfully", file_path)
+
+        # Save QR code to file
+        # filepath = os.path.join('qrcodes', "qrcode.png")
+        # img_path = os.path.join(settings.MEDIA_ROOT, filepath)
+        # os.makedirs(os.path.dirname(img_path), exist_ok=True)
+
+
+        # print("Image path: ", img_path)
+        # # with open(img_path, 'wb') as img_file:
+        # #     img.save(img_file)
+
+        # img.save(img_path, "PNG")
+
+        # print("Image saved successfully")
+
+
+        #img.save(img_path) #- Causing issues with saving the image
+        #img.save(img_path, "PNG")
+        # Return QR code image path
+        #return JsonResponse({'key': data['key'], 'qrcode_path': filepath}, status=200)
+        return
+    except Exception as e:
+        print(e)
+        return
+
+    #     img.save(img_path)
+    #     # Return QR code image path
+    #     return JsonResponse({'key': data['key']}, status=200)
+    # except Exception as e:
+    #     return JsonResponse({'error': str(e)}, status=500)
+
+@csrf_exempt
+def check_totp(request):
+    ## Should check if the OTP entered by user is valid
+    body_unicode = request.body.decode('utf-8')
+    data = json.loads(body_unicode)
+    
+    user_key = data['key']
+    
+    user_otp = data['otp']
+    # Create TOTP object with the user's key
+    totp = pyotp.TOTP(user_key)
+    
+    # Verify the OTP
+    if totp.verify(user_otp):
+        return JsonResponse({'status': 'success'}, status=200)
+    else:
+        return JsonResponse({'status': 'failure'}, status=400)
+
             
 # Part of System Admins views - Needed to get employees user ids under manager
 @csrf_exempt
@@ -1222,6 +1284,7 @@ def getImage(request):
 #   "end_date": "2024-12-31"
 # }
 
+@csrf_exempt
 def export_csv(request):
     if request.method == 'POST':
         try:
@@ -1271,6 +1334,8 @@ def export_csv(request):
             return response
 
         except Exception as e:
+            print(e)
             return HttpResponse(f"Error: {str(e)}", status=500)
     else:
+        print("POST ONLY")
         return HttpResponse("Only POST allowed", status=405)

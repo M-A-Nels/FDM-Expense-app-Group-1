@@ -18,6 +18,7 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId, pa
     const [images, setImages] = useState({});
     const [isSmallScreen, setIsSmallScreen] = useState(false);
     const [errorPopUp, setErrorPopUp] = useState(false);
+    const [editImgUrl, setEditImgUrl] = useState(null);
 
     useEffect(() => {
         const handleResize = () => {
@@ -42,7 +43,10 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId, pa
                 claim_id: claimId
             }).then((response) => {
                 setClaims(response.data);
+                let img = response.data["0"].image.replace(/\\/g, '/')
+                setEditImgUrl(img);
                 setClaimId(null);
+                setImages([img])
             }).catch((error) => {console.log(error)});
         }
     }, [claimId]);
@@ -51,7 +55,7 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId, pa
         if (e.target.id === "amount") {
             let val = e.target.value;
             val*=100;
-            val = Math.round(val);
+            val = Math.floor(val);
             val/=100;
             const updatedClaims = [...claims];
             updatedClaims[index] = { ...updatedClaims[index], [e.target.name]: val };
@@ -147,7 +151,7 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId, pa
     const saveButtonHandler = (e) => {
         e.preventDefault();
         saveClaims();
-        switchPages();
+        switchPages(1);
     }
 
     const submitButtonHandler = (e) => {
@@ -183,7 +187,7 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId, pa
             }).catch(error => {
                 console.error("Error submitting claims:", error);
             });
-            switchPages();
+            switchPages(2);
         } else {
             setErrorPopUp(true);
         }
@@ -192,13 +196,14 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId, pa
 
     const cancelButtonHandler = (e) => {
         e.preventDefault();
-        switchPages();
+        switchPages(2);
     }
 
-    const switchPages = () => {
+    const switchPages = (num) => {
         setClaims([{}]);
         setImages({});
-        setNavPage(1);
+        setEditImgUrl(null)
+        setNavPage(num);
     }
 
     const errorStyle = {
@@ -280,9 +285,11 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId, pa
                                         <label>{!pageLanguage ? "" : pageLanguage["Proof (Image)"]}:</label>
                                         <input type="file" name="image" onChange={(e) => handleFileChange(index, e)} required={true} />
                                     </div>
-                                    {images[index] ? (
+                                    {editImgUrl? (
+                                        <img src={editImgUrl} alt={!pageLanguage ? "" : pageLanguage["Proof Preview"]}/>
+                                    ) : images[index] ? (
                                         <img src={URL.createObjectURL(images[index])} alt={!pageLanguage ? "" : pageLanguage["Proof Preview"]}/>
-                                    ) : (
+                                    ) :  (
                                         <span>{!pageLanguage ? "" : pageLanguage["No image selected"]}</span>
                                     )}
                                     <button className="smallRed" type="button" onClick={() => {deleteButtonHandler(index)}}>{!pageLanguage ? "" : pageLanguage["Delete"]}</button>

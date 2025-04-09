@@ -141,7 +141,14 @@ function Admin({userData,colourMode,navPage,setNavPage,page,pageLanguage}) {
         e.preventDefault();
         const user = users.find(u => u.id === parseInt(editFormData.id));
         const manager = managers.find(m => m.id === parseInt(editFormData.manager));
-        if (user.firstName === manager.firstName && user.lastName === manager.lastName) {
+
+
+        if (!manager) {
+            axios.post("http://127.0.0.1:8000/api/editUser/", editFormData)
+                .then(response => setSuccess(response.data.status))
+                .catch(error => setError("Error: " + error.response.data.error));
+                return;
+        } else if (user.firstName === manager.firstName && user.lastName === manager.lastName) {
             setEditPopupOpen(true);
         } else {
             axios.post("http://127.0.0.1:8000/api/editUser/", editFormData)
