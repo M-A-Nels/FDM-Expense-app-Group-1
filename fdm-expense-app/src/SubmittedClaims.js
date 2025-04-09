@@ -27,7 +27,10 @@ function SubmittedClaims({ids,colourMode, navPage, pageLanguage}) {
 
     useEffect(() => {
         getSortedSubmittedClaims(null, "recent")
-    },[,navPage])
+        setTimeout(() => {
+            getSortedSubmittedClaims(null, "recent")
+        },300)
+    }, [,navPage]);
 
     useEffect(() => {
         setSortOption(!pageLanguage ? "" : pageLanguage["Recent"]);

@@ -3,7 +3,7 @@ import './styles/Login.css';
 import './styles/Buttons.css';
 import axios from "axios";
 import {use, useEffect, useState} from "react";
-import e from 'cors';
+//import e from 'cors';
 import qrcode from './images/qrcode.png';
 
 
@@ -47,7 +47,15 @@ function Login({setPage,userData,colourMode,pageLanguage}) {
                 console.log("switching");
                 setPage(1);
             } else if (userData.current.role !== "invalid") {
-                setOtpLogin(true);
+                //setOtpLogin(true);
+
+                // TEMPORARY
+                if (userData.current.role === "finance") {
+                    setPage(2);
+                } else if (userData.current.role === "manager" || userData.current.role === "employee") {
+                    setPage(3);
+                }
+                // TEMP
             } else
             {
                 setError("Wrong username or password");

@@ -18,6 +18,9 @@ function UnsubmittedClaims({userData,navPage,colourMode,setNavPage,setClaimIdFor
 
     useEffect(() => {
         getSortedUnsubmittedClaims(null,"recent");
+        setTimeout(() => {
+            getSortedUnsubmittedClaims(null,"recent");
+        },300)
     }, [,navPage]);
 
     useEffect(() => {

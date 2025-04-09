@@ -113,8 +113,9 @@ def getSingularUnsubmittedClaim(request):
             cursor = db.cursor()
 
             cursor.execute("""
-                SELECT c.vendor, c.title, c.claim_type, c.claim_desc, c.amount, c.currency 
+                SELECT c.vendor, c.title, c.claim_type, c.claim_desc, c.amount, c.currency, p.proof_url
                 FROM claim c
+                JOIN proof p ON c.id = p.claim_id
                 WHERE c.id = %s 
                 AND NOT EXISTS (
                     SELECT 1 FROM submitted_claim s WHERE s.claim_id = c.id);
@@ -134,6 +135,7 @@ def getSingularUnsubmittedClaim(request):
                 "description": claim_data[3] or "",
                 "amount": str(claim_data[4]) if claim_data[4] is not None else "",
                 "currency": claim_data[5] or "",
+                "image": "/"+claim_data[6],
             }
 
             # Return as a list with one claim to match your frontend pattern
@@ -507,9 +509,9 @@ def addFormData(request):
             # inserts into table user
             # #country should be separate table like role to match design
             cursor.execute("""
-                INSERT INTO user (f_name, l_name, country, dob, job_role, qr_key) 
+                INSERT INTO user (f_name, l_name, country, dob, job_role, `key`) 
                 VALUES (%s, %s, %s, %s, %s, %s)
-            """, (user['firstName'], user['lastName'], user['country'], user['dob'], user['role'], key))
+            """, (user['firstName'], user['lastName'], user['country'], user['dob'], user['role'], userkey))
 
             # get the last row id from the user table to preserve created user_id
             user_id = cursor.lastrowid
@@ -758,11 +760,11 @@ def login(request):
             
 
             #get role of user #first check if finance
-            cursor.execute("SELECT id, f_name, l_name, country, job_role, qr_key FROM user WHERE id = %s", (user_id,))
+            cursor.execute("SELECT id, f_name, l_name, country, job_role, `key` FROM user WHERE id = %s", (user_id,))
             user_data = cursor.fetchone()
             print(user_data)
             
-            generate_qrcode(user_data[0], user_data[1], user_data[2], user_data[5])
+            #generate_qrcode(user_data[0], user_data[1], user_data[2], user_data[5])
             
             if user_data[4] == 'finance' and login_data['username'].endswith('_finance'):
                 message = {'id': user_data[0], 'f_name':user_data[1], 'l_name':user_data[2], 'country':user_data[3],'role': 'finance', 'key': user_data[5]} #should return finance
@@ -822,32 +824,32 @@ def generate_qrcode(user_id, f_name, l_name, user_key):
             # Connecting to MySQL
             db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
             cursor = db.cursor()
-            cursor.execute("UPDATE user SET `key` = %s WHERE id = %s", (user_key,user_id))   
+            cursor.execute("UPDATE user SET `key` = %s WHERE id = %s", (user_key,user_id))
             db.commit()
             db.close() # DO NOT FORGET THIS
-            
+
         name =  f_name + " " + l_name
         # Create URI
         uri = pyotp.totp.TOTP(user_key).provisioning_uri(name=name, issuer_name="FDM Expense Application Group 1")
-        
+
         # Generate QR code
-        img = qrcode.make(uri).save("fdm-expense-app/src/images/qrcode.png")
-        
+        qrcode.make(uri).save("fdm-expense-app/src/images/qrcode.png")
+
         # Save QR code to file
         # filepath = os.path.join('qrcodes', "qrcode.png")
         # img_path = os.path.join(settings.MEDIA_ROOT, filepath)
         # os.makedirs(os.path.dirname(img_path), exist_ok=True)
-            
-        
+
+
         # print("Image path: ", img_path)
         # # with open(img_path, 'wb') as img_file:
         # #     img.save(img_file)
-        
+
         # img.save(img_path, "PNG")
-        
+
         # print("Image saved successfully")
-        
-        
+
+
         #img.save(img_path) #- Causing issues with saving the image
         #img.save(img_path, "PNG")
         # Return QR code image path
@@ -856,7 +858,7 @@ def generate_qrcode(user_id, f_name, l_name, user_key):
     except Exception as e:
         print(e)
         return
-        
+
     #     img.save(img_path)
     #     # Return QR code image path
     #     return JsonResponse({'key': data['key']}, status=200)

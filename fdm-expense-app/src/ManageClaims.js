@@ -29,7 +29,10 @@ function ManageClaims({ids,colourMode, navPage, pageLanguage}) {
 
     useEffect(() => {
         getSortedManagerClaims(null,"recent");
-    },[])
+        setTimeout(() => {
+            getSortedManagerClaims(null,"recent");
+        },300)
+    }, [,navPage]);
 
     useEffect(() => {
         setSortOption(!pageLanguage ? "" : pageLanguage["Recent"]);
