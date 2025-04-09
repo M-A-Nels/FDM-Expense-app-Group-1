@@ -7,7 +7,7 @@ from .views import (
     addClaimImages, financeClaims, sortClaimsFinance, managerApproved,
     financeApproved, getImage, getUnsubmittedClaims, getSingularUnsubmittedClaim,
     sortUnsubmittedClaims, rejectClaim, sortSubmittedClaims, getManageSubmittedClaims, export_csv,
-    sortManageSubmittedClaims, generate_qrcode, check_totp
+    sortManageSubmittedClaims, generate_qrcode, check_totp, updateClaimData
 )
 
 urlpatterns = [
@@ -21,6 +21,7 @@ urlpatterns = [
 
     # add claims:
     path('addClaimData/',addclaimData),
+    path('updateClaimData/',updateClaimData),
     path('addClaimImages/', addClaimImages),
     path('submitClaim/', submitClaim),
     path('getUnsubmittedClaim/', getSingularUnsubmittedClaim), # singular claim id

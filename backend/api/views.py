@@ -113,7 +113,7 @@ def getSingularUnsubmittedClaim(request):
             cursor = db.cursor()
 
             cursor.execute("""
-                SELECT c.vendor, c.title, c.claim_type, c.claim_desc, c.amount, c.currency, p.proof_url
+                SELECT c.vendor, c.title, c.claim_type, c.claim_desc, c.amount, c.currency, p.proof_url, c.id
                 FROM claim c
                 JOIN proof p ON c.id = p.claim_id
                 WHERE c.id = %s 
@@ -136,6 +136,7 @@ def getSingularUnsubmittedClaim(request):
                 "amount": str(claim_data[4]) if claim_data[4] is not None else "",
                 "currency": claim_data[5] or "",
                 "image": "/"+claim_data[6],
+                'id': claim_data[7]
             }
 
             # Return as a list with one claim to match your frontend pattern
@@ -1339,3 +1340,68 @@ def export_csv(request):
     else:
         print("POST ONLY")
         return HttpResponse("Only POST allowed", status=405)
+
+
+@csrf_exempt
+def updateClaimData(request):
+    if request.method == 'POST':
+        try:
+            # Parse request data
+            body_unicode = request.body.decode('utf-8')
+            body_data = json.loads(body_unicode)
+            claims = body_data.get('claims', [])
+            print("Received claims for update:", claims)
+
+            db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
+            cursor = db.cursor()
+
+            for claim in claims:
+                claim_id = claim.get('id')
+                if not claim_id:
+                    continue  # Skip if no ID (shouldn't happen for updates)
+
+                # Update claim data
+                cursor.execute("""
+                    UPDATE claim 
+                    SET 
+                        title = %s,
+                        vendor = %s,
+                        claim_type = %s,
+                        claim_desc = %s,
+                        amount = %s,
+                        currency = %s
+                    WHERE id = %s
+                """, (
+                    claim.get('title', ''),
+                    claim.get('vendor', ''),
+                    claim.get('type', '').lower(),
+                    claim.get('description', ''),
+                    float(claim.get('amount', 0)),
+                    claim.get('currency', 'GBP'),
+                    claim_id
+                ))
+
+                # Update proof URL if it exists in the claim data
+                image_url = claim.get('image')
+                if image_url:
+                    # First delete existing proofs for this claim
+                    cursor.execute("DELETE FROM proof WHERE claim_id = %s", (claim_id,))
+
+                    # Insert new proof (with normalized path)
+                    normalized_path = image_url.replace('\\', '/')
+                    cursor.execute("""
+                        INSERT INTO proof (claim_id, proof_url)
+                        VALUES (%s, %s)
+                    """, (claim_id, normalized_path))
+
+            db.commit()
+            return JsonResponse({'success': True, 'message': 'Claims updated successfully'})
+
+        except Exception as e:
+            db.rollback()
+            return JsonResponse({'error': str(e)}, status=500)
+
+        finally:
+            db.close()
+    else:
+        return JsonResponse({'error': 'Invalid request method'}, status=400)

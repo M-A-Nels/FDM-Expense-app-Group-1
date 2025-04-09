@@ -119,29 +119,32 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId, pa
     // Here I am assuming the backend will send array of ids of the cliams submitted so send list of claims -> recieve claims id in order-> then send corresponding images
     const saveClaims = (e) => {
         if (validateClaims()) {
-            axios.post("http://127.0.0.1:8000/api/addClaimData/", {
-                user_id: userData.current.id,
-                claims: claims,
-            }).then(response => {
-                const claimIds = response.data;
-                return Promise.all(
-                    claimIds.map((id, index) => {
-                        if (images[index]) {
-                            const formData = new FormData();
+            if (editImgUrl) {
+                updateClaim();
+            } else {
+                axios.post("http://127.0.0.1:8000/api/addClaimData/", {
+                    user_id: userData.current.id,
+                    claims: claims,
+                }).then(response => {
+                    const claimIds = response.data;
+                    return Promise.all(
+                        claimIds.map((id, index) => {
+                            if (images[index]) {
+                                const formData = new FormData();
 
-                            formData.append("proof", images[index]);
-                            formData.append("claim_id", id);
+                                formData.append("proof", images[index]);
+                                formData.append("claim_id", id);
 
-                            return axios.post("http://127.0.0.1:8000/api/addClaimImages/", formData, {
-                                headers: { "Content-Type": "multipart/form-data" }
-                            });
-                        }
-                    }).filter(req => req !== undefined)
-                );
-            })
-                .catch(error => {
+                                return axios.post("http://127.0.0.1:8000/api/addClaimImages/", formData, {
+                                    headers: {"Content-Type": "multipart/form-data"}
+                                });
+                            }
+                        }).filter(req => req !== undefined)
+                    );
+                }).catch(error => {
                     console.error("Error submitting claims:", error);
                 });
+            }
         } else {
             setErrorPopUp(true);
         }
@@ -157,36 +160,41 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId, pa
     const submitButtonHandler = (e) => {
         e.preventDefault(e);
         if (validateClaims()) {
-            axios.post("http://127.0.0.1:8000/api/addClaimData/", {
-                user_id: userData.current.id,
-                claims: claims,
-            }).then(response => {
-                const claimIds = response.data;
-                return Promise.all(
-                    claimIds.map((id, index) => {
-                        if (images[index]) {
-                            const formData = new FormData();
-
-                            formData.append("proof", images[index]);
-                            formData.append("claim_id", id);
-
-                            return axios.post("http://127.0.0.1:8000/api/addClaimImages/", formData, {
-                                headers: { "Content-Type": "multipart/form-data" }
-                            });
-                        }
-                    }).filter(req => req !== undefined)
-                ).then(() => {
+            if (editImgUrl) {
+                updateClaim();
+            } else {
+                axios.post("http://127.0.0.1:8000/api/addClaimData/", {
+                    user_id: userData.current.id,
+                    claims: claims,
+                }).then(response => {
+                    const claimIds = response.data;
                     return Promise.all(
-                        claimIds.map(id => {
-                            return axios.post("http://127.0.0.1:8000/api/submitClaim/", {
-                                id: id
-                            });
-                        })
-                    );
+                        claimIds.map((id, index) => {
+                            if (images[index]) {
+                                const formData = new FormData();
+
+                                formData.append("proof", images[index]);
+                                formData.append("claim_id", id);
+
+                                return axios.post("http://127.0.0.1:8000/api/addClaimImages/", formData, {
+                                    headers: { "Content-Type": "multipart/form-data" }
+                                });
+                            }
+                        }).filter(req => req !== undefined)
+                    ).then(() => {
+                        return Promise.all(
+                            claimIds.map(id => {
+                                return axios.post("http://127.0.0.1:8000/api/submitClaim/", {
+                                    id: id
+                                });
+                            })
+                        );
+                    });
+                }).catch(error => {
+                    console.error("Error submitting claims:", error);
                 });
-            }).catch(error => {
-                console.error("Error submitting claims:", error);
-            });
+
+            }
             switchPages(2);
         } else {
             setErrorPopUp(true);
@@ -228,6 +236,20 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId, pa
             justifyItems: 'left',
         },
     };
+
+    const updateClaim = () => {
+        if (validateClaims()) {
+            axios.post("http://127.0.0.1:8000/api/updateClaimData/", {
+                user_id: userData.current.id,
+                claims: claims,
+                img_url: editImgUrl,
+            }).catch(error => {
+                console.error("Error submitting claims:", error);
+            });
+        } else {
+            setErrorPopUp(true);
+        }
+    }
 
     return (
         <div className="addClaim">
