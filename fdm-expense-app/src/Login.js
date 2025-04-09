@@ -2,12 +2,11 @@ import './styles/Colours.css';
 import './styles/Login.css';
 import './styles/Buttons.css';
 import axios from "axios";
-import {use, useEffect, useState} from "react";
+import { useEffect, useState } from "react";
 //import e from 'cors';
 import qrcode from './images/qrcode.png';
 
-
-function Login({setPage,userData,colourMode,pageLanguage}) {
+function Login({ setPage, userData, colourMode, pageLanguage }) {
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
@@ -16,12 +15,10 @@ function Login({setPage,userData,colourMode,pageLanguage}) {
     const [otp, setOtp] = useState("");
     const [qrCode, setQrCode] = useState(false);
 
-
     const login = (e) => {
         e.preventDefault();
 
         // Check if empty
-
         const hasError = username.trim() === "" || password.trim() === "";
 
         setInvalidFields({
@@ -35,7 +32,6 @@ function Login({setPage,userData,colourMode,pageLanguage}) {
         }
 
         // Try to login
-
         setError("");
         axios.post("http://127.0.0.1:8000/api/login/", {
             username: username,
@@ -48,16 +44,7 @@ function Login({setPage,userData,colourMode,pageLanguage}) {
                 setPage(1);
             } else if (userData.current.role !== "invalid") {
                 setOtpLogin(true);
-
-                // // TEMPORARY
-                // if (userData.current.role === "finance") {
-                //     setPage(2);
-                // } else if (userData.current.role === "manager" || userData.current.role === "employee") {
-                //     setPage(3);
-                // }
-                // TEMP
-            } else
-            {
+            } else {
                 setError("Wrong username or password");
                 setInvalidFields({ username: false, password: true });
             }
@@ -66,7 +53,7 @@ function Login({setPage,userData,colourMode,pageLanguage}) {
             setInvalidFields({ username: false, password: true });
             setError("Wrong username or password");
         });
-    }
+    };
 
     const OtpCheck = (e) => {
         e.preventDefault();
@@ -101,16 +88,7 @@ function Login({setPage,userData,colourMode,pageLanguage}) {
             console.log(error)
             setError("Wrong OTP");
         });
-
-    }
-
-
-    const showQr = async (event) => {
-        setQrCode(true);
-        event.preventDefault();
-    }
-
-
+    };
 
     const handleKeyPress = (e) => {
         if (e.key === "Enter" && !OtpLogin) {
@@ -118,7 +96,7 @@ function Login({setPage,userData,colourMode,pageLanguage}) {
         } else if (e.key === "Enter" && OtpLogin) {
             OtpCheck(e);
         }
-    }
+    };
 
     const resetLogin = () => {
         setUsername("");
@@ -129,47 +107,49 @@ function Login({setPage,userData,colourMode,pageLanguage}) {
         setQrCode(false);
         userData.current = null;
         setOtp("");
-    }
+    };
 
     return (
         <div className="login">
             {OtpLogin ? (
                 <div>
-                    <form onSubmit={OtpCheck} onKeyDown={handleKeyPress}>
-                        <button className="bigGreen" onClick={()=>resetLogin()}>Back to Login</button>
-                        <h2>OTP Login</h2>
-                        {qrCode && <div className='QrCode'>
+                    <form className="qr-form" onSubmit={OtpCheck} onKeyDown={handleKeyPress}>
+                        <button className="bigGreen" onClick={() => resetLogin()}>Back to Login</button>
+                        {/* Show QR code immediately */}
+                        <div className='QrCode'>
                             <img src={qrcode} alt="QR Code" />
-                        </div>}
-                        <button className="bigGreen" onClick={(event)=>showQr(event)}>Show QR Code</button>
-                        <p>Please enter the OTP on authenticator app.</p>
-                        <input 
-                            type={"number"} 
-                            placeholder="Enter OTP" 
+                        </div>
+                        <p>Please enter the OTP on the authenticator app</p>
+                        <input
+                            type={"number"}
+                            placeholder="Enter OTP"
                             value={otp}
                             onChange={(e) => setOtp(e.target.value)}
                         />
                         <button className="bigGreen" type={"submit"}>Verify</button>
                         {error && <p className="login-error">{error}</p>}
                     </form>
-                 </div>
+                </div>
             ) : (
-            <form onSubmit={login} onKeyDown={handleKeyPress}>
-                <input
-                    type={"text"} 
-                    onChange={(e) => setUsername(e.target.value)} 
-                    value={username} 
-                    placeholder={!pageLanguage? "" : pageLanguage["Username"]}
-                    className={invalidFields.username ? "login-error" : ""}/>
-                <input 
-                    type={"password"} 
-                    onChange={(e) => setPassword(e.target.value)} 
-                    value={password} 
-                    placeholder={!pageLanguage? "" : pageLanguage["Password"]}
-                    className={invalidFields.password ? "login-error" : ""}/>
-                <button className="bigGreen" type={"submit"}>{!pageLanguage? "" : pageLanguage["Log In"]}</button>
-                {error && <p className="login-error">{error}</p>}
-            </form>)}
+                <form onSubmit={login} onKeyDown={handleKeyPress}>
+                    <input
+                        type={"text"}
+                        onChange={(e) => setUsername(e.target.value)}
+                        value={username}
+                        placeholder={!pageLanguage ? "" : pageLanguage["Username"]}
+                        className={invalidFields.username ? "login-error" : ""}
+                    />
+                    <input
+                        type={"password"}
+                        onChange={(e) => setPassword(e.target.value)}
+                        value={password}
+                        placeholder={!pageLanguage ? "" : pageLanguage["Password"]}
+                        className={invalidFields.password ? "login-error" : ""}
+                    />
+                    <button className="bigGreen" type={"submit"}>{!pageLanguage ? "" : pageLanguage["Log In"]}</button>
+                    {error && <p className="login-error">{error}</p>}
+                </form>
+            )}
         </div>
     );
 }

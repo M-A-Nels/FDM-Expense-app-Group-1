@@ -50,6 +50,30 @@ p.login-error {
     font-weight: 500;
 }
 
+.QrCode img {
+    max-height: calc(100vh - 25rem);
+    object-fit: cover;
+    padding-top: 1rem;
+}
+
+.login .qr-form {
+    gap: .5rem;
+}
+
+.qr-form p {
+    color: var(--white);
+    text-align: center;
+}
+
+.qr-form input {
+    /* center text horizontally */
+    text-align: center;
+}
+
+.qr-form button {
+    width: 100%;
+}
+
 /* light mode */
 
 .lightMode .login {
