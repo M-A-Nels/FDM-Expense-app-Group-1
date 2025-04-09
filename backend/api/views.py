@@ -764,7 +764,7 @@ def login(request):
             user_data = cursor.fetchone()
             print(user_data)
             
-            #generate_qrcode(user_data[0], user_data[1], user_data[2], user_data[5])
+            generate_qrcode(user_data[0], user_data[1], user_data[2], user_data[5])
             
             if user_data[4] == 'finance' and login_data['username'].endswith('_finance'):
                 message = {'id': user_data[0], 'f_name':user_data[1], 'l_name':user_data[2], 'country':user_data[3],'role': 'finance', 'key': user_data[5]} #should return finance
@@ -833,7 +833,12 @@ def generate_qrcode(user_id, f_name, l_name, user_key):
         uri = pyotp.totp.TOTP(user_key).provisioning_uri(name=name, issuer_name="FDM Expense Application Group 1")
 
         # Generate QR code
-        qrcode.make(uri).save("fdm-expense-app/src/images/qrcode.png")
+        img = qrcode.make(uri)
+        file_path = os.path.join(settings.BASE_DIR.parent, 'fdm-expense-app','src', 'images', 'qrcode.png')
+        print(settings.BASE_DIR.parent)
+        os.makedirs(os.path.dirname(file_path), exist_ok=True)
+        img.save(file_path, "PNG")
+        print("QR code generated and saved successfully", file_path)
 
         # Save QR code to file
         # filepath = os.path.join('qrcodes', "qrcode.png")

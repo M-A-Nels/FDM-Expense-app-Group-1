@@ -47,14 +47,14 @@ function Login({setPage,userData,colourMode,pageLanguage}) {
                 console.log("switching");
                 setPage(1);
             } else if (userData.current.role !== "invalid") {
-                //setOtpLogin(true);
+                setOtpLogin(true);
 
-                // TEMPORARY
-                if (userData.current.role === "finance") {
-                    setPage(2);
-                } else if (userData.current.role === "manager" || userData.current.role === "employee") {
-                    setPage(3);
-                }
+                // // TEMPORARY
+                // if (userData.current.role === "finance") {
+                //     setPage(2);
+                // } else if (userData.current.role === "manager" || userData.current.role === "employee") {
+                //     setPage(3);
+                // }
                 // TEMP
             } else
             {
