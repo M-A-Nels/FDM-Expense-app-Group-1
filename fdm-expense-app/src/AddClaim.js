@@ -147,7 +147,7 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId, pa
     const saveButtonHandler = (e) => {
         e.preventDefault();
         saveClaims();
-        switchPages();
+        switchPages(1);
     }
 
     const submitButtonHandler = (e) => {
@@ -183,7 +183,7 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId, pa
             }).catch(error => {
                 console.error("Error submitting claims:", error);
             });
-            switchPages();
+            switchPages(2);
         } else {
             setErrorPopUp(true);
         }
@@ -192,13 +192,13 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId, pa
 
     const cancelButtonHandler = (e) => {
         e.preventDefault();
-        switchPages();
+        switchPages(2);
     }
 
-    const switchPages = () => {
+    const switchPages = (num) => {
         setClaims([{}]);
         setImages({});
-        setNavPage(1);
+        setNavPage(num);
     }
 
     const errorStyle = {

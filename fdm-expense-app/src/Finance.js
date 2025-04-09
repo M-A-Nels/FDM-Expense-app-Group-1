@@ -58,9 +58,39 @@ function Finance({userData,colourMode,navPage,pageLanguage}) {
 
     const downloadClaims = (e) => {
         e.preventDefault();
-        axios.post("http://localhost:8000/api/export_csv", downloadformData)
-            .then(response => console.log(response.data))
-            .catch(error => console.error(error));
+        axios.post("http://localhost:8000/api/export_csv/", downloadformData, {
+            responseType: 'blob' // Important for file downloads
+        })
+            .then(response => {
+                // Create a URL for the blob
+                const url = window.URL.createObjectURL(new Blob([response.data]));
+
+                // Create a temporary anchor element to trigger download
+                const link = document.createElement('a');
+                link.href = url;
+
+                // Extract filename from Content-Disposition header (if available)
+                const contentDisposition = response.headers['content-disposition'];
+                let fileName = 'FinanceApprovedClaims.csv'; // Default name
+
+                if (contentDisposition) {
+                    const fileNameMatch = contentDisposition.match(/filename="(.+)"/);
+                    if (fileNameMatch && fileNameMatch[1]) {
+                        fileName = fileNameMatch[1];
+                    }
+                }
+
+                link.setAttribute('download', fileName);
+                document.body.appendChild(link);
+
+                // Trigger download
+                link.click();
+
+                // Clean up
+                window.URL.revokeObjectURL(url);
+                link.remove();
+            })
+            .catch(error => console.error('Error downloading CSV:', error));
     };
 
     return (

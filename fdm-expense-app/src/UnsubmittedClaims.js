@@ -21,6 +21,10 @@ function UnsubmittedClaims({userData,navPage,colourMode,setNavPage,setClaimIdFor
     }, [,navPage]);
 
     useEffect(() => {
+        setSortOption(!pageLanguage ? "" : pageLanguage["Recent"]);
+    },[,pageLanguage]);
+
+    useEffect(() => {
         function handleClickOutside(event) {
             if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
                 setDropdownOpen(false);

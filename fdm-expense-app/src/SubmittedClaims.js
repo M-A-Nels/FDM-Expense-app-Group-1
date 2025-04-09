@@ -29,6 +29,10 @@ function SubmittedClaims({ids,colourMode, navPage, pageLanguage}) {
         getSortedSubmittedClaims(null, "recent")
     },[,navPage])
 
+    useEffect(() => {
+        setSortOption(!pageLanguage ? "" : pageLanguage["Recent"]);
+    },[,pageLanguage]);
+
     const getSortedSubmittedClaims = (e,sort) => {
         axios.post("http://localhost:8000/api/sortSubmittedClaims/", {
             id: ids,

@@ -30,6 +30,12 @@ function App() {
         setPageLanguage(LanguagePack[selectedLanguage]);
     },[selectedLanguage]);
 
+    useEffect(() => {
+        setTimeout(() => {
+            setPageLanguage(LanguagePack[selectedLanguage]);
+        },1000)
+    },[selectedLanguage]);
+
     const changeColorMode = () => {
         if (colourMode === "lightMode") {
             setColourMode("darkMode");

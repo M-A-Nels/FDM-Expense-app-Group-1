@@ -31,6 +31,10 @@ function ManageClaims({ids,colourMode, navPage, pageLanguage}) {
         getSortedManagerClaims(null,"recent");
     },[])
 
+    useEffect(() => {
+        setSortOption(!pageLanguage ? "" : pageLanguage["Recent"]);
+    },[,pageLanguage]);
+
     const getSortedManagerClaims = (e,sort) => {
         axios.post('http://localhost:8000/api/sortManageSubmittedClaims/', {
             id: ids,

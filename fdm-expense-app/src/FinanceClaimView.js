@@ -36,6 +36,10 @@ function FinanceClaimView({ids,colourMode, approvable, navPage, pageLanguage}) {
         getSortedFinanceClaims(null, "recent");
     },[])
 
+    useEffect(() => {
+        setSortOption(!pageLanguage ? "" : pageLanguage["Recent"]);
+    },[,pageLanguage]);
+
     const getSortedFinanceClaims = (e,sort) => {
         axios.post("http://localhost:8000/api/sortClaimsFinance/", {
             id: ids,
