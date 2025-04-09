@@ -2,7 +2,9 @@ import './styles/Colours.css';
 import './styles/Login.css';
 import './styles/Buttons.css';
 import axios from "axios";
-import {useEffect, useState} from "react";
+import {use, useEffect, useState} from "react";
+import e from 'cors';
+import qrcode from './images/qrcode.png';
 
 
 function Login({setPage,userData,colourMode,pageLanguage}) {
@@ -51,14 +53,6 @@ function Login({setPage,userData,colourMode,pageLanguage}) {
                 setError("Wrong username or password");
                 setInvalidFields({ username: false, password: true });
             }
-            // } else if (userData.current.role === "finance") {
-            //     setPage(2);
-            // } else if (userData.current.role === "manager" || userData.current.role === "employee") {
-            //     setPage(3);
-            // } else {
-            //     setError("Wrong username or password");
-            //     setInvalidFields({ username: false, password: true });
-            // }
         }).catch((error) => {
             console.log(error)
             setInvalidFields({ username: false, password: true });
@@ -102,25 +96,10 @@ function Login({setPage,userData,colourMode,pageLanguage}) {
 
     }
 
-    const genQR = async (event) => {
+
+    const showQr = async (event) => {
+        setQrCode(true);
         event.preventDefault();
-        console.log("Generating QR code...")
-        console.log(userData.current);
-        // setQrCode(true);
-        // Generate QR code
-        try {
-            await axios.post("http://127.0.0.1:8000/api/generate_qrcode/", {
-                id: userData.current.id,
-                key: userData.current.key,
-                f_name: userData.current.f_name,
-                l_name: userData.current.l_name,
-            }).then((response) => {
-                console.log(response.data);
-            })}
-        catch (error) {
-            console.error("Error generating QR code:", error);
-        }
-       
     }
 
 
@@ -133,18 +112,28 @@ function Login({setPage,userData,colourMode,pageLanguage}) {
         }
     }
 
+    const resetLogin = () => {
+        setUsername("");
+        setPassword("");
+        setError("");
+        setInvalidFields({ username: false, password: false });
+        setOtpLogin(false);
+        setQrCode(false);
+        userData.current = null;
+        setOtp("");
+    }
+
     return (
         <div className="login">
             {OtpLogin ? (
                 <div>
-                    <h2>OTP Login</h2>
-                    <div>
+                    <form onSubmit={OtpCheck} onKeyDown={handleKeyPress}>
+                        <button className="bigGreen" onClick={()=>resetLogin()}>Back to Login</button>
+                        <h2>OTP Login</h2>
                         {qrCode && <div className='QrCode'>
-                            <img src='qrcodes/qrcode.png' alt="QR Code" />
+                            <img src={qrcode} alt="QR Code" />
                         </div>}
-                        <button className="bigGreen" onClick={(event) => genQR(event)}>Generate QR Code</button>
-                    </div>
-                    <form onSubmit={OtpCheck}>
+                        <button className="bigGreen" onClick={(event)=>showQr(event)}>Show QR Code</button>
                         <p>Please enter the OTP on authenticator app.</p>
                         <input 
                             type={"number"} 
