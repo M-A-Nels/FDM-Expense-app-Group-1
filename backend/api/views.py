@@ -857,8 +857,13 @@ def generate_qrcode(user_id, f_name, l_name, user_key):
         uri = pyotp.totp.TOTP(user_key).provisioning_uri(name=name, issuer_name="FDM Expense Application Group 1")
         
         # Generate QR code
-        img = qrcode.make(uri).save("fdm-expense-app/src/images/qrcode.png")
-        
+        img = qrcode.make(uri)
+        file_path = os.path.join(settings.BASE_DIR.parent, 'fdm-expense-app','src', 'images', 'qrcode.png')
+        print(settings.BASE_DIR.parent)
+        os.makedirs(os.path.dirname(file_path), exist_ok=True)
+        img.save(file_path, "PNG")
+        # qrcode.make(uri).save("fdm-expense-app/src/images/qrcode.png")
+        print("QR code generated and saved successfully", file_path)
         # Save QR code to file
         # filepath = os.path.join('qrcodes', "qrcode.png")
         # img_path = os.path.join(settings.MEDIA_ROOT, filepath)
