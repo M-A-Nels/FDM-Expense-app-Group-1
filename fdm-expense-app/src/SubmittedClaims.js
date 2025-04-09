@@ -14,8 +14,6 @@ function SubmittedClaims({ids,colourMode, navPage, pageLanguage}) {
     const dropdownRef = useRef(null);
     const [showDetails, setShowDetails] = useState(null);
     const img = useRef(null);
-    const [approved, setApproved] = useState(true); /* set to approved to see what is looks like */
-    const [rejected, setRejected] = useState(true); /* set to rejected to see what it looks like */
 
     useEffect(() => {
         setClaims([]);
@@ -27,7 +25,10 @@ function SubmittedClaims({ids,colourMode, navPage, pageLanguage}) {
 
     useEffect(() => {
         getSortedSubmittedClaims(null, "recent")
-    },[,navPage])
+        setTimeout(() => {
+            getSortedSubmittedClaims(null, "recent")
+        },300)
+    }, [,navPage]);
 
     useEffect(() => {
         setSortOption(!pageLanguage ? "" : pageLanguage["Recent"]);
@@ -126,7 +127,10 @@ function SubmittedClaims({ids,colourMode, navPage, pageLanguage}) {
                 </div>
             ) : (
                 <div className="claim-list">
-                    {claims.map((claim,index) => (
+                    {claims.map((claim,index) => {
+                        const approved = claim.claim_status === "finance_approved";
+                        const rejected = claim.claim_status === "rejected";
+                        return (
                         <div
                             className={`claim-box ${approved ? "approved-box" : rejected ? "rejected-box" : ""}`}
                             onClick={() => displayEvidence(index, claim.id)} key={index}>
@@ -176,7 +180,8 @@ function SubmittedClaims({ids,colourMode, navPage, pageLanguage}) {
                                 </div>
                             )}
                         </div>
-                    ))}
+                        );
+                    })}
                 </div>
             )}
         </>

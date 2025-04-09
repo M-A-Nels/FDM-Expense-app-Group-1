@@ -1,9 +1,13 @@
 import './styles/App.css';
 import './styles/Claims.css';
+import './styles/Buttons.css';
+import './styles/ManageClaims.css';
+import './styles/PopUp.css'
 import axios from "axios";
 import {useEffect, useRef, useState} from "react";
 import menuIcon from "./images/menu.png";
 import Modal from 'react-modal';
+Modal.setAppElement('#root');
 
 
 function ManageClaims({ids,colourMode, navPage, pageLanguage}) {
@@ -29,7 +33,10 @@ function ManageClaims({ids,colourMode, navPage, pageLanguage}) {
 
     useEffect(() => {
         getSortedManagerClaims(null,"recent");
-    },[])
+        setTimeout(() => {
+            getSortedManagerClaims(null,"recent");
+        },300)
+    }, [,navPage]);
 
     useEffect(() => {
         setSortOption(!pageLanguage ? "" : pageLanguage["Recent"]);
@@ -141,7 +148,7 @@ function ManageClaims({ids,colourMode, navPage, pageLanguage}) {
             zIndex: 1000,
         },
         content: {
-            top: '30%',
+            top: '12rem',
             left: '50%',
             right: 'auto',
             bottom: 'auto',
@@ -149,8 +156,9 @@ function ManageClaims({ids,colourMode, navPage, pageLanguage}) {
             padding: '2rem',
             border: '4px solid',
             borderRadius: '12px',
-            borderColor: 'rgba(186, 232, 61, 1)',
-            backgroundColor: '#fff',
+            borderColor: 'var(--dark-white)',
+            backgroundColor: 'var(--black)',
+            opacity: '0.96',
             boxShadow: '0 10px 25px rgba(0, 0, 0, 0.2)',
             maxWidth: '500px',
             width: '100%',
@@ -183,8 +191,8 @@ function ManageClaims({ids,colourMode, navPage, pageLanguage}) {
             ) : (
                 <div className="claim-list">
                     {claims.map((claim, index) => (
-                        <>
-                            <div className="claim-box" onClick={() => displayEvidence(index, claim.id)} key={index}>
+                        <div key={index}>
+                            <div className="claim-box" onClick={() => displayEvidence(index, claim.id)}>
                                 <div className="col-one">
                                     <h3>
                                         {`${claim.title} [${claim.claim_status}]`}
@@ -196,10 +204,6 @@ function ManageClaims({ids,colourMode, navPage, pageLanguage}) {
                                     <div>
                                         <h3>{!pageLanguage ? "" : pageLanguage["Total"]}</h3>
                                         <p>{claim.currency} {claim.amount}</p>
-                                    </div>
-                                    <div>
-                                        <h3>{!pageLanguage ? "" : pageLanguage["Reimbursed"]}</h3>
-                                        <p>{claim.currency} {claim.claim_status === "finance_approved" ? claim.reimbursement_amount : '0.00'}</p>
                                     </div>
                                     <div>
                                         <h3>{!pageLanguage ? "" : pageLanguage["Date"]}</h3>
@@ -219,23 +223,38 @@ function ManageClaims({ids,colourMode, navPage, pageLanguage}) {
                                         }
                                     </div>
                                 )}
+                                <div className="actionButtons SEbtns">
+                                    <button
+                                        className={"button-temp smallRed"}
+                                        onClick={(e) => {
+                                        e.stopPropagation();
+                                        rejectButtonHandler(index)}}>
+                                        {!pageLanguage ? "" : pageLanguage["Reject"]}
+                                    </button>
+                                    <button
+                                        className="button-temp smallGreen"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            approveButtonHandler(index)}}>
+                                        {!pageLanguage ? "" : pageLanguage["Approve"]}
+                                    </button>
+                                </div>
                             </div>
-                            <div className="actionButtons">
-                                <button className="approve button-temp" onClick={() => approveButtonHandler(index)}>{!pageLanguage ? "" : pageLanguage["Approve"]}</button>
-                                <button className={"button-temp"} onClick={() => rejectButtonHandler(index)}>{!pageLanguage ? "" : pageLanguage["Reject"]}</button>
-                            </div>
+                            {console.log("Modal condition:", selectedAction.index === index && selectedAction.action === "reject")}
                             <Modal isOpen={(selectedAction.index === index && selectedAction.action === "reject")} onRequestClose={() => setSelectedAction({ index: null, action: null })} contentLabel="Log out pop up" style={rejectPopupStyle}>
-                                <div className="form-box">
-                                    <label>{!pageLanguage ? "" : pageLanguage["Reason for Rejection"]}:</label>
+                                <div className="popup-box">
+                                    <div className="popup-header">
+                                        <label className="popup-txt">{!pageLanguage ? "" : pageLanguage["Reason for Rejection"]}:</label>
+                                        <button onClick={() => rejectClaim(claim.id, index)}>{!pageLanguage ? "" : pageLanguage["Send"]}</button>
+                                    </div>
                                     <textarea
                                         value={rejectionReason}
                                         onChange={(e) => setRejectionReason(e.target.value)}
                                         placeholder={!pageLanguage ? "" : pageLanguage["Enter reason..."]}
                                     />
-                                    <button onClick={() => rejectClaim(claim.id, index)}>{!pageLanguage ? "" : pageLanguage["Send"]}</button>
                                 </div>
                             </Modal>
-                        </>
+                        </div>
                     ))}
                 </div>
             )}

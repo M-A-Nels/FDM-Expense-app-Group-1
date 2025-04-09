@@ -10,7 +10,6 @@ import {useEffect, useRef, useState} from "react";
 function UnsubmittedClaims({userData,navPage,colourMode,setNavPage,setClaimIdForEdit,pageLanguage}) {
     const [unsubmittedClaims, setUnsubmittedClaims] = useState([]);
     const [sortOption, setSortOption] = useState("Recent");
-    const [expand, setExpand] = useState([]);
     const [images, setImages] = useState([]);
     const [showDetails, setShowDetails] = useState(null);
     const dropdownRef = useRef(null);
@@ -18,6 +17,9 @@ function UnsubmittedClaims({userData,navPage,colourMode,setNavPage,setClaimIdFor
 
     useEffect(() => {
         getSortedUnsubmittedClaims(null,"recent");
+        setTimeout(() => {
+            getSortedUnsubmittedClaims(null,"recent");
+        },300)
     }, [,navPage]);
 
     useEffect(() => {
@@ -66,7 +68,6 @@ function UnsubmittedClaims({userData,navPage,colourMode,setNavPage,setClaimIdFor
             sort: sort,
         }).then((response) => {
             setUnsubmittedClaims(response.data);
-            setExpand(new Array(unsubmittedClaims.length).fill(false));
             setShowDetails(null);
             if (sort === "recent") {
                 setSortOption(pageLanguage["Recent"]);
@@ -181,7 +182,7 @@ function UnsubmittedClaims({userData,navPage,colourMode,setNavPage,setClaimIdFor
                     <h3>{!pageLanguage ? "" : pageLanguage["No claims"]}</h3>
                 </div>
             ) : (
-                <div className="claim-section">
+                <div className="claim-section unsub">
                     <div className="claim-list">
                         {unsubmittedClaims.map((claim, index) => {
                             return (

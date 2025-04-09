@@ -35,8 +35,8 @@
             "claims";
     }
 
-    .main-content {
-        gap: 0;
+    .claim-section.unsub {
+        margin-top: -1rem;
     }
 
     #submitAll,  .claim-list{

@@ -18,6 +18,7 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId, pa
     const [images, setImages] = useState({});
     const [isSmallScreen, setIsSmallScreen] = useState(false);
     const [errorPopUp, setErrorPopUp] = useState(false);
+    const [editImgUrl, setEditImgUrl] = useState(null);
 
     useEffect(() => {
         const handleResize = () => {
@@ -42,7 +43,10 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId, pa
                 claim_id: claimId
             }).then((response) => {
                 setClaims(response.data);
+                let img = response.data["0"].image.replace(/\\/g, '/')
+                setEditImgUrl(img);
                 setClaimId(null);
+                setImages([img])
             }).catch((error) => {console.log(error)});
         }
     }, [claimId]);
@@ -51,7 +55,7 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId, pa
         if (e.target.id === "amount") {
             let val = e.target.value;
             val*=100;
-            val = Math.round(val);
+            val = Math.floor(val);
             val/=100;
             const updatedClaims = [...claims];
             updatedClaims[index] = { ...updatedClaims[index], [e.target.name]: val };
@@ -115,29 +119,32 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId, pa
     // Here I am assuming the backend will send array of ids of the cliams submitted so send list of claims -> recieve claims id in order-> then send corresponding images
     const saveClaims = (e) => {
         if (validateClaims()) {
-            axios.post("http://127.0.0.1:8000/api/addClaimData/", {
-                user_id: userData.current.id,
-                claims: claims,
-            }).then(response => {
-                const claimIds = response.data;
-                return Promise.all(
-                    claimIds.map((id, index) => {
-                        if (images[index]) {
-                            const formData = new FormData();
+            if (editImgUrl) {
+                updateClaim();
+            } else {
+                axios.post("http://127.0.0.1:8000/api/addClaimData/", {
+                    user_id: userData.current.id,
+                    claims: claims,
+                }).then(response => {
+                    const claimIds = response.data;
+                    return Promise.all(
+                        claimIds.map((id, index) => {
+                            if (images[index]) {
+                                const formData = new FormData();
 
-                            formData.append("proof", images[index]);
-                            formData.append("claim_id", id);
+                                formData.append("proof", images[index]);
+                                formData.append("claim_id", id);
 
-                            return axios.post("http://127.0.0.1:8000/api/addClaimImages/", formData, {
-                                headers: { "Content-Type": "multipart/form-data" }
-                            });
-                        }
-                    }).filter(req => req !== undefined)
-                );
-            })
-                .catch(error => {
+                                return axios.post("http://127.0.0.1:8000/api/addClaimImages/", formData, {
+                                    headers: {"Content-Type": "multipart/form-data"}
+                                });
+                            }
+                        }).filter(req => req !== undefined)
+                    );
+                }).catch(error => {
                     console.error("Error submitting claims:", error);
                 });
+            }
         } else {
             setErrorPopUp(true);
         }
@@ -153,36 +160,41 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId, pa
     const submitButtonHandler = (e) => {
         e.preventDefault(e);
         if (validateClaims()) {
-            axios.post("http://127.0.0.1:8000/api/addClaimData/", {
-                user_id: userData.current.id,
-                claims: claims,
-            }).then(response => {
-                const claimIds = response.data;
-                return Promise.all(
-                    claimIds.map((id, index) => {
-                        if (images[index]) {
-                            const formData = new FormData();
-
-                            formData.append("proof", images[index]);
-                            formData.append("claim_id", id);
-
-                            return axios.post("http://127.0.0.1:8000/api/addClaimImages/", formData, {
-                                headers: { "Content-Type": "multipart/form-data" }
-                            });
-                        }
-                    }).filter(req => req !== undefined)
-                ).then(() => {
+            if (editImgUrl) {
+                updateClaim();
+            } else {
+                axios.post("http://127.0.0.1:8000/api/addClaimData/", {
+                    user_id: userData.current.id,
+                    claims: claims,
+                }).then(response => {
+                    const claimIds = response.data;
                     return Promise.all(
-                        claimIds.map(id => {
-                            return axios.post("http://127.0.0.1:8000/api/submitClaim/", {
-                                id: id
-                            });
-                        })
-                    );
+                        claimIds.map((id, index) => {
+                            if (images[index]) {
+                                const formData = new FormData();
+
+                                formData.append("proof", images[index]);
+                                formData.append("claim_id", id);
+
+                                return axios.post("http://127.0.0.1:8000/api/addClaimImages/", formData, {
+                                    headers: { "Content-Type": "multipart/form-data" }
+                                });
+                            }
+                        }).filter(req => req !== undefined)
+                    ).then(() => {
+                        return Promise.all(
+                            claimIds.map(id => {
+                                return axios.post("http://127.0.0.1:8000/api/submitClaim/", {
+                                    id: id
+                                });
+                            })
+                        );
+                    });
+                }).catch(error => {
+                    console.error("Error submitting claims:", error);
                 });
-            }).catch(error => {
-                console.error("Error submitting claims:", error);
-            });
+
+            }
             switchPages(2);
         } else {
             setErrorPopUp(true);
@@ -198,6 +210,7 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId, pa
     const switchPages = (num) => {
         setClaims([{}]);
         setImages({});
+        setEditImgUrl(null)
         setNavPage(num);
     }
 
@@ -223,6 +236,20 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId, pa
             justifyItems: 'left',
         },
     };
+
+    const updateClaim = () => {
+        if (validateClaims()) {
+            axios.post("http://127.0.0.1:8000/api/updateClaimData/", {
+                user_id: userData.current.id,
+                claims: claims,
+                img_url: editImgUrl,
+            }).catch(error => {
+                console.error("Error submitting claims:", error);
+            });
+        } else {
+            setErrorPopUp(true);
+        }
+    }
 
     return (
         <div className="addClaim">
@@ -280,9 +307,11 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId, pa
                                         <label>{!pageLanguage ? "" : pageLanguage["Proof (Image)"]}:</label>
                                         <input type="file" name="image" onChange={(e) => handleFileChange(index, e)} required={true} />
                                     </div>
-                                    {images[index] ? (
+                                    {editImgUrl? (
+                                        <img src={editImgUrl} alt={!pageLanguage ? "" : pageLanguage["Proof Preview"]}/>
+                                    ) : images[index] ? (
                                         <img src={URL.createObjectURL(images[index])} alt={!pageLanguage ? "" : pageLanguage["Proof Preview"]}/>
-                                    ) : (
+                                    ) :  (
                                         <span>{!pageLanguage ? "" : pageLanguage["No image selected"]}</span>
                                     )}
                                     <button className="smallRed" type="button" onClick={() => {deleteButtonHandler(index)}}>{!pageLanguage ? "" : pageLanguage["Delete"]}</button>
