@@ -1,40 +1,111 @@
 import './styles/App.css';
+import './styles/AddClaim.css';
+import './styles/Buttons.css';
 import axios from "axios";
-import {useEffect, useState} from "react";
+import {useEffect, useRef, useState} from "react";
+import Modal from "react-modal";
 
 
-function AddClaim({userData,colourMode,navPage,setNavPage,claimId}) {
-    const [claims, setClaims] = useState([{}]);
+function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId, pageLanguage}) {
+    const [claims, setClaims] = useState([{
+        vendor: "",
+        title: "",
+        type: "",
+        description: "",
+        amount: "",
+        currency: "",
+    }]);
     const [images, setImages] = useState({});
-    const [savedClaimIds, setSavedClaimIds] = useState({});
+    const [isSmallScreen, setIsSmallScreen] = useState(false);
+    const [errorPopUp, setErrorPopUp] = useState(false);
+
+    useEffect(() => {
+        const handleResize = () => {
+            if (window.innerWidth <= 655) {
+                setIsSmallScreen(true);
+            } else {
+                setIsSmallScreen(false);
+            }
+        };
+
+        window.addEventListener('resize', handleResize);
+        handleResize();
+
+        return () => {
+            window.removeEventListener('resize', handleResize);
+        };
+    }, []);
 
     useEffect(() => {
         if (claimId !== null) {
-            axios.post("http://localhost:8000/api/getUnsubmittedClaim", {
-                id: claimId
+            axios.post("http://127.0.0.1:8000/api/getUnsubmittedClaim/", {
+                claim_id: claimId
             }).then((response) => {
                 setClaims(response.data);
+                setClaimId(null);
             }).catch((error) => {console.log(error)});
         }
-    }, []);
+    }, [claimId]);
 
     const handleClaimChange = (index, e) => {
-        const updatedClaims = [...claims];
-        updatedClaims[index] = { ...updatedClaims[index], [e.target.name]: e.target.value };
-        setClaims(updatedClaims);
+        if (e.target.id === "amount") {
+            let val = e.target.value;
+            val*=100;
+            val = Math.round(val);
+            val/=100;
+            const updatedClaims = [...claims];
+            updatedClaims[index] = { ...updatedClaims[index], [e.target.name]: val };
+            setClaims(updatedClaims);
+        }
+        else {
+            const updatedClaims = [...claims];
+            updatedClaims[index] = { ...updatedClaims[index], [e.target.name]: e.target.value };
+            setClaims(updatedClaims);
+        }
+
+    };
+
+    const validateClaims = () => {
+        for (const claim of claims) {
+            if (!claim.title || !claim.type || !claim.vendor ||
+                !claim.amount || !claim.currency || !claim.description) {
+                return false;
+            }
+        }
+
+        for (let i = 0; i < claims.length; i++) {
+            if (!images[i]) {
+                return false;
+            }
+        }
+
+        return true;
     };
 
     const addButtonHandler = () => {
-        setClaims([...claims, {
+        setClaims([...claims,{
             vendor: "",
             title: "",
             type: "",
-            date: new Date(Date.now()).toLocaleDateString('en-GB'),
             description: "",
             amount: "",
             currency: "",
         }]);
+
+        setImages((prevImages) => ({
+            ...prevImages,
+            [claims.length]: null
+        }));
     };
+
+    const deleteButtonHandler = (index) => {
+        setClaims(prev => prev.filter((_, i) => i !== index));
+        setImages(prev => {
+            const newImages = {...prev};
+            delete newImages[index];
+            return newImages;
+        });
+    }
 
     const handleFileChange = (index, e) => {
         const file = e.target.files[0];
@@ -42,110 +113,191 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId}) {
     };
 
     // Here I am assuming the backend will send array of ids of the cliams submitted so send list of claims -> recieve claims id in order-> then send corresponding images
-    const saveClaims = () => {
-        axios.post("http://localhost:8000/api/addClaimData", claims)
-            .then(response => {
+    const saveClaims = (e) => {
+        if (validateClaims()) {
+            axios.post("http://127.0.0.1:8000/api/addClaimData/", {
+                user_id: userData.current.id,
+                claims: claims,
+            }).then(response => {
                 const claimIds = response.data;
-                setSavedClaimIds(claimIds);
                 return Promise.all(
                     claimIds.map((id, index) => {
                         if (images[index]) {
                             const formData = new FormData();
 
-                            formData.append("image", images[index]);
-                            formData.append("id", id);
+                            formData.append("proof", images[index]);
+                            formData.append("claim_id", id);
 
-                            return axios.post("http://localhost:8000/api/addClaimImages", formData, {
+                            return axios.post("http://127.0.0.1:8000/api/addClaimImages/", formData, {
                                 headers: { "Content-Type": "multipart/form-data" }
                             });
                         }
                     }).filter(req => req !== undefined)
                 );
             })
-            .catch(error => {
-                console.error("Error submitting claims:", error);
-            });
+                .catch(error => {
+                    console.error("Error submitting claims:", error);
+                });
+        } else {
+            setErrorPopUp(true);
+        }
+
     };
 
     const saveButtonHandler = (e) => {
         e.preventDefault();
         saveClaims();
-        switchPages();
+        switchPages(1);
     }
 
     const submitButtonHandler = (e) => {
-        e.preventDefault();
-        saveClaims();
-        savedClaimIds.map((claim) => {
-            axios.post("http://localhost:8000/api/submitClaim", {
-                id: claim.id,
-            }).catch((error) => {console.log(error)});
-        })
+        e.preventDefault(e);
+        if (validateClaims()) {
+            axios.post("http://127.0.0.1:8000/api/addClaimData/", {
+                user_id: userData.current.id,
+                claims: claims,
+            }).then(response => {
+                const claimIds = response.data;
+                return Promise.all(
+                    claimIds.map((id, index) => {
+                        if (images[index]) {
+                            const formData = new FormData();
 
-        switchPages();
+                            formData.append("proof", images[index]);
+                            formData.append("claim_id", id);
+
+                            return axios.post("http://127.0.0.1:8000/api/addClaimImages/", formData, {
+                                headers: { "Content-Type": "multipart/form-data" }
+                            });
+                        }
+                    }).filter(req => req !== undefined)
+                ).then(() => {
+                    return Promise.all(
+                        claimIds.map(id => {
+                            return axios.post("http://127.0.0.1:8000/api/submitClaim/", {
+                                id: id
+                            });
+                        })
+                    );
+                });
+            }).catch(error => {
+                console.error("Error submitting claims:", error);
+            });
+            switchPages(2);
+        } else {
+            setErrorPopUp(true);
+        }
+
     }
 
     const cancelButtonHandler = (e) => {
         e.preventDefault();
-        switchPages();
+        switchPages(2);
     }
 
-    const switchPages = () => {
+    const switchPages = (num) => {
         setClaims([{}]);
         setImages({});
-        setSavedClaimIds({});
-        setNavPage(1);
+        setNavPage(num);
     }
 
+    const errorStyle = {
+        overlay: {
+            backgroundColor: 'rgba(0, 0, 0, 0.5)',
+            zIndex: 1000,
+        },
+        content: {
+            top: '30%',
+            left: '50%',
+            right: 'auto',
+            bottom: 'auto',
+            transform: 'translate(-50%, -50%)',
+            padding: '2rem',
+            border: '4px solid',
+            borderRadius: '12px',
+            borderColor: 'rgba(186, 232, 61, 1)',
+            backgroundColor: '#fff',
+            boxShadow: '0 10px 25px rgba(0, 0, 0, 0.2)',
+            maxWidth: '500px',
+            width: '100%',
+            justifyItems: 'left',
+        },
+    };
+
     return (
-        <form>
-            {claims.map((claim, index) => (
-                <div key={index}>
-                    <label>Title:</label>
-                    <input type="text" name="title" value={claim.title} onChange={(e) => handleClaimChange(index, e)} required={true} />
+        <div className="addClaim">
+            <Modal isOpen={errorPopUp} onRequestClose={() => setErrorPopUp(false)} contentLabel={!pageLanguage ? "" : pageLanguage["Add Claim Error Popup"]} style={errorStyle}>
+                <button className={'x'} onClick={() => setErrorPopUp(false)}>x</button>
+                <p className={'error-text'}>{!pageLanguage ? "" : pageLanguage["Please answer all inputs"]}</p>
+            </Modal>
+            <div className="all-forms">
+                <button className="smallPurple" type="button" onClick={addButtonHandler}>+ {!pageLanguage ? "" : pageLanguage["Add Another Claim"]}</button>
+                {[...claims].reverse().map((claim, reversed) => {
+                    const index = claims.length - 1 - reversed;
+                    return (
+                        <div key={index}>
+                            <div className="form-box" key={index}>
+                                <form>
+                                    <label>{!pageLanguage ? "" : pageLanguage["Title"]}:</label>
+                                    <input type="text" placeholder={!pageLanguage ? "" : pageLanguage["Title"]} name="title" value={claim.title} onChange={(e) => handleClaimChange(index, e)} required={true} />
 
-                    <label>Type:</label>
-                    <select name="type" value={claim.type} onChange={(e) => handleClaimChange(index, e)} required={true}>
-                        <option value="">Select Type</option>
-                        <option value="travel">Travel</option>
-                        <option value="food">Food</option>
-                        <option value="accommodation">accommodation</option>
-                        <option value="other">Other</option>
-                    </select>
+                                    <label>{!pageLanguage ? "" : pageLanguage["Type"]}:</label>
+                                    <select name="type" value={claim.type} onChange={(e) => handleClaimChange(index, e)} required={true}>
+                                        <option value="">{!pageLanguage ? "" : pageLanguage["Select Type"]}</option>
+                                        <option value="travel">{!pageLanguage ? "" : pageLanguage["Travel"]}</option>
+                                        <option value="food">{!pageLanguage ? "" : pageLanguage["Food"]}</option>
+                                        <option value="accommodation">{!pageLanguage ? "" : pageLanguage["Accommodation"]}</option>
+                                        <option value="other">{!pageLanguage ? "" : pageLanguage["Other"]}</option>
+                                    </select>
 
-                    <label>Vendors:</label>
-                    <input type="text" name="vendor" value={claim.vendor} onChange={(e) => handleClaimChange(index, e)} required={true} />
+                                    <label>{!pageLanguage ? "" : pageLanguage["Vendors"]}:</label>
+                                    <input type="text" placeholder={!pageLanguage ? "" : pageLanguage["Vendors"]} name="vendor" value={claim.vendor} onChange={(e) => handleClaimChange(index, e)} required={true} />
 
-                    <label>Description:</label>
-                    <textarea name="description" value={claim.description} onChange={(e) => handleClaimChange(index, e)} required={true}></textarea>
-
-                    <label>Currency & Amount:</label>
-                    <select name="currency" value={claim.currency} onChange={(e) => handleClaimChange(index, e)} required={true}>
-                        <option value="GBP">GBP - £</option>
-                        <option value="EUR">EUR - €</option>
-                        <option value="USD">USD - $</option>
-                        <option value="CAD">CAD - $</option>
-                        <option value="CHF">CHF - Fr</option>
-                        <option value="PLN">PLN - zł</option>
-                        <option value="ZAR">ZAR - R</option>
-                        <option value="HKD">HKD - $</option>
-                        <option value="SGD">SGD - $</option>
-                        <option value="CNY">CNY - ¥</option>
-                        <option value="AUD">AUD - $</option>
-                        <option value="NZD">NZD - $</option>
-                    </select>
-                    <input type="number" name="amount" value={claim.amount} onChange={(e) => handleClaimChange(index, e)} required={true}/>
-
-                    <label>Proof (Image):</label>
-                    <input type="file" name="image" onChange={(e) => handleFileChange(index, e)} required={true}/>
-                </div>
-            ))}
-
-            <button type="button" onClick={addButtonHandler}>Add Another Claim</button>
-            <button type="button" onClick={cancelButtonHandler}>cancel</button>
-            <button type="button" onClick={saveButtonHandler}>Save</button>
-            <button type="submit" onClick={submitButtonHandler}>Submit</button>
-        </form>
+                                    <label>{!pageLanguage ? "" : pageLanguage["Currency, Amount"]}:</label>
+                                    <div>
+                                        <select id="currency" name="currency" value={claim.currency} onChange={(e) => handleClaimChange(index, e)} required={true}>
+                                            <option value="" disabled>{!pageLanguage ? "" : (isSmallScreen ? pageLanguage["CUR"] : pageLanguage["Currency"])}</option>
+                                            <option value="GBP">GBP - £</option>
+                                            <option value="EUR">EUR - €</option>
+                                            <option value="USD">USD - $</option>
+                                            <option value="CAD">CAD - $</option>
+                                            <option value="CHF">CHF - Fr</option>
+                                            <option value="PLN">PLN - zł</option>
+                                            <option value="ZAR">ZAR - R</option>
+                                            <option value="HKD">HKD - $</option>
+                                            <option value="SGD">SGD - $</option>
+                                            <option value="CNY">CNY - ¥</option>
+                                            <option value="AUD">AUD - $</option>
+                                            <option value="NZD">NZD - $</option>
+                                        </select>
+                                        <input type="number" name="amount" min="0" step="0.01" id="amount" placeholder={!pageLanguage ? "" : pageLanguage["Amount"]} value={claim.amount} onChange={(e) => handleClaimChange(index, e)} required={true}/>
+                                    </div>
+                                    <div id="description">
+                                        <label>{!pageLanguage ? "" : pageLanguage["Description"]}:</label>
+                                        <textarea name="description" value={claim.description} onChange={(e) => handleClaimChange(index, e)} required={true}></textarea>
+                                    </div>
+                                    <div id="proof">
+                                        <label>{!pageLanguage ? "" : pageLanguage["Proof (Image)"]}:</label>
+                                        <input type="file" name="image" onChange={(e) => handleFileChange(index, e)} required={true} />
+                                    </div>
+                                    {images[index] ? (
+                                        <img src={URL.createObjectURL(images[index])} alt={!pageLanguage ? "" : pageLanguage["Proof Preview"]}/>
+                                    ) : (
+                                        <span>{!pageLanguage ? "" : pageLanguage["No image selected"]}</span>
+                                    )}
+                                    <button className="smallRed" type="button" onClick={() => {deleteButtonHandler(index)}}>{!pageLanguage ? "" : pageLanguage["Delete"]}</button>
+                                </form>
+                            </div>
+                        </div>
+                    );
+                })}
+            </div>
+            <div className="button-box">
+                <button className="smallRed" type="button" onClick={cancelButtonHandler}>{!pageLanguage ? "" : pageLanguage["Cancel"]}</button>
+                <button className="smallYellow" type="button" onClick={saveButtonHandler}>{!pageLanguage ? "" : pageLanguage["Save"]}</button>
+                <button className="smallGreen" type="submit" onClick={submitButtonHandler}>{!pageLanguage ? "" : pageLanguage["Submit"]}</button>
+            </div>
+        </div>
     );
 }
 

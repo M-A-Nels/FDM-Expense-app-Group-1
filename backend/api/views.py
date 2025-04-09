@@ -1,13 +1,22 @@
+import os
+import time
+
 from django.shortcuts import render
-from django.http import JsonResponse
+from django.http import JsonResponse, HttpResponse, FileResponse
 import MySQLdb   # Pycharm shows that this is an error but it works fine.
 import json
+import datetime
+import csv
 
 from django.views.decorators.csrf import csrf_exempt
+
+from backend import settings
+
 
 # Create your views here.
 
 #  everytime you make a new method please add the path to api/urls.py (this gives the frontend a path to use the method)
+@csrf_exempt
 def get_template(request):
     # Connecting to MySQL
     db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="fdmdb")
@@ -33,7 +42,7 @@ def get_template(request):
     db.close() # DO NOT FORGET THIS
     return JsonResponse(modified_data,safe=False)   # Safe = false is a must otherwise you cant send arrays (by default it accepts dictonary only)
 
-
+@csrf_exempt
 def addclaimData(request):
     if request.method == 'POST':
         # Connecting to MySQL
@@ -48,14 +57,16 @@ def addclaimData(request):
         claim_ids = []
 
         for claim in claims:
+            print("claim:",claim)
             title = claim.get('title', '')
             vendor = claim.get('vendor', '')
             claim_type = claim.get('type', '').lower()
             description = claim.get('description', '')
-            amount = claim.get('amount', '')
+            amount = float(claim.get('amount', ''))
+            currency = claim.get('currency','')
 
             # Claim'id, claim_status, currency are auto-generated/default in database sql so we don't need to add them here
-            cursor.execute("INSERT INTO claim (user_id, title, claim_type, claim_desc, amount) VALUES (%s, %s, %s, %s, %s)", (user_id, title, vendor, claim_type, description, amount))
+            cursor.execute("INSERT INTO claim (user_id, title, vendor, claim_type, claim_desc, amount, currency) VALUES (%s, %s, %s, %s, %s, %s, %s)", (user_id, title, vendor, claim_type, description, amount, currency))
             claim_ids.append(cursor.lastrowid)
 
         db.commit()
@@ -64,8 +75,8 @@ def addclaimData(request):
         return JsonResponse(claim_ids, safe=False)
     else:  
         return JsonResponse({'error': 'Invalid request method'}, status=400)
-    
 
+@csrf_exempt
 def getUnsubmittedClaims(request):
     if request.method == 'POST':
         try:
@@ -81,7 +92,7 @@ def getUnsubmittedClaims(request):
             # Fetch all unsubmitted claims for this user that are not already submitted (i.e. not in SubmittedClaim table)
             cursor.execute(
                 """
-                SELECT c.id, c.title, c.claim_type, c.claim_desc, c.amount, c.vendor
+                SELECT c.id, c.title, c.claim_type, c.claim_desc, c.amount, c.vendor, c.currency
                 FROM claim c
                 WHERE c.user_id = %s
                 AND NOT EXISTS (
@@ -101,7 +112,8 @@ def getUnsubmittedClaims(request):
                     'type': row[2],
                     'description': row[3],
                     'amount': row[4],
-                    'vendor': row[5]
+                    'vendor': row[5],
+                    'currency' : row[6],
                 }
                 claims_list.append(claim_data)
 
@@ -113,8 +125,55 @@ def getUnsubmittedClaims(request):
     else:
         return JsonResponse({'message': 'Only POST allowed'}, status=405)
 
+@csrf_exempt
+def getSingularUnsubmittedClaim(request):
+    if request.method == 'POST':
+        try:
+            body_unicode = request.body.decode('utf-8')
+            body_data = json.loads(body_unicode)
+            claim_id = body_data.get('claim_id')
+            if not claim_id:
+                return JsonResponse({'error': 'claim_id parameter is required'}, status=400)
 
-def getSubmittedClaims(request):
+            db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="fdmdb")
+            cursor = db.cursor()
+
+            cursor.execute("""
+                SELECT c.vendor, c.title, c.claim_type, c.claim_desc, c.amount, c.currency 
+                FROM claim c
+                WHERE c.id = %s 
+                AND NOT EXISTS (
+                    SELECT 1 FROM submitted_claim s WHERE s.claim_id = c.id);
+            """, (claim_id,))
+
+            claim_data = cursor.fetchone()
+            db.close()
+
+            if not claim_data:
+                return JsonResponse({'error': 'Claim not found or already submitted'}, status=404)
+
+            # Format the response to match your frontend structure
+            claim = {
+                "vendor": claim_data[0] or "",
+                "title": claim_data[1] or "",
+                "type": claim_data[2] or "",
+                "description": claim_data[3] or "",
+                "amount": str(claim_data[4]) if claim_data[4] is not None else "",
+                "currency": claim_data[5] or "",
+            }
+
+            # Return as a list with one claim to match your frontend pattern
+            return JsonResponse([claim], safe=False)
+
+        except Exception as e:
+            print(e)
+            return JsonResponse({'error': str(e)}, status=500)
+
+    return JsonResponse({'message': 'Only GET allowed'}, status=405)
+
+
+@csrf_exempt
+def getManageSubmittedClaims(request):
     if request.method == 'POST':
         try:
             # Step 1: Parse user IDs from request
@@ -136,10 +195,11 @@ def getSubmittedClaims(request):
                 cursor.execute(
                     """
                     SELECT c.id, c.title, c.vendor, c.claim_type, c.claim_desc, c.amount, 
-                        s.reimbursement_amount, s.claim_status, s.rejection_reason
+                        s.reimbursement_amount, s.claim_status, s.rejection_reason, c.currency
                     FROM claim c
                     JOIN submitted_claim s ON s.claim_id = c.id
-                    WHERE c.user_id = %s;
+                    WHERE c.user_id = %s 
+                    AND s.claim_status = 'pending';
                     """,
                     (user_id,)
                 )
@@ -156,7 +216,8 @@ def getSubmittedClaims(request):
                         'amount': row[5],
                         'reimbursement_amount': row[6],
                         'claim_status': row[7],
-                        'rejection_reason': row[8]
+                        'rejection_reason': row[8],
+                        'currency': row[9]
                     }
                     claims_list.append(claim_data)
 
@@ -165,72 +226,68 @@ def getSubmittedClaims(request):
             return JsonResponse(claims_list, safe=False)
 
         except Exception as e:
+            print(e)
             return JsonResponse({'error': str(e)}, status=400)
     else:
         return JsonResponse({'message': 'Only POST allowed'}, status=405)
 
-
+@csrf_exempt
 def sortUnsubmittedClaims(request):
     if request.method == 'POST':
         try:
-            # Step 1: Parse user IDs and sort criteria from request
+            # Step 1: Parse user ID and sort criteria from request
             body_unicode = request.body.decode('utf-8')
             body_data = json.loads(body_unicode)
-            user_ids = body_data.get('id')  # expecting string or list
+            user_id = body_data.get('id')  # Now expecting only a string
             sort = body_data.get('sort')
 
-            # Ensure user_ids is always a list
-            if isinstance(user_ids, str):
-                user_ids = [user_ids]
-
             # Step 2: Determine sort criteria
-            # For recent claims, sort by ID (auto-incrementing primary key) since higher ID means more recent claim
-            # For name, sort by title (alphabetical order)
-            # For type, sort by claim_type (alphabetical order)
-            sort_column = 'id' if sort == 'Recent' else 'title' if sort == 'name' else 'claim_type' if sort == 'type' else None
+            sort_column = 'id' if sort == 'recent' else 'title' if sort == 'name' else 'claim_type' if sort == 'type' else None
+            order = 'DESC' if sort == 'recent' or sort == 'type' else 'ASC' if sort == 'name' else 'ASC'
             if sort_column is None:
+                print('Invalid sort criteria',sort)
                 return JsonResponse({'error': 'Invalid sort criteria'}, status=400)
 
-            # Step 3: Connect to DB and fetch sorted claims for all user IDs
+            # Step 3: Connect to DB and fetch sorted claims
             db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="fdmdb")
             cursor = db.cursor()
 
-            # F-strings is needed to allow variable column names in SQL query
-            claims_list = []
-            for user_id in user_ids:
-                query = f"""
-                    SELECT c.id, c.title, c.claim_type, c.claim_desc, c.amount, c.vendor
-                    FROM claim c
-                    WHERE c.user_id = %s
-                    AND NOT EXISTS (
-                        SELECT 1 FROM submitted_claim s WHERE s.claim_id = c.id
-                    )
-                    ORDER BY {sort_column};
-                """
-                cursor.execute(query, (user_id,))
-                claims = cursor.fetchall()
+            query = f"""
+                SELECT c.id, c.title, c.claim_type, c.claim_desc, c.amount, c.vendor, c.currency
+                FROM claim c
+                WHERE c.user_id = %s
+                AND NOT EXISTS (
+                    SELECT 1 FROM submitted_claim s WHERE s.claim_id = c.id
+                )
+                ORDER BY {sort_column} {order};
+            """
+            cursor.execute(query, (user_id,))
+            claims = cursor.fetchall()
 
-                # Step 4: Format data as JSON
-                for row in claims:
-                    claim_data = {
-                        'id': row[0],
-                        'title': row[1],
-                        'type': row[2],
-                        'description': row[3],
-                        'amount': row[4],
-                        'vendor': row[5]
-                    }
-                    claims_list.append(claim_data)
+            # Step 4: Format data as JSON
+            claims_list = []
+            for row in claims:
+                claim_data = {
+                    'id': row[0],
+                    'title': row[1],
+                    'type': row[2],
+                    'description': row[3],
+                    'amount': row[4],
+                    'vendor': row[5],
+                    'currency': row[6],
+                }
+                claims_list.append(claim_data)
 
             db.close()
             return JsonResponse(claims_list, safe=False)
 
         except Exception as e:
+            print(e)
             return JsonResponse({'error': str(e)}, status=400)
     else:
         return JsonResponse({'message': 'Only POST allowed'}, status=405)
-    
 
+@csrf_exempt
 def sortSubmittedClaims(request): 
     if request.method == 'POST':
         try:
@@ -248,8 +305,11 @@ def sortSubmittedClaims(request):
             # For recent claims, sort by ID (auto-incrementing primary key) since higher ID means more recent claim
             # For name, sort by title (alphabetical order)
             # For type, sort by claim_type (alphabetical order)
-            sort_column = 'id' if sort == 'Recent' else 'title' if sort == 'name' else 'claim_type' if sort == 'type' else None
+            sort_column = 'id' if sort == 'recent' else 'title' if sort == 'name' else 'claim_type' if sort == 'type' else None
+            order = 'DESC' if sort == 'recent' or sort == 'type' else 'ASC' if sort == 'name' else 'ASC'
+
             if sort_column is None:
+                print("issue with sort!")
                 return JsonResponse({'error': 'Invalid sort criteria'}, status=400)
 
             # Step 3: Connect to DB and fetch sorted claims for all user IDs
@@ -260,11 +320,13 @@ def sortSubmittedClaims(request):
             for user_id in user_ids:
                 query = f"""
                     SELECT c.id, c.title, c.vendor, c.claim_type, c.claim_desc, c.amount, 
-                    s.reimbursement_amount, s.claim_status, s.rejection_reason
+                    s.reimbursement_amount, s.claim_status, s.rejection_reason, c.currency,
+                    u.f_name, u.l_name, s.date_submitted
                     FROM claim c
+                    JOIN user u on u.id = c.user_id
                     JOIN submitted_claim s ON s.claim_id = c.id
                     WHERE c.user_id = %s
-                    ORDER BY {sort_column};
+                    ORDER BY {sort_column} {order};
                 """
                 cursor.execute(query, (user_id,))
                 claims = cursor.fetchall()
@@ -280,7 +342,10 @@ def sortSubmittedClaims(request):
                         'amount': row[5],
                         'reimbursement_amount': row[6],
                         'claim_status': row[7],
-                        'rejection_reason': row[8]
+                        'rejection_reason': row[8],
+                        'currency': row[9],
+                        'employee_name': row[10] + " " + row[11],
+                        'date': row[12],
                     }
                     claims_list.append(claim_data)
 
@@ -288,12 +353,81 @@ def sortSubmittedClaims(request):
             return JsonResponse(claims_list, safe=False)
 
         except Exception as e:
+            print(e)
             return JsonResponse({'error': str(e)}, status=400)
     else:
         return JsonResponse({'message': 'Only POST allowed'}, status=405)
-    
 
+@csrf_exempt
+def sortManageSubmittedClaims(request):
+    if request.method == 'POST':
+        try:
+            # Step 1: Parse user IDs and sort criteria from request
+            body_unicode = request.body.decode('utf-8')
+            body_data = json.loads(body_unicode)
+            user_ids = body_data.get('id')  # expecting string or list
+            sort = body_data.get('sort')
 
+            # Ensure user_ids is always a list
+            if isinstance(user_ids, str):
+                user_ids = [user_ids]
+
+            # Step 2: Determine sort criteria
+            # For recent claims, sort by ID (auto-incrementing primary key) since higher ID means more recent claim
+            # For name, sort by title (alphabetical order)
+            # For type, sort by claim_type (alphabetical order)
+            sort_column = 'id' if sort == 'recent' else 'title' if sort == 'name' else 'claim_type' if sort == 'type' else None
+            order = 'DESC' if sort == 'recent' or sort == 'type' else 'ASC' if sort == 'name' else 'ASC'
+
+            if sort_column is None:
+                print("issue with sort!")
+                return JsonResponse({'error': 'Invalid sort criteria'}, status=400)
+
+            # Step 3: Connect to DB and fetch sorted claims for all user IDs
+            db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="fdmdb")
+            cursor = db.cursor()
+
+            claims_list = []
+            for user_id in user_ids:
+                query = f"""
+                    SELECT c.id, c.title, c.vendor, c.claim_type, c.claim_desc, c.amount, 
+                    s.reimbursement_amount, s.claim_status, s.rejection_reason, c.currency, s.date_submitted
+                    FROM claim c
+                    JOIN submitted_claim s ON s.claim_id = c.id
+                    WHERE c.user_id = %s
+                    AND s.claim_status = 'pending'
+                    ORDER BY {sort_column} {order};
+                """
+                cursor.execute(query, (user_id,))
+                claims = cursor.fetchall()
+
+                # Step 4: Format data as JSON
+                for row in claims:
+                    claim_data = {
+                        'id': row[0],
+                        'title': row[1],
+                        'vendor': row[2],
+                        'claim_type': row[3],
+                        'claim_desc': row[4],
+                        'amount': row[5],
+                        'reimbursement_amount': row[6],
+                        'claim_status': row[7],
+                        'rejection_reason': row[8],
+                        'currency': row[9],
+                        'date': row[10],
+                    }
+                    claims_list.append(claim_data)
+
+            db.close()
+            return JsonResponse(claims_list, safe=False)
+
+        except Exception as e:
+            print(e)
+            return JsonResponse({'error': str(e)}, status=400)
+    else:
+        return JsonResponse({'message': 'Only POST allowed'}, status=405)
+
+@csrf_exempt
 def deleteClaim(request):
     if request.method == 'POST':
         try:
@@ -312,8 +446,10 @@ def deleteClaim(request):
 
             return JsonResponse({'message': 'Claim deleted successfully'}, status=200)
         except Exception as e:
+            print(e)
             return JsonResponse({'error': str(e)}, status=400)
 
+@csrf_exempt
 def submitClaim(request):
     if request.method == 'POST':
         try:
@@ -326,6 +462,7 @@ def submitClaim(request):
             db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
             cursor = db.cursor()
 
+            print("claimId: ",claim_id)
             cursor.execute("INSERT INTO submitted_claim (claim_id) VALUES (%s)", (claim_id,))
 
             db.commit()  # Make sure to commit changes!
@@ -336,16 +473,16 @@ def submitClaim(request):
             return JsonResponse({'error': str(e)}, status=400)
     else:
         return JsonResponse({'message': 'Only POST allowed'}, status=405)
-    
 
 
+@csrf_exempt
 def rejectClaim(request):
     if request.method == 'POST':
         try:
             # Step 1: Parse claim ID
             body_unicode = request.body.decode('utf-8')
             body_data = json.loads(body_unicode)
-            claim_id = body_data.get('id')
+            claim_id = body_data.get('claimId')
             rejection_reason = body_data.get('rejection_reason')
 
             # Step 2: Update claim status in DB
@@ -354,54 +491,23 @@ def rejectClaim(request):
 
             cursor.execute("UPDATE submitted_claim SET claim_status = 'rejected', rejection_reason = %s WHERE claim_id = %s", (rejection_reason, claim_id))
 
+            cursor.execute("""
+                DELETE FROM claims_under_finance 
+                WHERE claim_id = %s;
+            """,(claim_id,))
+
             db.commit()  # Make sure to commit changes!
             db.close()
 
             return JsonResponse({'message': 'Claim rejected successfully'}, status=200)
         except Exception as e:
+            print(e)
             return JsonResponse({'error': str(e)}, status=400)
     else:
         return JsonResponse({'message': 'Only POST allowed'}, status=405)
     
 
 
-            
-# Part of System Admins views - Needed to get employees user ids under manager
-
-def getEmployeeUserIdsForManager(request):
-   if request.method == 'POST':
-        try:
-            # Step 1: Parse claim ID
-            body_unicode = request.body.decode('utf-8')
-            body_data = json.loads(body_unicode)
-            user_id = body_data.get('id') # Manager's user ID
-
-            # Step 2: Update claim status in DB
-            db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
-            cursor = db.cursor()
-
-            # Step 3: Run SQL to get all employee user IDs under this managers
-            cursor.execute("""
-                SELECT a_emp.user_id
-                FROM user u
-                JOIN account a ON u.id = a.user_id
-                JOIN employee_account ea_manager ON a.id = ea_manager.account_id
-                JOIN manager_account ma ON ma.employee_id = ea_manager.id
-                JOIN employees_under_manager eum ON eum.manager_id = ma.id
-                JOIN employee_account ea_emp ON eum.employee_id = ea_emp.id
-                JOIN account a_emp ON ea_emp.account_id = a_emp.id
-                WHERE u.id = %s
-            """, (user_id,))
-
-            employee_user_ids = [row[0] for row in cursor.fetchall()]
-            db.close()
-
-            return JsonResponse(employee_user_ids, safe=False)
-        except Exception as e:
-            return JsonResponse({'error': str(e)}, status=400)
-   else:
-        return JsonResponse({'message': 'Only POST allowed'}, status=405)
-   
 
 
             
@@ -410,81 +516,84 @@ def getEmployeeUserIdsForManager(request):
 # System Admins views
 @csrf_exempt #for debugging purposes
 def addFormData(request):
-    try:
-        body_unicode = request.body.decode('utf-8')
-        user = json.loads(body_unicode)
-        
-         # Connecting to MySQL
-        db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
+    if request.method == 'POST':
+        try:
+            body_unicode = request.body.decode('utf-8')
+            user = json.loads(body_unicode)
 
-        # the middle man that runs mysql commands
-        cursor = db.cursor()
-        
-        # inserts into table user 
-        # #country should be separate table like role to match design
-        cursor.execute("INSERT INTO user (f_name, l_name, country, dob, job_role) VALUES (%s, %s, %s, %s, %s)", (user['firstName'], user['lastName']), user['country'], user['dob'], user['role'])
-        
-        # get the last row id from the user table to preserve created user_id
-        user_id = cursor.lastrowid
-        
-        # inserts into account table
-        # no dob or country in database tables so left out for now but in form
-        cursor.execute("INSERT INTO account (username, pass, user_id) VALUES (%s, %s, %s)", (user['username'], user['password']),user_id)
-        #get account_id
-        account_id = cursor.lastrowid
-        
-        #finance account should have different login details
-        if user['role'] == 'finance':
-            finance_username = user['username'] + '_finance'
-            cursor.execute("INSERT INTO account (username, pass, user_id) VALUES (%s, %s, %s)", (finance_username, user['password']),user_id)
-            finance_account_id = cursor.lastrowid
-        
-        
-        
-        #validation on manager
-        if user['manager'] == '':
-            manager_id = None
-        else:
-            manager_id = user['manager']
-            
-            
-        #for all create employee accounts
-        cursor.execute("INSERT INTO employee_account (account_id, manger_id) VALUES (%s, %s)", (account_id, manager_id))
-        employee_account_id = cursor.lastrowid
-        
-        #add employee under manager if needed
-        if manager_id is not None:
-            cursor.execute("INSERT INTO employees_under_manager (manager_id, employee_id) VALUES (%s, %s)", (user_id, manager_id))
-            
-            
-            
-        #will need way to distinguish finance managers from regular managers/ currently no finance can be manager
-        #add manager account
-        if user['role'] == 'manager':
-            cursor.execute("INSERT INTO manager_account (employee_id) VALUES (%s)", (employee_account_id))
-            
-        if user['role'] == 'finance':
-            cursor.execute("INSERT INTO finance_account (account_id) VALUES (%s)", (finance_account_id))
-        
-    
-    
-        # Creating return message
-        message = 'User ' + user['firstName'] + ' ' + user['lastName'] + ' has been added to the system. as a ' + user['role']
-        
-        db.commit()
-        db.close() # DO NOT FORGET THIS
-        return JsonResponse(message,safe=False)   # Safe = false is a must otherwise you cant send arrays (by default it accepts dictonary only)
-    except Exception as e:
-        return JsonResponse({'error': str(e)}, status=400)
-    
-    
+             # Connecting to MySQL
+            db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
+
+            # the middle man that runs mysql commands
+            cursor = db.cursor()
+
+            # inserts into table user
+            # #country should be separate table like role to match design
+            cursor.execute("INSERT INTO user (f_name, l_name, country, dob, job_role) VALUES (%s, %s, %s, %s, %s)", (user['firstName'], user['lastName'], user['country'], user['dob'], user['role']))
+
+            # get the last row id from the user table to preserve created user_id
+            user_id = cursor.lastrowid
+
+            # inserts into account table
+            cursor.execute("INSERT INTO account (username, pass, user_id) VALUES (%s, %s, %s)", (user['username'], user['password'],user_id))
+            #get account_id
+            account_id = cursor.lastrowid
+
+            #finance account should have different login details
+            if user['role'] == 'finance':
+                finance_username = user['username'] + '_finance'
+                cursor.execute("INSERT INTO account (username, pass, user_id) VALUES (%s, %s, %s)", (finance_username, user['password'],user_id))
+                finance_account_id = cursor.lastrowid
+
+            #validation on manager
+            if user['manager'] == '':
+                manager_id = None
+            else:
+                manager_id = user['manager']
+
+
+            #for all create employee accounts
+            cursor.execute("INSERT INTO employee_account (account_id) VALUES (%s)", (account_id,))
+            employee_account_id = cursor.lastrowid
+
+            #add employee under manager if needed
+            if manager_id is not None:
+                cursor.execute("INSERT INTO employees_under_manager (manager_id, employee_id) VALUES (%s, %s)", (manager_id,employee_account_id))
+
+
+
+            #will need way to distinguish finance managers from regular managers/ currently no finance can be manager
+            #add manager account
+            if user['role'] == 'manager' or user['add_role'] == 'manager':
+                cursor.execute("INSERT INTO manager_account (employee_id) VALUES (%s)", (employee_account_id,))
+
+            if user['role'] == 'finance':
+                cursor.execute("INSERT INTO finance_account (account_id) VALUES (%s)", (finance_account_id,))
+
+
+
+            # Creating return message
+            message = ''
+            if user['role'] == 'finance':
+                message = 'User ' + user['firstName'] + ' ' + user['lastName'] + ' has been added to the system as ' + user['role']+ ' with additional ' + user['add_role'] + ' role.'
+            else:
+                message = 'User ' + user['firstName'] + ' ' + user['lastName'] + ' has been added to the system. as ' + user['role']
+            db.commit()
+            db.close() # DO NOT FORGET THIS
+            return JsonResponse(message,safe=False)   # Safe = false is a must otherwise you cant send arrays (by default it accepts dictonary only)
+        except Exception as e:
+            return JsonResponse({'error': str(e)}, status=400)
+    else:
+        return JsonResponse({'message': 'Only POST allowed'}, status=405)
+
+@csrf_exempt
 def getUsers(request):
     # Connecting to MySQL
         db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
         cursor = db.cursor()
 
         # command that we want to execute
-        cursor.execute("SELECT id, f_name, l_name FROM user")
+        cursor.execute("SELECT id, f_name, l_name FROM user WHERE f_name != 'system'")
 
         # data from the table. it should be like a 2D array: data[rows][cols]
         data = cursor.fetchall()
@@ -492,7 +601,7 @@ def getUsers(request):
         if not data:
             db.close()
             #return list with message if no users found
-            empty_users = [{'id': -1, 'f_name': 'No users found', 'l_name': ''}]
+            empty_users = [{'id': "", 'firstName': 'No users found', 'lastName': ''}]
             return JsonResponse(empty_users, safe=False)
 
         # create users list in JSON format
@@ -507,22 +616,22 @@ def getUsers(request):
         
         db.close() # DO NOT FORGET THIS
         return JsonResponse(users_list, safe=False)   # Safe = false is a must otherwise you cant send arrays (by default it accepts dictonary only)
-        
- 
+
+@csrf_exempt
 def getManagers(request):
     
         body_unicode = request.body.decode('utf-8')
-        user_id = json.loads(body_unicode)
         # Connecting to MySQL
         db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
         cursor = db.cursor()
 
         # command that we want to execute
-        cursor.execute("SELECT manager_account.id, user.f_name, user.l_name FROM manager_account "
-                       "JOIN employee_account ON manager_account.employee_id = employee_account.id "
-                       "JOIN account ON employee_account.account_id = account.id"
-                       "JOIN user ON account.user_id = user.id"
-                       "WHERE user.id  != $s", (user_id['id'],))
+        cursor.execute("""
+                        SELECT m.id, u.f_name, u.l_name FROM manager_account m
+                       JOIN employee_account e ON m.employee_id = e.id 
+                       JOIN account a ON e.account_id = a.id
+                       JOIN user u ON a.user_id = u.id
+                       """)
 
         # data from the table. it should be like a 2D array: data[rows][cols]
         data = cursor.fetchall()
@@ -530,7 +639,7 @@ def getManagers(request):
         if not data:
             db.close()
             #return list with message if no users found
-            empty_users = [{'id': -1, 'f_name': 'No managers found', 'l_name': ''}]
+            empty_users = [{'id': '', 'firstName': 'No managers found', 'lastName': ''}]
             return JsonResponse(empty_users, safe=False)
 
         # create users list in JSON format
@@ -551,191 +660,230 @@ def getManagers(request):
 def editFormData(request):
     try:
         body_unicode = request.body.decode('utf-8')
-        user = json.loads(body_unicode)
-        #should have user_id, role, manager_id, username, password
-        
-        
-         # Connecting to MySQL
-        db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
+        data = json.loads(body_unicode)
+        user_id = data['id']
+        new_role = data['role']
+        new_manager = data['manager']
+        new_username = data['username']
+        new_password = data['password']
 
-        # the middle man that runs mysql commands
+        print("-",user_id,"-",new_role,"-",new_manager,"-",new_username,"-",new_password)
+
+        db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
         cursor = db.cursor()
-        
-        #get account_ids
-        cursor.execute("SELECT id, username, pass FROM account WHERE user_id = %s", (user['id']))
-        account_ids = cursor.fetchall()
-        for row in account_ids:
-            if row[1].endswith('_finance'):
-                finance_account_id = row[0]
-            else:
-                account_id = row[0]
-                old_username = row[1]
-                old_password = row[2]
-                
-        cursor.execute("SELECT id FROM employee_account WHERE account_id = %s", (account_id))
-        employee_account_id = cursor.fetchone()[0]
-        
-        #check if role has changed
-        cursor.execute("SELECT job_role FROM user WHERE id = %s", (user['id']))
-        old_role = cursor.fetchone()
-        if old_role[0] != user['role']:
-            
-            #update role
-            cursor.execute("UPDATE user SET job_role = %s WHERE id = %s", (user['role'], user['id']))
-            
-            #updating all tables
-            #upgrading account permissions
-            if old_role[0] == 'employee':
-                if user['role'] == 'manager':
-                    #create manager account
-                    cursor.execute("INSERT INTO manager_account (employee_id) VALUES (%s)", (employee_account_id))
-                    #no need to add to employee under manager table as no employees under yet
-                elif user['role'] == 'finance':
-                    #create finance login details
-                    finance_username = user['username'] + '_finance'
-                    #uses username and password from form
-                    cursor.execute("INSERT INTO account (username, pass, user_id) VALUES (%s, %s, %s)", (finance_username, user['password']),user['id'])
-                    #get account_id
-                    created_finance_account_id = cursor.lastrowid
-                    #insert into finance account
-                    cursor.execute("INSERT INTO finance_account (account_id) VALUES (%s)", (created_finance_account_id))
-            elif old_role[0] == 'manager':
-                #downgrading account permissions
-                if user['role'] == 'employee':
-                    #remove from manager_account
-                    cursor.execute("DELETE FROM manager_account WHERE employee_id = %s", (employee_account_id))
-                    #remove from employees under manager should be auto as on DELETE CASCADE
-                #upgrading account permissions
-                elif user['role'] == 'finance':
-                    #create finance login details
-                    finance_username = user['username'] + '_finance'
-                    #uses username and password from form
-                    cursor.execute("INSERT INTO account (username, pass, user_id) VALUES (%s, %s, %s)", (finance_username, user['password']),user['id'])
-                    #get account_id
-                    created_finance_account_id = cursor.lastrowid
-                    #insert into finance account
-                    cursor.execute("INSERT INTO finance_account (account_id) VALUES (%s)", (created_finance_account_id))
-            elif old_role[0] == 'finance':
-                #downgrading account permissions
-                #for either employee or manager should remove finance account
-                cursor.execute("DELETE FROM account WHERE id = %s", (finance_account_id))
-                #has on DELETE CASCADE so should remove from finance account table
-                
-                #would have employee account always
-                #Would I need to check if manager account exists?
-                if user['role'] == 'manager':
-                    #check if manager account exists
-                    cursor.execute("SELECT manager_account.id FROM manager_account WHERE employee_id = %s", (employee_account_id))
-                    
-                    manager_id = cursor.fetchone()
-                    if manager_id is None:
-                        #create manager account
-                        cursor.execute("INSERT INTO manager_account (employee_id) VALUES (%s)", (employee_account_id))
-                        
-                elif user['role'] == 'employee':
-                    #check if manager account exists
-                    cursor.execute("SELECT manager_account.id FROM manager_account WHERE employee_id = %s", (employee_account_id))
-                    manager_id = cursor.fetchone()
-                    if manager_id is not None:
-                        #delete manager account
-                        cursor.execute("DELETE FROM manager_account WHERE employee_id = %s", (employee_account_id))
-            
-                    
-        #check if manager has changed
-        cursor.execute("SELECT manager_id FROM employee_account WHERE id = %s", (employee_account_id))
-        old_manager = cursor.fetchone()
-        
-        #may need validation will check in tests
-        
-        if old_manager[0] != user['manager_id']:
-            #update manager
-            #get employee_account_id of user's employee account
-            #update manager there
-            cursor.execute("UPDATE employee_account SET manager_id = %s WHERE id = %s", (user['manager_id'], employee_account_id))
-            #update employees under manager table
-            #if old_manager is not None, remove from employees under manager table
-            if old_manager[0] is not None:
-                cursor.execute("DELETE FROM employees_under_manager WHERE manager_id = %s AND employee_id = %s", (old_manager[0], user['id']))
-            #if new manager is not None, add to employees under manager table
-            if user['manager_id'] != '':
-                cursor.execute("INSERT INTO employees_under_manager (manager_id, employee_id) VALUES (%s, %s)", (user['manager_id'], user['id']))
-        
-        
-        #check if username has changed
-        if old_username != user['username']:
-            #update username of default account
-            cursor.execute("UPDATE account SET username = %s WHERE id = %s", (user['username'], account_id))
-            #if user is finance should also update finance account
-            if user['role'] == 'finance':
-                finance_username = user['username'] + '_finance'
-                cursor.execute("UPDATE account SET username = %s WHERE id = %s", (finance_username, finance_account_id))
-                
-        #check if password has changed
-        if old_password != user['password']:
-            #update password
-            cursor.execute("UPDATE account SET pass = %s WHERE user_id = %s", (user['password'], user['id'])) #should update both employee and finance account
-        
-        
-        # Creating return message
-        message = 'User ' + user['id'] + ' has been updated'
-        
+
+        cursor.execute("SELECT job_role FROM user WHERE id = %s", (user_id,))
+        current_role = cursor.fetchone()[0]
+        if new_role != "" and current_role != new_role:
+            if current_role == 'finance':
+                cursor.execute("""
+                    DELETE account FROM account
+                    JOIN finance_account ON account.id = finance_account.account_id
+                    JOIN user ON account.user_id = user.id 
+                    WHERE user.id = %s;
+                """, (user_id,))
+            elif current_role == 'manager':
+                cursor.execute("""
+                    DELETE manager_account FROM manager_account
+                    JOIN employee_account ON manager_account.employee_id = employee_account.id
+                    JOIN account ON employee_account.account_id = account.id
+                    WHERE account.user_id = %s
+                """, (user_id,))
+
+            if new_role == 'manager':
+                cursor.execute("""
+                    SELECT employee_account.id FROM employee_account
+                    JOIN account ON employee_account.account_id = account.id
+                    WHERE account.user_id = %s
+                """, (user_id,))
+                employee_id = cursor.fetchone()[0]
+                cursor.execute("INSERT INTO manager_account (employee_id) VALUES (%s)", (employee_id,))
+
+            elif new_role == 'finance':
+                finance_username = f"{new_username}_finance"
+                cursor.execute("INSERT INTO account (username, pass, user_id) VALUES (%s, %s, %s)",
+                               (finance_username, new_password, user_id))
+                new_account_id = cursor.lastrowid
+                cursor.execute("INSERT INTO finance_account (account_id) VALUES (%s)", (new_account_id,))
+
+            cursor.execute("UPDATE user SET job_role = %s WHERE id = %s", (new_role, user_id))
+
+        if new_username != "" and new_password != "":
+            cursor.execute("""
+                UPDATE account SET username = %s, pass = %s 
+                WHERE user_id = %s 
+                AND username NOT LIKE '%\\_finance' ESCAPE '\\'
+            """, (new_username, new_password, user_id))
+        elif new_username:
+            cursor.execute("""
+                UPDATE account SET username = %s 
+                WHERE user_id = %s 
+                AND username NOT LIKE '%\\_finance' ESCAPE '\\'
+            """, (new_username, user_id))
+        elif new_password:
+            cursor.execute("""
+                UPDATE account SET pass = %s 
+                WHERE user_id = %s 
+                AND username NOT LIKE '%\\_finance' ESCAPE '\\'
+            """, (new_password, user_id))
+
+        if new_manager != "":
+            cursor.execute("""
+                SELECT employee_account.id FROM employee_account
+                JOIN account ON employee_account.account_id = account.id
+                WHERE account.user_id = %s
+            """, (user_id,))
+            employee_id = cursor.fetchone()[0]
+
+
+            cursor.execute("""
+                INSERT INTO employees_under_manager (manager_id, employee_id) 
+                VALUES (%s, %s)
+                ON DUPLICATE KEY UPDATE manager_id = VALUES(manager_id)
+            """, (new_manager, employee_id))
+
         db.commit()
-        db.close() # DO NOT FORGET THIS
-        return JsonResponse(message,safe=False)   # Safe = false is a must otherwise you cant send arrays (by default it accepts dictonary only)
+        db.close()
+        return JsonResponse({'status': 'success'})
     except Exception as e:
-        return JsonResponse({'error': str(e)}, status=400)
+        if 'db' in locals():
+            db.rollback()
+            db.close()
+        return JsonResponse({'status': 'failure'}, status=500)
     
 #helper functions
 #def updateEmployeeRole(user_id, new_role):
-    
-    
-    
+
+
+@csrf_exempt
 def login(request):
-    body_unicode = request.body.decode('utf-8')
-    login_data = json.loads(body_unicode) #username and password
+    if request.method == "POST":
+        try:
+            body_unicode = request.body.decode('utf-8')
+            login_data = json.loads(body_unicode) #username and password
+
+            # Connecting to MySQL
+            db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
+            cursor = db.cursor()
+
+            print(str(login_data) + " Login data")
+            #check if username and password match an account
+            cursor.execute("SELECT user_id FROM account WHERE username = %s AND pass = %s", (login_data['username'], login_data['password']))
+            user_id = cursor.fetchone()
+            print(user_id)
+            if user_id is None:
+                db.close()
+                return JsonResponse({'role': 'Invalid'}, status=400)
             
-    # Connecting to MySQL
-    db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
-    cursor = db.cursor()
-    
-    #check if username and password match an account
-    cursor.execute("SELECT user_id FROM account WHERE username = %s AND pass = %s", (login_data['username'], login_data['password']))
-    user_id = cursor.fetchone()
-    if user_id is None:
-        db.close()
-        return JsonResponse({'role': 'Invalid'}, status=400)
-    
-    #get role of user #first check if finance
-    if login_data['username'].endswith('_finance'):
-        message = {'role': 'finance'}
+
+            #get role of user #first check if finance
+            cursor.execute("SELECT id, f_name, l_name, country, job_role FROM user WHERE id = %s", (user_id,))
+            user_data = cursor.fetchone()
+            print(user_data)
+            
+            if user_data[4] == 'finance' and login_data['username'].endswith('_finance'):
+                message = {'id': user_data[0], 'f_name':user_data[1], 'l_name':user_data[2], 'country':user_data[3],'role': 'finance'} #should return finance
+            elif user_data[4] == 'finance': #Finace user not logging in with finance account
+                #Get account ids of user
+                print("Heere")
+                cursor.execute("SELECT id FROM account WHERE user_id = %s", (user_id[0],))
+                account_ids = cursor.fetchall()
+                employee_account_id = account_ids[0]
+                print("Employye account id: ",employee_account_id)
+                #Check if manager accounts exist for this user
+                cursor.execute("SELECT id FROM manager_account WHERE employee_id = (SELECT id FROM employee_account WHERE account_id = %s)", (employee_account_id,))
+
+                manager_account = cursor.fetchone()
+                print(manager_account)
+
+                if manager_account is not None:
+                    own_manager_id = manager_account[0]
+                    employee_user_ids = getEmployeeUserIdsForManager(own_manager_id)
+                    message = {'id': user_data[0], 'f_name':user_data[1], 'l_name':user_data[2], 'country':user_data[3],'role': 'manager', 'employee_user_ids': employee_user_ids} #should return  manager
+                else:
+                    message = {'id': user_data[0], 'f_name':user_data[1], 'l_name':user_data[2], 'country':user_data[3],'role': 'employee'}
+            elif user_data[4] == 'manager':
+                #returns list of employee ids under this manager
+                cursor.execute("""
+                                SELECT manager_account.id 
+                                FROM manager_account 
+                                JOIN employee_account ON employee_account.id = manager_account.employee_id
+                                JOIN account ON employee_account.account_id = account.id
+                                WHERE account.user_id = %s
+                                """, (user_id[0],))
+                own_manager_id = cursor.fetchone()[0]
+                employee_user_ids = getEmployeeUserIdsForManager(own_manager_id)
+                message = {'id': user_data[0], 'f_name':user_data[1], 'l_name':user_data[2], 'country':user_data[3],'role': 'manager', 'employee_user_ids': employee_user_ids} #should return  manager
+            else:
+                #
+                message = {'id': user_data[0], 'f_name':user_data[1], 'l_name':user_data[2], 'country':user_data[3],'role': user_data[4]} #should return employee or admin
+
+            db.close() # DO NOT FORGET THIS
+            return JsonResponse(message,safe=False)   # Safe = false is a must otherwise you cant send arrays (by default it accepts dictonary only)
+        except  Exception as e:
+            print(e)
+            return JsonResponse({'error': str(e)}, status=400)
     else:
-        cursor.execute("SELECT job_role FROM user WHERE id = %s", (user_id[0]))
-        role = cursor.fetchone()
-        message = {'role': role[0]} #should return employee or manager 
-    
-    db.close() # DO NOT FORGET THIS
-    return JsonResponse(message,safe=False)   # Safe = false is a must otherwise you cant send arrays (by default it accepts dictonary only)
-    
+        return JsonResponse([{'error': 'Only POST requests allowed'}], safe=False, status=405)
+  
+            
+# Part of System Admins views - Needed to get employees user ids under manager
+@csrf_exempt
+def getEmployeeUserIdsForManager(manager_user_id):
+    try:
+        db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
+        cursor = db.cursor()
+
+        # Step 3: Run SQL to get all employee user IDs under this managers
+
+        #cursor.execute("""
+        #    SELECT a_emp.user_id
+        #    FROM user u
+        #    JOIN account a ON u.id = a.user_id
+        #    JOIN employee_account ea_manager ON a.id = ea_manager.account_id
+        #    JOIN manager_account ma ON ma.employee_id = ea_manager.id
+        #    JOIN employees_under_manager eum ON eum.manager_id = ma.id
+        #    JOIN employee_account ea_emp ON eum.employee_id = ea_emp.id
+        #    JOIN account a_emp ON ea_emp.account_id = a_emp.id
+        #    WHERE u.id = %s """, (user_id,))
+
+
+        cursor.execute("""
+                       SELECT a.user_id FROM account a
+                       JOIN employee_account e ON a.id = e.account_id
+                       JOIN employees_under_manager em ON e.id = em.employee_id
+                       AND em.manager_id = %s""",(manager_user_id,))
+
+        employee_user_ids = [row[0] for row in cursor.fetchall()]
+        db.close()
+
+        return employee_user_ids
+    except  Exception as e:
+        print(e)
+        return JsonResponse({'error': str(e)}, status=400)
+
+@csrf_exempt
 def deleteUser(request):
     #request should hold user id
-     # Connecting to MySQL
-    db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
-    cursor = db.cursor()
-    
     #delete user from user table
     try:
-        cursor.execute("DELETE FROM user WHERE user_id = %s", (request['id']))
+        body_unicode = request.body.decode('utf-8')
+        data = json.loads(body_unicode)
+        user_id = data['id']
+        db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
+        cursor = db.cursor()
+        cursor.execute("DELETE FROM user WHERE id = %s", (user_id,))
         #will test where it deletes from other tables for now just from user
         #but should delete from other tables as well
         db.commit()
     except Exception as e:
         db.close()
-        return JsonResponse({'error': str(e)}, status=400)
-    
+        return JsonResponse({'status': 'failure'}, status=400)
+
     db.close() # DO NOT FORGET THIS
-    return JsonResponse('User has been deleted',safe=False)   # Safe = false is a must otherwise you cant send arrays (by default it accepts dictonary only)
-    
-    
+    return JsonResponse({'status': 'success'},safe=False)   # Safe = false is a must otherwise you cant send arrays (by default it accepts dictonary only)
+
+@csrf_exempt
 def deleteAccount(request):
     #request should hold account id and user id
      # Connecting to MySQL
@@ -781,23 +929,38 @@ def deleteAccount(request):
 def addClaimImages(request):
     if request.method == 'POST':
         try:
-            body_unicode = request.body.decode('utf-8')
-            body_data = json.loads(body_unicode)
-            claim_id = body_data.get('claimId')
-            proof_url = body_data.get('proofUrl')  # URL pointing to the proof (image)
+            proof_file = request.FILES.get('proof')
+            claim_id = request.POST.get('claim_id')
+
+            if not proof_file or not claim_id:
+                print("Image is missing?")
+                return JsonResponse({'error': 'Missing proof file or claim ID'}, status=400)
+
+            file_ext = os.path.splitext(proof_file.name)[1]
+            filename = f"proof_{claim_id}_{int(time.time())}{file_ext}"
+
+            filepath = os.path.join('proofs', filename)
+            full_path = os.path.join(settings.MEDIA_ROOT, filepath)
+
+            os.makedirs(os.path.dirname(full_path), exist_ok=True)
+
+            with open(full_path, 'wb+') as destination:
+                for chunk in proof_file.chunks():
+                    destination.write(chunk)
 
             db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
             cursor = db.cursor()
-
-            cursor.execute("INSERT INTO proof (claim_id, proof_url) VALUES (%s, %s)", (claim_id, proof_url))
+            cursor.execute(
+                "INSERT INTO proof (claim_id, proof_url) VALUES (%s, %s)",
+                (claim_id, filepath)
+            )
             db.commit()
             db.close()
 
             return JsonResponse({'message': 'Proof added successfully'}, status=200)
         except Exception as e:
-            return JsonResponse({'error': str(e)}, status=400)
-    else:
-        return JsonResponse({'message': 'Only POST allowed'}, status=405)
+            return JsonResponse({'error': str(e)}, status=500)
+    return JsonResponse({'message': 'Only POST allowed'}, status=405)
 
 
 @csrf_exempt
@@ -806,71 +969,30 @@ def financeClaims(request):
         try:
             body_unicode = request.body.decode('utf-8')
             body_data = json.loads(body_unicode)
-            finance_id = body_data.get('financeId')
+            user_id = body_data.get('id')
 
             db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
             cursor = db.cursor()
 
             cursor.execute(
                 """
-                SELECT c.id, c.title, c.claim_type, c.claim_desc, c.amount, c.claim_status, 
-                        s.reimbursement_amount, u.f_name, u.l_name
-                FROM claim c
+                SELECT f.id FROM finance_account f
+                JOIN account a ON a.id = f.account_id
+                JOIN user u ON a.user_id = u.id
+                WHERE u.id = %s;
+                """, (user_id,)
+            )
+            finance_id = cursor.fetchone()[0]
+
+            cursor.execute(
+                """
+                SELECT c.id, c.title, c.claim_type, c.claim_desc, c.amount, s.claim_status, 
+                       s.reimbursement_amount, u.f_name, u.l_name, c.currency
+                FROM claims_under_finance cf
+                JOIN claim c ON cf.claim_id = c.id
                 JOIN submitted_claim s ON s.claim_id = c.id
                 JOIN user u ON c.user_id = u.id
-                WHERE c.claim_status = 'submitted';
-                """
-            )
-            claims = cursor.fetchall()
-
-            claims_list = []
-            for row in claims:
-                claim_data = {
-                    'id': row[0],
-                    'title': row[1],
-                    'claim_type': row[2],
-                    'claim_desc': row[3],
-                    'amount': row[4],
-                    'claim_status': row[5],
-                    'reimbursement_amount': row[6],
-                    'employee_name': f"{row[7]} {row[8]}"
-                }
-                claims_list.append(claim_data)
-
-            db.close()
-            return JsonResponse(claims_list, safe=False)
-        except Exception as e:
-            return JsonResponse({'error': str(e)}, status=400)
-    else:
-        return JsonResponse({'message': 'Only POST allowed'}, status=405)
-
-
-@csrf_exempt
-def sortClaimsFinance(request):
-    if request.method == 'POST':
-        try:
-            body_unicode
-            body_unicode = request.body.decode('utf-8')
-            body_data = json.loads(body_unicode)
-            finance_id = body_data.get('financeId')
-            sort_type = body_data.get('sortType')
-
-            sort_criteria = 'id' if sort_type == 'Recent' else 'title' if sort_type == 'name' else 'claim_type' if sort_type == 'type' else None
-            if sort_criteria is None:
-                return JsonResponse({'error': 'Invalid sort criteria'}, status=400)
-
-            db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
-            cursor = db.cursor()
-
-            cursor.execute(
-                f"""
-                SELECT c.id, c.title, c.claim_type, c.claim_desc, c.amount, c.claim_status, 
-                        s.reimbursement_amount, u.f_name, u.l_name
-                FROM claim c
-                JOIN SubmittedClaim s ON s.claim_id = c.id
-                JOIN user u ON c.user_id = u.id
-                WHERE s.finance_id = %s
-                ORDER BY {sort_criteria};
+                WHERE cf.finance_id = %s;
                 """,
                 (finance_id,)
             )
@@ -886,13 +1008,84 @@ def sortClaimsFinance(request):
                     'amount': row[4],
                     'claim_status': row[5],
                     'reimbursement_amount': row[6],
-                    'employee_name': f"{row[7]} {row[8]}"
+                    'employee_name': f"{row[7]} {row[8]}",
+                    'currency': row[9],
+                }
+                claims_list.append(claim_data)
+            db.close()
+            return JsonResponse(claims_list, safe=False)
+        except Exception as e:
+            print(e)
+            return JsonResponse({'error': str(e)}, status=400)
+    else:
+        return JsonResponse({'message': 'Only POST allowed'}, status=405)
+
+
+@csrf_exempt
+def sortClaimsFinance(request):
+    if request.method == 'POST':
+        try:
+            body_unicode = request.body.decode('utf-8')
+            body_data = json.loads(body_unicode)
+            user_id = body_data.get('id')
+            sort = body_data.get('sort')
+
+            sort_criteria = 'id' if sort == 'recent' else 'title' if sort == 'name' else 'claim_type' if sort == 'type' else None
+            order = 'DESC' if sort == 'recent' or sort == 'type' else 'ASC' if sort == 'name' else 'ASC'
+
+            if sort_criteria is None:
+                print(sort_criteria)
+                return JsonResponse({'error': 'Invalid sort criteria'}, status=400)
+
+            db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
+            cursor = db.cursor()
+
+            cursor.execute("""
+                SELECT f.id FROM finance_account f
+                JOIN account a ON a.id = f.account_id
+                WHERE a.user_id = %s
+            """, (user_id,))
+            finance_id = cursor.fetchone()[0]
+
+            print(sort_criteria,"   ",order,"  ",finance_id)
+
+            cursor.execute(
+                f"""
+                SELECT c.id, c.title, c.claim_type, c.claim_desc, c.amount, s.claim_status,
+                       s.reimbursement_amount, u.f_name, u.l_name, c.currency, s.date_submitted,
+                       c.vendor
+                FROM claims_under_finance cf
+                JOIN claim c ON cf.claim_id = c.id
+                JOIN submitted_claim s ON s.claim_id = c.id
+                JOIN user u ON c.user_id = u.id
+                WHERE cf.finance_id = %s
+                ORDER BY {sort_criteria} {order};
+                """,
+                (finance_id,)
+            )
+            claims = cursor.fetchall()
+
+            claims_list = []
+            for row in claims:
+                claim_data = {
+                    'id': row[0],
+                    'title': row[1],
+                    'claim_type': row[2],
+                    'claim_desc': row[3],
+                    'amount': row[4],
+                    'claim_status': row[5],
+                    'reimbursement_amount': row[6],
+                    'employee_name': f"{row[7]} {row[8]}",
+                    'currency': row[9],
+                    'date' : row[10],
+                    'vendor': row[11],
                 }
                 claims_list.append(claim_data)
 
             db.close()
             return JsonResponse(claims_list, safe=False)
         except Exception as e:
+            print(e)
             return JsonResponse({'error': str(e)}, status=400)
     else:
         return JsonResponse({'message': 'Only POST allowed'}, status=405)
@@ -909,12 +1102,42 @@ def managerApproved(request):
             db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
             cursor = db.cursor()
 
-            cursor.execute("UPDATE claim SET claim_status = 'manager approved' WHERE id = %s", (claim_id,))
+            # getting the user_id from the claim table
+            cursor.execute("SELECT user_id FROM claim WHERE id = %s", (claim_id,))
+            claim_user_id = cursor.fetchone()[0]
+
+            # Getting the country of the user
+            cursor.execute("SELECT country FROM user WHERE id = %s", (claim_user_id,))
+            claim_country = cursor.fetchone()[0]
+
+            # Updating the claim status
+            cursor.execute("UPDATE submitted_claim SET claim_status = 'manager_approved' WHERE claim_id = %s", (claim_id,))
+
+            # Assign claim to a finance team member from the same country who isn't the one that made the claim
+            cursor.execute(
+                """
+                INSERT INTO claims_under_finance (finance_id, claim_id)
+                SELECT f.id, %s 
+                FROM finance_account f
+                JOIN account a ON f.account_id = a.id
+                JOIN user u ON a.user_id = u.id
+                WHERE u.id != %s 
+                AND u.country = %s
+                ORDER BY (
+                    SELECT COUNT(*) FROM claims_under_finance cuf 
+                    WHERE cuf.finance_id = f.id
+                ) ASC
+                LIMIT 1
+                """,
+                (claim_id, claim_user_id, claim_country)
+            )
+
             db.commit()
             db.close()
 
             return JsonResponse({'message': 'Claim approved by manager successfully'}, status=200)
         except Exception as e:
+            print(e)
             return JsonResponse({'error': str(e)}, status=400)
     else:
         return JsonResponse({'message': 'Only POST allowed'}, status=405)
@@ -936,8 +1159,13 @@ def financeApproved(request):
                 cursor.execute("SELECT amount FROM claim WHERE id = %s", (claim_id,))
                 amount = cursor.fetchone()[0]
 
-            cursor.execute("UPDATE claim SET claim_status = 'finance approved' WHERE id = %s", (claim_id,))
-            cursor.execute("UPDATE SubmittedClaim SET reimbursement_amount = %s WHERE claim_id = %s", (amount, claim_id))
+            cursor.execute("UPDATE submitted_claim SET claim_status = 'finance_approved', reimbursement_amount = %s WHERE claim_id = %s", (amount, claim_id))
+
+            # here we make sure the finance member doesn't keep seeing the same thing
+            cursor.execute(
+                "DELETE FROM claims_under_finance WHERE claim_id = %s",
+                (claim_id,)
+            )
 
             db.commit()
             db.close()
@@ -955,21 +1183,97 @@ def getImage(request):
         try:
             body_unicode = request.body.decode('utf-8')
             body_data = json.loads(body_unicode)
-            claim_id = body_data.get('claimId')
+            claim_id = body_data.get('params').get('id')
+            print("claimid: ",claim_id, " getting img")
+            if not claim_id:
+                return JsonResponse({'error': 'Missing claim ID'}, status=400)
 
+            # Connect to database and get the filename
+            db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="fdmdb")
+            cursor = db.cursor()
+            cursor.execute("SELECT proof_url FROM proof WHERE claim_id = %s", (claim_id,))
+            result = cursor.fetchone()
+            db.close()
+
+            if not result or not result[0]:
+                return JsonResponse({'error': 'Image not found in database'}, status=404)
+
+            file_path = '/'+result[0]
+            print(file_path)
+            return JsonResponse({'fileUrl':file_path})
+
+        except Exception as e:
+            print("eRORRO",e)
+            return JsonResponse({'error': str(e)}, status=500)
+
+    else:
+        return JsonResponse([{'error': 'Only GET requests allowed'}], safe=False, status=405)
+
+
+
+
+# -----------------------------------------------------------------------------
+
+# CSV Export Functionality
+# Expected request body:
+# {
+#   "country": "UK",
+#   "start_date": "2024-01-01",
+#   "end_date": "2024-12-31"
+# }
+
+@csrf_exempt
+def export_csv(request):
+    if request.method == 'POST':
+        try:
+            # Parse JSON body
+            body_unicode = request.body.decode('utf-8')
+            body_data = json.loads(body_unicode)
+            country = body_data.get('country')
+            start_date = body_data.get('start_date')  # format: 'YYYY-MM-DD'
+            end_date = body_data.get('end_date')      # format: 'YYYY-MM-DD'
+
+            # Connect to database
             db = MySQLdb.connect(host="127.0.0.1", user="root", passwd="", db="FDMDB")
             cursor = db.cursor()
 
-            cursor.execute("SELECT proof_url FROM proof WHERE claim_id = %s", (claim_id,))
-            image = cursor.fetchone()
+            # Query only finance_approved claims within date range and country
+            cursor.execute("""
+                SELECT c.id, c.title, c.claim_type, c.claim_desc, c.amount, s.claim_status,
+                       s.reimbursement_amount, u.f_name, u.l_name, c.currency
+                FROM claim c
+                JOIN submitted_claim s ON s.claim_id = c.id
+                JOIN user u ON c.user_id = u.id
+                WHERE s.claim_status = 'finance_approved'
+                  AND u.country = %s
+                  AND DATE(s.date_submitted) BETWEEN %s AND %s;
+            """, (country, start_date, end_date))
 
+            claims = cursor.fetchall()
             db.close()
 
-            if image:
-                return JsonResponse({'image': image[0]}, status=200)
-            else:
-                return JsonResponse({'error': 'Image not found'}, status=404)
+            # Prepare CSV response
+            response = HttpResponse(content_type='text/csv')
+            filename = f"FinanceApprovedClaims_{country}_{start_date}_to_{end_date}_{datetime.datetime.now().strftime('%Y-%m-%d_%H-%M-%S')}.csv"
+            response['Content-Disposition'] = f'attachment; filename={filename}'
+
+            writer = csv.writer(response)
+            writer.writerow([
+                'ID', 'Title', 'Claim Type', 'Description', 'Amount',
+                'Claim Status', 'Reimbursement Amount', 'Employee Name', 'Currency'
+            ])
+
+            for row in claims:
+                writer.writerow([
+                    row[0], row[1], row[2], row[3], row[4],
+                    row[5], row[6], f"{row[7]} {row[8]}", row[9]
+                ])
+
+            return response
+
         except Exception as e:
-            return JsonResponse({'error': str(e)}, status=400)
+            print(e)
+            return HttpResponse(f"Error: {str(e)}", status=500)
     else:
-        return JsonResponse({'message': 'Only POST allowed'}, status=405)
+        print("POST ONLY")
+        return HttpResponse("Only POST allowed", status=405)

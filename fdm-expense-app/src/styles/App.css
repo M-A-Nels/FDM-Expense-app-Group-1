@@ -1,27 +1,23 @@
-/* colours ============================================================================================================================================================== */
+/* universal ============================================================================================================================================================== */
 
-:root {
-    /* light mode */
-    --white: rgb(249, 249, 248);
-    --dark-purple: rgb(26, 22, 37);
-    --border-purple: rgba(101, 87, 119, 0.81);
-    --dropdown-purple: rgba(28, 22, 34, 0.97);
-    --dropdown-hover: rgba(51, 45, 68, 0.97);
-    --sort: rgba(249, 248, 250, 0.97);
-    --sort-hover: rgba(235, 232, 238, 0.97);
-    /* dark mode */
-    --dark-white: rgb(183, 182, 192);
-    --black: rgb(18, 16, 19);
-    --side-bar-dark-mode: rgb(43, 40, 52);
-    --border-dark-mode: rgba(136, 126, 151, 0.81);
-    --dropdown-dark-mode: rgb(43, 40, 52, 0.97);
-    --dropdown-hover-dark-mode: rgba(61, 56, 73, 0.97);
-    --sort-dark-mode: rgba(29, 24, 31, 0.97);
-    --sort-hover-dark-mode: rgba(49, 42, 54, 0.97);
-    --sort-border-dark-mode: rgba(125, 116, 137, 0.81);
+.button-temp {
+    background: red;
+    color: orange;
 }
 
-/* universal ============================================================================================================================================================== */
+.logout-txt {
+    color: var(--white);
+    font-size: 1.5rem;
+}
+
+.p-1 {
+    color: var(--light-lime);
+    padding: 1rem 2rem;
+}
+
+.text-left {
+    text-align: left;
+}
 
 /* colours */
 
@@ -58,7 +54,7 @@ h3, p {
 .main-content {
     grid-area: main;
     box-sizing: border-box;
-    padding: 1rem 1rem 1rem 1.5rem;
+    padding: 1.9rem 1rem 1rem 1.5rem;
 }
 
 footer {
@@ -67,8 +63,6 @@ footer {
     text-align: center;
     padding: 1rem;
 }
-
-/*  ============================================================================================================================================================== */
 
 .show {
     display: block;
@@ -86,16 +80,19 @@ footer {
     color: var(--white);
 }
 
-.lightMode .lang-dropdown-menu li {
-    border-top: var(--border-purple) 1px solid;
-    background-color: var(--dropdown-purple);
+.lightMode .nav-box li:hover:not(.currentPage) button{
+    color: var(--lime);
 }
 
 .lightMode .lang-dropdown-menu {
     border-bottom: var(--border-purple) 1px solid;
 }
 
-.lightMode .lang-dropdown-menu li:hover {
+.lightMode .lang-dropdown-menu li {
+    border-top: var(--border-purple) 1px solid;
+    background-color: var(--dropdown-purple);
+}
+.lightMode .lang-dropdown-menu li:hover{
     background-color: var(--dropdown-hover);
 }
 
@@ -104,28 +101,35 @@ footer {
 }
 
 .lightMode .nav-box ul {
-    background-color: var(--white);
-    border: var(--dark-purple) .2rem solid;
+    background-color: var(--dark-purple);
+    border: var(--sort) .1rem solid;
+}
+
+.lightMode .nav-box ul li button {
+    color: var(--white);
+}
+
+.darkMode .nav-box li:hover:not(.currentPage) button{
+    color: var(--light-lime);
 }
 
 .darkMode .main-header, .darkMode footer {
     background-color: var(--side-bar-dark-mode);
 }
 
-.darkMode .lang-dropdown-menu li {
-    border-top: var(--border-dark-mode) 1px solid;
-    background-color: var(--dropdown-dark-mode);
-}
-
 .darkMode .lang-dropdown-menu {
     border-bottom: var(--border-dark-mode) 1px solid;
 }
 
+.darkMode .lang-dropdown-menu li {
+    border-top: var(--border-dark-mode) 1px solid;
+    background-color: var(--dropdown-dark-mode);
+}
 .darkMode .lang-dropdown-menu li:hover {
     background-color: var(--dropdown-hover-dark-mode);
 }
 
-.darkMode .lang-dropdown li, .darkMode button {
+.darkMode .lang-dropdown li, .darkMode .lang-dropdown  button, .darkMode .nav-box li button {
     color: var(--dark-white);
 }
 
@@ -140,9 +144,19 @@ footer {
     display: grid;
     grid-template-areas: 
         "logo nav lang mode";
-    justify-content: space-between;
+    grid-template-columns: 4.5rem auto 5.7rem 3.5rem;
     align-items: center;
     padding: 1rem;
+}
+
+.main-header::before { /* Header shadow */
+    content: "";
+    position: absolute;
+    top: 5.5rem;
+    left: -25px;
+    width: calc(100% + 35px);
+    height: .4rem;
+    background: linear-gradient(to bottom, rgba(19, 17, 21, .75), rgba(19, 17, 21, .1));
 }
 
 .nav-box button, .lang-dropdown button {
@@ -165,8 +179,11 @@ button {
     font-size: 1rem;
 }
 
-.menuBtn {
-    display: none;
+.modeBtn {
+    grid-area: mode;
+    all: unset;
+    justify-self: end;
+    margin-right: .4rem;
 }
 
 /* nav bar */
@@ -176,19 +193,28 @@ button {
     display: flex;
     height: auto;
     width: fit-content;
-    max-width: 100%;
-    gap: 1rem;
+    justify-self: center;
 }
 
 .nav-box ul {
     border-radius: 2rem;
-    padding: 1rem 1.9rem;
+    padding: 0 .9rem;
     display: flex;
-    gap: 3.8rem;
+    gap: 2.3rem;
 }
 
-.nav-box ul li {
+.nav-box ul li:not(.currentPage) {
     cursor: pointer;
+}
+.nav-box ul .currentPage:hover button {
+    cursor: default;
+}
+
+.nav-box ul li button {
+    padding: 1rem .5rem;
+}
+.currentPage button {
+    opacity: .6;
 }
 
 /*  dropdown ============================================================================================================================================================== */
@@ -246,16 +272,11 @@ button {
 }
 
 .darkMode .logo {
-    opacity: 0.85;
+    opacity: 0.9;
 }
 
 .darkMode .modeImg {
     filter: invert(.85);
-}
-
-.modeBtn {
-    grid-area: mode;
-    all: unset;
 }
 
 /* main content ============================================================================================================================================================== */ 
@@ -267,15 +288,14 @@ button {
     color: var(--dark-purple);
 }
 
-.lightMode .sort-dropdown-menu li {
-    border-top: var(--border-purple) 1px solid;
-    background-color: var(--sort);
-}
-
 .lightMode .sort-dropdown-menu {
     border-bottom: var(--border-purple) 1px solid;
 }
 
+.lightMode .sort-dropdown-menu li {
+    border-top: var(--border-purple) 1px solid;
+    background-color: var(--sort);
+}
 .lightMode .sort-dropdown-menu li:hover {
     background-color: var(--sort-hover);
 }
@@ -289,15 +309,14 @@ button {
     border-left: var(--border-purple) .1rem solid;
 }
 
-.darkMode .sort-dropdown-menu li {
-    border-top: var(--sort-border-dark-mode) 1px solid;
-    background-color: var(--sort-dark-mode);
-}
-
 .darkMode .sort-dropdown-menu {
     border-bottom: var(--sort-border-dark-mode) 1px solid;
 }
 
+.darkMode .sort-dropdown-menu li {
+    border-top: var(--sort-border-dark-mode) 1px solid;
+    background-color: var(--sort-dark-mode);
+}
 .darkMode .sort-dropdown-menu li:hover {
     background-color: var(--sort-hover-dark-mode);
 }
@@ -336,6 +355,10 @@ button {
     justify-self: end;
 }
 
+.menuBtn {
+    display: none;
+}
+
 /* claims */
 
 .claim-list {
@@ -368,6 +391,17 @@ button {
 /* 768px - 1024px ============================================================================================================================================================== */
 
 @media (max-width: 1024px) {
+
+    /* header */
+
+    .main-header::before{
+        background: transparent;
+    }
+
+    .logo {
+        margin-top: -.2rem;
+    }
+
     /* open close */
 
     .darkMode, .lightMode {
@@ -375,7 +409,7 @@ button {
         grid-template-areas: 
             "head main"
             "head footer";
-        grid-template-columns: 7.8rem auto;
+        grid-template-columns: 7.6rem auto;
         grid-template-rows: auto 3rem;
     }
 
@@ -386,7 +420,6 @@ button {
     .nav-box ul {
         display: none;
     }
-      
     .nav-box.open ul {
         display: block;
     }
@@ -397,8 +430,8 @@ button {
             "lang"
             ".";
         grid-template-rows: 3.7rem 2.3rem auto;
+        grid-template-columns: auto;
     }
-
     .main-header.open{
         grid-template-areas: 
             "logo lang"
@@ -418,22 +451,26 @@ button {
     .lightMode .menuBtn {
         background-color: var(--dark-purple);
     }
-
     .darkMode .menuBtn {
         background-color: var(--side-bar-dark-mode);
+    }
+    .darkMode .menuBtn img{
         opacity: .85;
     }
-
     .main-header.open .menuBtn {
         left: 13.2rem;
     }
-
-    /* open close end */
 
     .menuBtn img {
         height: 2rem;
         margin: .5rem 0;
     }
+
+    .main-header.open .lang-dropdown {
+        margin: .5rem 0;
+    }
+    
+    /* open close end */
 
     .modeBtn {
         position: absolute;
@@ -443,27 +480,26 @@ button {
 
     footer {
         grid-area: footer;
-        padding: 0 .8rem;
+        grid-column: span 2;
+        padding: .8rem;
     }
 
     .lang-dropdown {
         padding: 0;
     }
 
-    .main-header.open .lang-dropdown {
-        margin: .5rem 0;
-    }
-
     /* nav bar */
 
     .nav-box, .nav-box.open {
         align-self: start;
-        margin-top: .8rem;
+        margin: .8rem 0 0 0;
+        width: 100%;
         display: block;
     }
 
-    .nav-box ul li {
-        padding: .7rem .5rem;
+    .nav-box.open {
+        margin: .8rem .5rem 0 0;
+        width: 95%;
     }
 
     .lightMode .nav-box ul, .darkMode .nav-box ul {
@@ -483,12 +519,7 @@ button {
         background-color: var(--dark-purple);
         border-top: var(--border-purple) .2rem solid;
     }
-
-    .lightMode .nav-box button {
-        color: var(--white);
-    }
-
-    .lightMode .nav-box ul li:hover {
+    .lightMode .nav-box ul li:not(.currentPage):hover {
         background-color: var(--dropdown-hover);
     }
 
@@ -500,15 +531,14 @@ button {
         background-color: var(--side-bar-dark-mode);
         border-top: var(--dark-white) .2rem solid;
     }
-
-    .darkMode .nav-box ul li:hover {
+    .darkMode .nav-box ul li:not(.currentPage):hover {
         background-color: var(--dropdown-hover-dark-mode);
     }
 
     /* main */
 
     .main-content {
-        padding-top: 4.4rem;
+        padding-top: 5.5rem;
         height: auto;
     }
 
@@ -523,15 +553,6 @@ button {
 /* 767px or below ============================================================================================================================================================== */
 
 @media (max-width: 768px) {
-    .darkMode, .lightMode {
-        grid-template-columns: 14rem auto;
-        grid-template-rows: auto 4rem;
-        height: 100vh;
-    }
-
-    .darkMode .nav-box ul li, .lightMode .nav-box ul li {
-        padding: 1rem .6rem;
-    }
 
     .main-content {
         display: grid;
@@ -560,5 +581,3 @@ button {
 
 
 }
-
-/* Login.js */

@@ -1,56 +1,76 @@
-/* main content */
+/* -------------------------------
+   STRUCTURE & LAYOUT
+---------------------------------- */
 
+/* general */
 .main-content {
     min-height: 100%;
     overflow: auto;
 }
 
-/* form */
-
-form {
+.form-box {
     grid-column: span 2;
-    display: grid;
-    grid-template-columns: auto auto 1fr auto;
-    gap: .5rem 1rem;
-    align-items: center;
-    justify-content: center;
+    width: fit-content;
     height: fit-content;
     margin: 0 auto;
-    padding: 1.5rem .5rem;
-    background-color: var(--white);
-    border-radius: 10px;
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-    border: var(--dark-purple) .1rem solid;
 }
 
-label {
-    font-weight: 600;
-    margin-left: .5rem;
+.lightMode .form-box  p.error , .lightMode .form-box  p.success{
+    color: var(--light-lime);
+    grid-column: span 3;
 }
 
-input {
-    margin-right: .5rem;
+/* .lightMode .form-box  input.error, .lightMode .form-box  input.success{
+    border-bottom: 2px solid var(--light-lime);
+    color: var(--light-lime);
 }
 
-.submitBtn {
-    grid-column: span 4;
-    padding: .5rem 1rem;
-    margin: .5rem auto 0 auto;
-    background-color: var(--dark-purple);
-    color: var(--white);
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
+.lightMode .form-box input.error::placeholder, .lightMode .form-box input.success::placeholder{
+    color: var(--light-lime);
+    opacity: .9;
+} */
+
+.darkMode .form-box p.error, .darkMode .form-box p.success{
+    color: var(--white-lime);
 }
+
+/* .darkMode .form-box input.error, .darkMode .form-box input.success{
+    border-bottom: 2px solid var(--white-lime);
+    color: var(--white-lime);
+}
+.darkMode .form-box input.error::placeholder, .darkMode .form-box input.success::placeholder{
+    color: var(--white-lime);
+    opacity: .9;
+} */
+
+
+/* -------------------------------
+   RESPONSIVE LAYOUT
+---------------------------------- */
 
 @media (max-width: 1024px) {
-    form {
-        grid-template-columns: 1fr auto;
-        padding: 1rem .5rem .5rem .5rem;
+    #userSelect label{
+        grid-column: span 1;
     }
+}
 
-    .submitBtn {
-        grid-column: span 2;
-        margin: .2rem auto;
+@media (max-width: 655px) {
+    .admin-box #userSelect select{
+        width: 8.4rem;
+        padding-left: .3rem;
     }
+}
+
+
+.x {
+    text-align: left;
+    color: red;
+    font-weight: 300;
+    font-size: 2rem;
+}
+
+.error-text {
+    text-align: center;
+    font-size: 1.2rem;
+    padding: 2rem;
 }

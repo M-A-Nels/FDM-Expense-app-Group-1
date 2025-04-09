@@ -1,30 +1,40 @@
 import logo from './images/logo1.png';
 import mode from './images/mode.png';
+import menu from './images/menu.png';
 import './styles/App.css';
+import './styles/Colours.css';
 import { useState, useEffect, useRef } from "react";
 import Login from "./Login";
 import Admin from "./Admin";
 import Finance from "./Finance";
-import Employee from "./Employee";
+import EmployeeAndManager from "./EmployeeAndManager";
+import Modal from 'react-modal';
+import LanguagePack from "./Languages.json";
 
 function App() {
 
     const [page, setPage] = useState(0);
     const [navPage, setNavPage] = useState(0);
     const [colourMode, setColourMode] = useState("lightMode");
-    const [userData, setUserData] = useState({});
+    const userData= useRef({});
     const [dropdownOpen, setDropdownOpen] = useState(false);
+    const [isLoggedIn, setIsLoggedIn] = useState(false);
+    const [navbarOpen, setNavbarOpen] = useState(false);
+    const [logOutPopupOpen, setLogOutPopupOpen] = useState(false);
+    const [pageLanguage, setPageLanguage] = useState(LanguagePack['EN-UK']);
+    const [selectedLanguage, setSelectedLanguage] = useState("EN-UK");
 
     const dropdownRef = useRef(null);
 
-    // Test -----------------
     useEffect(() => {
-        setPage(1);
-        setUserData(prev => ({ ...prev, role: "admin" }));
-        setNavPage(0);
-    }, [])
+        setPageLanguage(LanguagePack[selectedLanguage]);
+    },[selectedLanguage]);
 
-    // Test end ------------------
+    useEffect(() => {
+        setTimeout(() => {
+            setPageLanguage(LanguagePack[selectedLanguage]);
+        },1000)
+    },[selectedLanguage]);
 
     const changeColorMode = () => {
         if (colourMode === "lightMode") {
@@ -34,11 +44,16 @@ function App() {
         }
     }
 
+    useEffect(() => {
+        // Only set initial role if the user is logged in
+        if (userData.current.role) {
+            setIsLoggedIn(true);
+        }
+    }, [userData.current.role])
+
     const Logout = () => {
-        window.confirm("Are you sure you want to logout?")
-        setPage(0);
-        setNavPage(0);
-        setUserData({});
+        setLogOutPopupOpen(true);
+        //const logout = window.confirm("Are you sure you want to logout?");
     }
 
     // Handle Dropdown Click
@@ -60,44 +75,126 @@ function App() {
         };
     }, []);
 
+    const logOutAnswer = (b) => {
+        setLogOutPopupOpen(false);
+        if (b) {
+            setPage(0);
+            setNavPage(0);
+            userData.current = {};
+            setIsLoggedIn(false);
+            setNavbarOpen(false);
+        }
+    }
+
+    const logOutPopupStyle = {
+        overlay: {
+            backgroundColor: 'rgba(0, 0, 0, 0.5)',
+            zIndex: 1000,
+        },
+        content: {
+            top: '12rem',
+            left: '50%',
+            right: 'auto',
+            bottom: 'auto',
+            transform: 'translate(-50%, -50%)',
+            padding: '2rem',
+            border: '4px solid',
+            borderRadius: '12px',
+            borderColor: 'var(--dark-white)',
+            backgroundColor: 'var(--black)',
+            opacity: '0.96',
+            boxShadow: '0 10px 25px rgba(0, 0, 0, 0.2)',
+            maxWidth: '500px',
+            width: '100%',
+            justifyItems: 'center',
+        },
+    };
+
     return (
-        <div className={colourMode}>
-            <header className="main-header">
+        <div className={`${colourMode} ${navbarOpen ? 'open' : ''}`}>
+            <header className={`main-header ${navbarOpen ? 'open' : ''}`}>
                 <img src={logo} className="logo" alt="logo" />
-                <nav className="nav-box">
-                    <ul>
-                        {userData.role === "manager" || userData.role === "employee" ? (
-                            <>
-                                <li><button onClick={() => setNavPage(0)}>Submitted Claims</button></li>
-                                <li><button onClick={() => setNavPage(1)}>Unsubmitted Claims</button></li>
-                                {userData.role === "manager" && (
-                                    <li><button onClick={() => setNavPage(3)}>Manager Tab</button></li>
-                                )}
-                            </>
-                        ) : userData.role === "admin" ? (
-                            <>
-                                <li><button onClick={() => setNavPage(0)}>Add New User</button></li>
-                                <li><button onClick={() => setNavPage(1)}>Edit User Account</button></li>
-                            </>
-                        ) : null}
-                        <li><button onClick={Logout}>Logout</button></li>
-                    </ul>
+                {userData.current.role && (
+                    <button className="menuBtn" onClick={() => setNavbarOpen(!navbarOpen)}>
+                        <img src={menu} alt="menu" />
+                    </button>
+                )}
+                <nav className={`nav-box ${navbarOpen ? 'open' : ''}`}>
+                    {isLoggedIn && (
+                        <ul>
+                            {userData.current.role === "manager" || userData.current.role === "employee" ? (
+                                <>
+                                    <li onClick={() => setNavPage(0)} className={navPage === 0 ? "currentPage" : ""}>
+                                        <button>Add Claim</button>
+                                    </li>
+                                    <li onClick={() => setNavPage(1)} className={navPage === 1 ? "currentPage" : ""}>
+                                        <button>Unsubmitted Claims</button>
+                                    </li>
+                                    <li onClick={() => setNavPage(2)} className={navPage === 2 ? "currentPage" : ""}>
+                                        <button>Submitted Claims</button>
+                                    </li>
+                                    {userData.current.role === "manager" && (
+                                        <li onClick={() => setNavPage(3)} className={navPage === 3 ? "currentPage" : ""}>
+                                            <button>Manager</button>
+                                        </li>
+                                    )}
+                                </>
+                            ) : userData.current.role === "admin" ? (
+                                <>
+                                    <li onClick={() => setNavPage(0)} className={navPage === 0 ? "currentPage" : ""}>
+                                        <button>Add New User</button>
+                                    </li>
+                                    <li onClick={() => setNavPage(1)} className={navPage === 1 ? "currentPage" : ""}>
+                                        <button>Edit User Account</button>
+                                    </li>
+                                    <li onClick={() => setNavPage(2)} className={navPage === 2 ? "currentPage" : ""}>
+                                        <button>Delete User</button>
+                                    </li>
+                                </>
+                            ) : userData.current.role === "finance" ? (
+                                <>
+                                    <li onClick={() => setNavPage(0)} className={navPage === 0 ? "currentPage" : ""}>
+                                        <button>Submitted Claims</button>
+                                    </li>
+                                    <li onClick={() => setNavPage(1)} className={navPage === 1 ? "currentPage" : ""}>
+                                        <button>Download Claims</button>
+                                    </li>
+                                </>
+                            ) : null}
+                            <li onClick={Logout}><button>Logout</button></li>
+                            <Modal isOpen={logOutPopupOpen} onRequestClose={() => setLogOutPopupOpen(false)} contentLabel="Log out pop up" style={logOutPopupStyle}>
+                                <p className={'logout-txt'}>{!pageLanguage? "" : pageLanguage["Are you sure you want to log out?"]}</p>
+                                <button className={'logout-txt p-1'} onClick={() => logOutAnswer(true)}>{!pageLanguage? "" : pageLanguage["Yes"]}</button>
+                                <button className={'logout-txt p-1'} onClick={() => logOutAnswer(false)}>{!pageLanguage? "" : pageLanguage["No"]}</button>
+                            </Modal>
+                        </ul>
+                    )}
                 </nav>
                 <div className={`lang-dropdown ${dropdownOpen ? "open" : ""}`} ref={dropdownRef}>
                     <button onClick={toggleDropdown}>
-                        EN-UK
+                        {selectedLanguage}
                         <svg className={`arrow ${dropdownOpen ? "rotated" : ""}`} width="14" height="14" viewBox="0 0 24 24">
                             <path d="M7 10l5 5 5-5z" fill="currentColor" />
                         </svg>
                     </button>
                     {dropdownOpen && (
                         <ul className="lang-dropdown-menu">
-                            <li data-value="EN-UK">EN-UK</li>
-                            <li data-value="EN-US">EN-US</li>
+                            <li onClick={() => {setSelectedLanguage("EN-UK")}} data-value="EN-UK">EN-UK</li>
+                            <li onClick={() => {setSelectedLanguage("EN-US")}} data-value="EN-US">EN-US</li>
+                            <li onClick={() => {setSelectedLanguage("EN-CA")}} data-value="EN-CA">EN-CA</li>
+                            <li onClick={() => {setSelectedLanguage("FR-CA")}} data-value="FR-CA">FR-CA</li>
+                            <li onClick={() => {setSelectedLanguage("EN-AU")}} data-value="EN-AU">EN-AU</li>
+                            <li onClick={() => {setSelectedLanguage("EN-NZ")}} data-value="EN-NZ">EN-NZ</li>
+                            <li onClick={() => {setSelectedLanguage("EN-SG")}} data-value="EN-SG">EN-SG</li>
+                            <li onClick={() => {setSelectedLanguage("EN-MY")}} data-value="EN-MY">EN-MY</li>
+                            <li onClick={() => {setSelectedLanguage("EN-HK")}} data-value="EN-HK">EN-HK</li>
+                            <li onClick={() => {setSelectedLanguage("DE")}} data-value="DE">DE</li>
+                            <li onClick={() => {setSelectedLanguage("POL")}} data-value="POL">POL</li>
+                            <li onClick={() => {setSelectedLanguage("中文")}} data-value="中文">中文</li>
                         </ul>
                     )}
                 </div>
-                <button className="modeButton" onClick={changeColorMode}>
+                <button className="modeBtn" onClick={changeColorMode}>
                     <img src={mode} className="modeImg" alt="DarkMode image" />
                 </button>
             </header>
@@ -105,15 +202,13 @@ function App() {
             <main className='main-content'>
                 {
                     page === 0 ? (
-                        <Login setPage={setPage} userData={userData} setUserData={setUserData} colourMode={colourMode} />
+                        <Login setPage={setPage} userData={userData} colourMode={colourMode} pageLanguage={pageLanguage}/>
                     ) : page === 1 ? (
-                        <Admin userData={userData} colourMode={colourMode} navPage={navPage} setNavPage={setNavPage} page={page}/>
+                        <Admin userData={userData} colourMode={colourMode} navPage={navPage} setNavPage={setNavPage} page={page} pageLanguage={pageLanguage}/>
                     ) : page === 2 ? (
-                        <Finance userData={userData} colourMode={colourMode} />
+                        <Finance userData={userData} colourMode={colourMode} navPage={navPage} pageLanguage={pageLanguage}/>
                     ) : page === 3 ? (
-                        <Employee userData={userData} colourMode={colourMode} navPage={navPage} setNavPage={setNavPage} />
-                    ) : page === 4 ? (
-                        <Employee userData={userData} colourMode={colourMode} navPage={navPage} setNavPage={setNavPage} />
+                        <EmployeeAndManager userData={userData} colourMode={colourMode} navPage={navPage} setNavPage={setNavPage} pageLanguage={pageLanguage}/>
                     ) : (
                         <div>
                             An Error has Occurred!
@@ -123,7 +218,7 @@ function App() {
             </main>
 
             <footer>
-                <small>&copy; {(new Date).getFullYear()} J. Alam, V. Malkova, M. Nelson, K. Kumar, I. Hussain, O. Kanisirin. All rights reserved.</small>
+                <small>&copy; {(new Date).getFullYear()} J. Alam, V. Malkova, M. Nelson, K. Kumar, I. Hussain. All rights reserved.</small>
             </footer>
 
         </div>
