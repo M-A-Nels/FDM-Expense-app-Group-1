@@ -57,7 +57,7 @@ p.login-error {
 }
 
 .QrCode img {
-    height: calc(100vh - 25rem);
+    height: min(calc(100vh - 30rem), calc(100vw - 13rem));
     min-height: 14rem;
     object-fit: cover;
     padding-top: .4rem;

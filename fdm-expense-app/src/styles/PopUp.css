@@ -3,6 +3,14 @@
     font-size: 1.5rem;
 }
 
+.x {
+    position: absolute;
+    top: .7rem;
+    right: 1rem;
+    font-weight: 600;
+    font-size: 2rem;
+}
+
 .p-1 {
     color: var(--light-lime);
     padding: 1rem 2rem;

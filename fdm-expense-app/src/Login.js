@@ -14,7 +14,7 @@ function Login({ setPage, userData, colourMode, pageLanguage }) {
     const [invalidFields, setInvalidFields] = useState({ username: false, password: false });
     const [OtpLogin, setOtpLogin] = useState(false);
     const [otp, setOtp] = useState("");
-    const [qrCode, setQrCode] = useState(false);
+    const [showQrCode, setshowQrCode] = useState(false);
 
     const login = (e) => {
         e.preventDefault();
@@ -91,8 +91,8 @@ function Login({ setPage, userData, colourMode, pageLanguage }) {
         });
     };
 
-    const showQr = async (event) => {
-        setQrCode(!qrCode);
+    const toggleQR = async (event) => {
+        setshowQrCode(!showQrCode);
         event.preventDefault();
     }
 
@@ -120,15 +120,15 @@ function Login({ setPage, userData, colourMode, pageLanguage }) {
                 <div>
                     <form className="qr-form" onSubmit={OtpCheck} onKeyDown={handleKeyPress}>
                         <button className="bigGreen" onClick={() => resetLogin()}>Back to Login</button>
-                        {qrCode ? (
-                            <button className="smallPurple" onClick={(event)=>showQr(event)}>Show QR Code</button>
-                        ) : (
+                        {showQrCode ? (
                             <>
-                                <button className="smallPurple" onClick={(event)=>showQr(event)}>Hide QR Code</button>
+                            <button className="smallPurple" onClick={(event)=>toggleQR(event)}>Hide QR Code</button>
                                 <div className='QrCode'>
                                     <img src={qrcode} alt="QR Code" />
                                 </div>
                             </>
+                        ) : (
+                            <button className="smallPurple" onClick={(event)=>toggleQR(event)}>Show QR Code</button>
                         )}
                         <p>Please enter the OTP on the authenticator app</p>
                         <input

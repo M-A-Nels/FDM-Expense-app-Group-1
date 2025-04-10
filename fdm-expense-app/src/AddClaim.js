@@ -1,6 +1,7 @@
 import './styles/App.css';
 import './styles/AddClaim.css';
 import './styles/Buttons.css';
+import './styles/PopUp.css';
 import axios from "axios";
 import {useEffect, useRef, useState} from "react";
 import Modal from "react-modal";
@@ -220,7 +221,7 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId, pa
             zIndex: 1000,
         },
         content: {
-            top: '30%',
+            top: '12rem',
             left: '50%',
             right: 'auto',
             bottom: 'auto',
@@ -228,12 +229,13 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId, pa
             padding: '2rem',
             border: '4px solid',
             borderRadius: '12px',
-            borderColor: 'rgba(186, 232, 61, 1)',
-            backgroundColor: '#fff',
+            borderColor: 'var(--dark-white)',
+            backgroundColor: 'var(--black)',
+            opacity: '0.96',
             boxShadow: '0 10px 25px rgba(0, 0, 0, 0.2)',
             maxWidth: '500px',
             width: '100%',
-            justifyItems: 'left',
+            justifyItems: 'center',
         },
     };
 
@@ -254,8 +256,8 @@ function AddClaim({userData,colourMode,navPage,setNavPage,claimId,setClaimId, pa
     return (
         <div className="addClaim">
             <Modal isOpen={errorPopUp} onRequestClose={() => setErrorPopUp(false)} contentLabel={!pageLanguage ? "" : pageLanguage["Add Claim Error Popup"]} style={errorStyle}>
-                <button className={'x'} onClick={() => setErrorPopUp(false)}>x</button>
-                <p className={'error-text'}>{!pageLanguage ? "" : pageLanguage["Please answer all inputs"]}</p>
+                <button className={'popup-txt x'} onClick={() => setErrorPopUp(false)}>x</button>
+                <p className={'popup-txt error-text'}>{!pageLanguage ? "" : pageLanguage["Please answer all inputs"]}</p>
             </Modal>
             <div className="all-forms">
                 <button className="smallPurple" type="button" onClick={addButtonHandler}>+ {!pageLanguage ? "" : pageLanguage["Add Another Claim"]}</button>

@@ -210,12 +210,12 @@ function FinanceClaimView({ids,colourMode, approvable, navPage, pageLanguage}) {
                             <div className="claim-box" onClick={() => displayEvidence(index, claim.id)}>
                                 <div className="col-one">
                                     <h3>
-                                        {`${claim.title} [${claim.claim_status}]`}
+                                        {claim.title}
                                     </h3>
                                     <p>{`${claim.vendor} (${claim.claim_type})`}</p>
                                     <p>{!pageLanguage ? "" : pageLanguage["employee"]}: {claim.employee_name}</p>
                                 </div>
-                                <div className="col-two">
+                                <div className="col-two finance">
                                     <div>
                                         <h3>{!pageLanguage ? "" : pageLanguage["Total"]}</h3>
                                         <p>{claim.currency} {claim.amount}</p>

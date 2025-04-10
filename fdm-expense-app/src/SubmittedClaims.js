@@ -1,6 +1,5 @@
 import './styles/App.css';
 import './styles/Claims.css';
-import './styles/Buttons.css';
 import menuIcon from './images/menu.png';
 import axios from "axios";
 import {useEffect, useRef, useState} from "react";
@@ -130,30 +129,34 @@ function SubmittedClaims({ids,colourMode, navPage, pageLanguage}) {
                     {claims.map((claim,index) => {
                         const approved = claim.claim_status === "finance_approved";
                         const rejected = claim.claim_status === "rejected";
-                        // remove _ from claim_type
-                        const claim_status = claim.claim_type.replace(/_/g, " ");
+                        const claim_status = claim.claim_status.replace(/_/g, " ");
                         return (
                         <div
                             className={`claim-box ${approved ? "approved-box" : rejected ? "rejected-box" : ""}`}
                             onClick={() => displayEvidence(index, claim.id)} key={index}>
                             <div className="col-one">
-                                <h3 className={approved ? "approved" : rejected ? "rejected" : ""}>
-                                    {`${claim.title} [${claim_status}]`}
-                                </h3>
+                                <div className="claim-title">
+                                    <h3 className={approved ? "approved" : rejected ? "rejected" : ""}>
+                                        {claim.title}
+                                    </h3>
+                                    <span className={claim.status === "pending" ? "" : rejected ? "rejected" : "approved"}>
+                                        {claim_status}
+                                    </span>
+                                </div>
                                 <p>{`${claim.vendor} (${claim.claim_type})`}</p>
-                                <p>{!pageLanguage ? "" : pageLanguage["employee"]}: {claim.employee_name}</p>
                             </div>
-                            <div className="col-two">
-                                {approved && (
+                            <div className="col-two submitted">
+                                {approved ? (
                                     <div className="approved">
                                         <h3>{!pageLanguage ? "" : pageLanguage["Reimbursed"]}</h3>
-                                        <p>{claim.currency} {claim.claim_status === "finance_approved" ? claim.reimbursement_amount : '0.00'}</p>
+                                        <p>{`${claim.currency} ${claim.reimbursement_amount} / ${claim.amount}`}</p>
                                     </div>
-                                )}
+                                ) : (
                                 <div>
                                     <h3>{!pageLanguage ? "" : pageLanguage["Total"]}</h3>
                                     <p>{claim.currency} {claim.amount}</p>
                                 </div>
+                             )}
                                 <div>
                                     <h3>{!pageLanguage ? "" : pageLanguage["Date"]}</h3>
                                     <p>{new Date(claim.date).toLocaleDateString("en-GB")}</p>

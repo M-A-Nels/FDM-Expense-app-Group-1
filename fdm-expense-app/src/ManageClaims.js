@@ -46,6 +46,7 @@ function ManageClaims({ids,colourMode, navPage, pageLanguage}) {
             id: ids,
             sort: sort,
         }).then((response) => {
+            console.log("Received claims:", response.data); /* doesn't show employee name */
             setClaims(response.data);
             setDropdownOpen(false);
             if (sort === "recent") {
@@ -120,7 +121,7 @@ function ManageClaims({ids,colourMode, navPage, pageLanguage}) {
     const rejectClaim = (claimId, index) => {
         axios.post("http://localhost:8000/api/rejectClaim/", {
             claimId: claimId,
-            reason: rejectionReason
+            rejection_reason: rejectionReason
         }).then(() => {
             getSortedManagerClaims(null,"recent");
         }).catch((error) => {console.log(error)});
@@ -194,10 +195,10 @@ function ManageClaims({ids,colourMode, navPage, pageLanguage}) {
                             <div className="claim-box" onClick={() => displayEvidence(index, claim.id)}>
                                 <div className="col-one">
                                     <h3>
-                                        {`${claim.title} [${claim.claim_status}]`}
+                                        {claim.title}
                                     </h3>
                                     <p>{`${claim.vendor} (${claim.claim_type})`}</p>
-                                    <p>{!pageLanguage ? "" : pageLanguage["employee"]}: {claim.employee_name}</p>
+                                    {/* <p>{!pageLanguage ? "" : pageLanguage["employee"]}: {claim.employee_name}</p> */}
                                 </div>
                                 <div className="col-two">
                                     <div>

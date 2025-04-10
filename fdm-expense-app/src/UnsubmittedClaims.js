@@ -192,7 +192,7 @@ function UnsubmittedClaims({userData,navPage,colourMode,setNavPage,setClaimIdFor
                                             <h3>{claim.title}</h3>
                                             <p>{`${claim.vendor} (${claim.type})`}</p>
                                         </div>
-                                        <div className="col-two" onClick={() => displayEvidence(index, claim.id)}>
+                                        <div className="col-two unsub" onClick={() => displayEvidence(index, claim.id)}>
                                             <div>
                                                 <h3>{!pageLanguage ? "" : pageLanguage["Total"]}</h3>
                                                 <p>{claim.currency} {claim.amount}</p>
@@ -213,7 +213,7 @@ function UnsubmittedClaims({userData,navPage,colourMode,setNavPage,setClaimIdFor
                                                 </div>
                                             </div>
                                         )}
-                                        <div className="actionButtons">
+                                        <div className="actionButtons unsub">
                                             <button className="smallRed" onClick={() => { deleteButtonHandler(claim.id) }}>
                                                 {!pageLanguage ? "" : pageLanguage["Delete"]}
                                             </button>
