@@ -5,7 +5,6 @@ import './styles/ManageClaims.css';
 import './styles/PopUp.css'
 import axios from "axios";
 import {useEffect, useRef, useState} from "react";
-import menuIcon from "./images/menu.png";
 import Modal from 'react-modal';
 Modal.setAppElement('#root');
 
@@ -47,6 +46,7 @@ function ManageClaims({ids,colourMode, navPage, pageLanguage}) {
             id: ids,
             sort: sort,
         }).then((response) => {
+            console.log("Received claims:", response.data); /* doesn't show employee name */
             setClaims(response.data);
             setDropdownOpen(false);
             if (sort === "recent") {
@@ -121,7 +121,7 @@ function ManageClaims({ids,colourMode, navPage, pageLanguage}) {
     const rejectClaim = (claimId, index) => {
         axios.post("http://localhost:8000/api/rejectClaim/", {
             claimId: claimId,
-            reason: rejectionReason
+            rejection_reason: rejectionReason
         }).then(() => {
             getSortedManagerClaims(null,"recent");
         }).catch((error) => {console.log(error)});
@@ -195,10 +195,10 @@ function ManageClaims({ids,colourMode, navPage, pageLanguage}) {
                             <div className="claim-box" onClick={() => displayEvidence(index, claim.id)}>
                                 <div className="col-one">
                                     <h3>
-                                        {`${claim.title} [${claim.claim_status}]`}
+                                        {claim.title}
                                     </h3>
                                     <p>{`${claim.vendor} (${claim.claim_type})`}</p>
-                                    <p>{!pageLanguage ? "" : pageLanguage["employee"]}: {claim.employee_name}</p>
+                                    {/* <p>{!pageLanguage ? "" : pageLanguage["employee"]}: {claim.employee_name}</p> */}
                                 </div>
                                 <div className="col-two">
                                     <div>
@@ -216,11 +216,7 @@ function ManageClaims({ids,colourMode, navPage, pageLanguage}) {
                                             <h3>{!pageLanguage ? "" : pageLanguage["Description"]}</h3>
                                             <p>{claim.claim_desc}</p>
                                         </div>
-                                        {img.current ?
                                             <img src={img.current} alt={`Evidence ${claim.id}`} />
-                                            :
-                                            <img src={menuIcon} alt={`Evidence ${claim.id}`} />
-                                        }
                                     </div>
                                 )}
                                 <div className="actionButtons SEbtns">
@@ -240,7 +236,6 @@ function ManageClaims({ids,colourMode, navPage, pageLanguage}) {
                                     </button>
                                 </div>
                             </div>
-                            {console.log("Modal condition:", selectedAction.index === index && selectedAction.action === "reject")}
                             <Modal isOpen={(selectedAction.index === index && selectedAction.action === "reject")} onRequestClose={() => setSelectedAction({ index: null, action: null })} contentLabel="Log out pop up" style={rejectPopupStyle}>
                                 <div className="popup-box">
                                     <div className="popup-header">

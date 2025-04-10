@@ -20,12 +20,6 @@
     }
 }
 
-@media (max-width: 830px) {
-    h2.unsub {
-        height: 5rem;
-    }
-}
-
 @media (max-width: 768px) {
     .actionButtons.SEbtns {
         grid-template-columns: auto auto;

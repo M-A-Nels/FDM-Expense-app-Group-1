@@ -50,10 +50,17 @@ p.login-error {
     font-weight: 500;
 }
 
+/* qr code */
+
+.qr-form .smallPurple:hover {
+    color: var(--border-purple) !important;
+}
+
 .QrCode img {
-    max-height: calc(100vh - 25rem);
+    height: min(calc(100vh - 30rem), calc(100vw - 13rem));
+    min-height: 14rem;
     object-fit: cover;
-    padding-top: 1rem;
+    padding-top: .4rem;
 }
 
 .login .qr-form {
@@ -61,8 +68,15 @@ p.login-error {
 }
 
 .qr-form p {
-    color: var(--white);
     text-align: center;
+}
+
+.lightMode .qr-form p {
+    color: var(--white);
+    opacity: .9;
+}
+.darkMode .qr-form p {
+    color: var(--dark-white);
 }
 
 .qr-form input {

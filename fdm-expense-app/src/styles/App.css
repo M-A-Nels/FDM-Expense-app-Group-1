@@ -60,6 +60,29 @@ textArea:focus {
     outline: none;
 }
 
+/* remove select outline */
+select {
+    outline: none;
+}
+select:focus {
+    outline: none;
+}
+select:focus-visible {
+    outline: none;
+}
+
+/* remove input outline */
+
+input {
+    outline: none;
+}
+input:focus {
+    outline: none;
+}
+input:focus-visible {
+    outline: none;
+}
+
 /* header ============================================================================================================================================================== */
 
 /* colours */

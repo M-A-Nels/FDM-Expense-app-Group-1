@@ -3,6 +3,14 @@
     font-size: 1.5rem;
 }
 
+.x {
+    position: absolute;
+    top: .7rem;
+    right: 1rem;
+    font-weight: 600;
+    font-size: 2rem;
+}
+
 .p-1 {
     color: var(--light-lime);
     padding: 1rem 2rem;
@@ -38,4 +46,29 @@
     font-size: 1.1rem;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
     box-sizing: border-box;
+}
+
+.approve-amount {
+    display: grid;
+    grid-template-columns: 17rem 7rem 5rem;
+    grid-template-rows: auto auto;
+    gap: 1rem;
+    align-items: end;
+}
+
+.approve-amount select {
+    height: 1.8rem;
+}
+
+.approve-amount .currency {
+    grid-row: 2;
+    grid-column: 1;
+    margin-left: auto;
+    margin-right: .5rem;
+}
+
+.approve-amount input {
+    grid-row: 2;
+    grid-column: 2;
+    height: 1.4rem;
 }

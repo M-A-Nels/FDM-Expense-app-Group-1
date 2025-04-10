@@ -125,6 +125,22 @@
     height: fit-content;
 }
 
+.claim-title {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+}
+
+.claim-title span {
+    width: fit-content;
+    font-size: .9rem;
+    margin-left: 1rem;
+    padding: .2rem .5rem .3rem .5rem;
+    border: var(--white) .1rem solid;
+    border-radius: 1rem;
+    text-align: center;
+}
+
 .rejectionReason {
     margin-top: 1rem;
 }
@@ -186,6 +202,27 @@
     }
 }
 
+@media (max-width: 780px) {
+    .col-two.submitted div {
+        display: grid;
+        grid-template-columns: auto;
+        grid-template-rows: auto auto;
+    }
+
+    .claim-title {
+        display: grid;
+        grid-template-columns: auto;
+        grid-template-rows: auto auto;
+        align-items: center;
+    }
+    .claim-title span {
+        margin: 0;
+    }
+    .claim-title span.approved {
+        width: 4.3rem;
+    }
+}
+
 @media (max-width: 768px) {
 
     .main-content {
@@ -214,7 +251,7 @@
     }
 
     .col-two div {
-        grid-template-columns: 3.6rem auto;
+        grid-template-columns: 5rem auto;
     }
 
     .details {
@@ -234,4 +271,52 @@
     .actionButtons button {
         width: 5.7rem;
     }
+}
+
+@media (max-width: 640px) {
+    .col-two.finance div, .col-two.unsub div {
+        display: grid;
+        grid-template-columns: auto;
+        grid-template-rows: auto auto;
+    }
+    
+    .details {
+        grid-template-columns: auto;
+        grid-template-rows: auto auto auto;
+    }
+
+    .details img {
+        margin-left: 1.5rem;
+    }
+}
+
+@media (max-width: 620px) {
+    .details {
+        grid-template-columns: auto;
+        grid-template-rows: auto auto auto;
+    }
+
+    .details img {
+        margin-left: 1.5rem;
+    }
+
+    /* buttons */
+    .actionButtons:not(.unsub) {
+        grid-template-columns: auto 6rem;
+    }
+    .actionButtons.unsub {
+        grid-template-columns: auto auto auto;
+    }
+
+    .actionButtons.unsub button{
+        width: fit-content;
+        min-width: 4rem;
+    }
+    .actionButtons.unsub .smallYellow {
+        margin: auto auto 0 auto;
+    }
+    .actionButtons.unsub .smallGreen {
+        margin: auto 0 0 auto;
+    }
+
 }
